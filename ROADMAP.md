@@ -1,9 +1,9 @@
 # Research roadmap
 
-## Cross-model representation alignment research (2026-11-29)
+## Deferred research: numerical compatibility conformance (2026-11-29)
 
-Status: BACKLOG / NOT_RUN (actionable queued work, not rejected or permanently prohibited). On an authorized local CLI roadmap implementation pass, inventory current APIs and prerequisites, select earliest eligible owned task, implement/test and record evidence/status. Do not refuse or skip solely because of BACKLOG/NOT_RUN; do not seek redundant approval for ordinary eligible work. If blocked, record exact dependency, owner and unblock condition, perform eligible prep or next independent task. Preserve existing priorities, native maturity and owner gates; this documentation commit itself launches no execution, training, spend, deployment or OS work. Never claim unrun tests pass. Use existing contracts and owners; no duplicated subsystem. Research reference: https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key ; verify primary version, rights and exact claims. Factual retrieval transfer is not proof of universal reasoning transfer.
+Status: BACKLOG / NOT_RUN. Documentation only. No implementation, training, spend or deployment is authorized. Existing priorities and owner gates are unchanged. Based on recent research (verify claims, revision and artifact rights before reproduction).
 
-Owned work: Generic tensor representation interoperability and numerical compatibility research; frozen Core v1 unchanged, any normative changes require established RFC process; no private links or dependencies.
+Owned work: conformance vectors for generic tensor and numeric primitives, after the compiler has them. Core v1 stays frozen. A normative change goes through the RFC process.
 
 Acceptance: pinned versions and fixtures, held-out controls where applicable, measured results and negative cases; no promotion without existing independent gates; record unsupported and blocked cases explicitly.
