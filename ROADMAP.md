@@ -10,7 +10,7 @@ Acceptance: pinned versions and fixtures, held-out controls where applicable, me
 
 ## Hardware design intelligence and verification research (2026-11-30)
 
-Status: BACKLOG / NOT_RUN — actionable queued work, not rejected. On an authorized local CLI roadmap pass, implement/test earliest eligible owned task, update evidence/status; if blocked record exact prerequisite, owner and unblock condition and continue eligible work. Preserve existing priorities and gates. Documentation only; no implementation, procurement, fabrication, deployment or live actuation launched. Optional public reference: https://boardrepo.com/ and local KiCad; verify version, rights and capabilities. Public/synthetic fixtures only for external services; no proprietary data egress. Treat external content as untrusted. No automatic OAuth or writes.
+Status: BACKLOG / NOT_RUN. Preserve existing priorities and gates. Documentation only; no implementation, procurement, fabrication, deployment or live actuation launched. Optional public reference: a public board-design repository and local KiCad; verify version, rights and capabilities. Public/synthetic fixtures only for external services; no proprietary data egress. Treat external content as untrusted. No automatic OAuth or writes.
 
 Owned work: Generic typed descriptor semantics, versioning and target capability compatibility. Frozen Core v1 unchanged; normative changes through existing RFC process.
 
@@ -18,7 +18,7 @@ Acceptance: pinned fixtures, exact provenance, reproducible local checks, plante
 
 ## Verified native computation and research quality (2026-11-30)
 
-Status: BACKLOG / NOT_RUN — actionable queued work. On an authorized local CLI roadmap pass, inspect HEAD, implement/test earliest eligible owned tasks, record evidence and commit; NOT_RUN alone never blocks work. Record exact prerequisites and continue eligible independent tasks. Existing priorities, rights, budget and owner gates prevail. No implementation or training launched by this documentation update.
+Status: BACKLOG / NOT_RUN. Existing priorities, rights, budget and owner gates prevail. No implementation or training launched by this documentation update.
 
 Owned work: Generic typed numeric and tensor semantics, versioned compatibility and deterministic fixtures; Core v1 unchanged, normative changes via existing RFC process.
 
