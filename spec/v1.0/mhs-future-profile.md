@@ -36,6 +36,8 @@ future transports are implementation concerns behind the same host/device ABI.
 
 ## Compatibility policy
 
-MIND Device IR is the stable internal contract. External MHS fields are mapped at an adapter edge.
+The device capability and effect classes of this profile are the internal boundary. This profile defines no canonical device representation, no device opcode and no format bump. External MHS fields are mapped at an adapter edge.
 If the external specification changes, an adapter version changes; Core language semantics do not
 silently drift.
+
+*Erratum (2026-12-01): an earlier text of this section called "MIND Device IR" the stable internal contract. Section 0.2 of [RFC 0027 of the compiler repository](https://github.com/star-ga/mind/blob/main/docs/rfcs/0027-governed-physical-device-plane.md) (not the mind-spec RFC of the same number) forbids a canonical device representation, a device opcode and a format bump. This future-profile section follows section 0.2 of that RFC, and the first two sentences of this section replace the earlier text. The device manifests named in the scope list of this profile are records of the profile with hashes; they are not a canonical device representation of the compiler.*
