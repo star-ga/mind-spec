@@ -15,3 +15,11 @@ Status: BACKLOG / NOT_RUN — actionable queued work, not rejected. On an author
 Owned work: Generic typed descriptor semantics, versioning and target capability compatibility. Frozen Core v1 unchanged; normative changes through existing RFC process.
 
 Acceptance: pinned fixtures, exact provenance, reproducible local checks, planted defects and negative cases; explicit unsupported/NOT_RUN; no promotion without existing gates.
+
+## Verified native computation and research quality (2026-11-30)
+
+Status: BACKLOG / NOT_RUN — actionable queued work. On an authorized local CLI roadmap pass, inspect HEAD, implement/test earliest eligible owned tasks, record evidence and commit; NOT_RUN alone never blocks work. Record exact prerequisites and continue eligible independent tasks. Existing priorities, rights, budget and owner gates prevail. No implementation or training launched by this documentation update.
+
+Owned work: Generic typed numeric and tensor semantics, versioned compatibility and deterministic fixtures; Core v1 unchanged, normative changes via existing RFC process.
+
+Acceptance: pinned fixtures, independent reference, matched budgets where applicable, negative tests, explicit unsupported outcomes; preserve required license notices and confidentiality. No duplicate subsystem or promotion without existing gates.
