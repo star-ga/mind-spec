@@ -63,7 +63,7 @@ check to the hash.
 
 This matters most for the strict scalar path that is already shipping:
 [`determinism.md`](../../determinism.md) §2.1 records scalar `f64` (with the integer
-and Q16.16 tiers) as bit-identical across x86 and ARM CPUs, **verified 2026-07-05**;
+and Q16.16 tiers) as bit-identical across x86 and ARM CPUs, **verified 2026-07-05** (CPU measured; GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026));
 scalar `f32` is run-to-run bit-identical on the strict path with cross-ISA
 confirmation still in progress. `fp.tier` is the representation that lets a
 downstream consumer *check* that an artifact was in fact lowered on that strict

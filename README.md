@@ -7,11 +7,11 @@
 
 **MIND** is a deterministic language. Its cross-substrate CI gate verifies
 bit-identical **computational outputs** for the committed integer, Q16.16 and
-strict floating-point workloads on x86-AVX2 and ARM-NEON. Native machine-code
+strict floating-point workloads on x86-AVX2 and ARM-NEON (CPU measured). GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026). Native machine-code
 bytes may differ between ISAs. The floating-point coverage includes a strict
 f32 dot product, an f32 matrix-vector product and a scalar f64 operation chain;
 it is not a proof for arbitrary floating-point programs. General reductions,
-transcendentals and GPU/other-substrate coverage require further implementation
+transcendentals and coverage beyond the programs named here require further implementation
 and conformance evidence. [Compiler RFC 0015 §5A](https://github.com/star-ga/mind/blob/main/docs/rfcs/0015-cross-substrate-bit-identity.md#5a-conformance-evidence)
 records the exact workloads, output encodings and reference hashes.
 

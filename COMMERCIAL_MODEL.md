@@ -69,9 +69,10 @@ optical / customer ASICs). The commodity tier is never protected.
   fixed-point path, AVX2 hash == NEON hash for the same workload on the proven CPU
   substrate set, enforced at the type level by `mindc`. Not a runtime assertion — a
   compilation guarantee. Scalar IEEE-754 `float64`/`f32` now compiles on the strict
-  deterministic path (run-to-run bit-identical and verified byte-identical across x86_64 + ARM64 on real hardware).
-  Vector-reduction, transcendental, and GPU float (CUDA hash inclusion) determinism
-  are on the roadmap.
+  deterministic path (run-to-run bit-identical and verified byte-identical across x86_64 + ARM64 on real hardware: CPU measured).
+  GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026).
+  Vector-reduction, transcendental, and GPU float (CUDA hash inclusion for every operation in STARGA's commercial MIND
+  backends) determinism are on the roadmap.
 
 - **Composable determinism.** RFC 0012 Phase C checks (determinism call-graph +
   target-name validity + q16-dtype rules) compose across the full pipeline. Each layer
@@ -125,8 +126,8 @@ is extracted and published separately.
 Rationale:
 - AVX2 register-tiled Q16.16 GEMM and NEON dots are replicable by a motivated team in
   months. Bounded IP is not worth the friction of a split repo.
-- The wedge claim — cross-substrate hash identity (AVX2 hash == NEON hash today on the
-  proven CPU set; CUDA/GPU inclusion is roadmap) — requires that third parties can run
+- The wedge claim — cross-substrate hash identity (CPU measured: AVX2 hash == NEON hash today on the
+  proven CPU set; GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026); CUDA hash inclusion for every operation in STARGA's commercial MIND backends is roadmap) — requires that third parties can run
   the commodity-substrate implementations and verify the claim themselves. A closed
   blas layer breaks the verifiability of the wedge.
 - The moat is not in the commodity kernel. It is in the type-system guarantee that the

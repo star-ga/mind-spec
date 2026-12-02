@@ -807,7 +807,7 @@ The tolerances below bound **transcendental functions** (`sin`, `exp`, `log`, �
 **vector/SIMD reductions**, where a correctly-rounded / canonical-reduction
 implementation is on the roadmap. **Scalar** IEEE-754 arithmetic (+ − × ÷ √) is
 correctly-rounded and **bit-exact** (zero tolerance) on the strict no-FMA path —
-run-to-run bit-identical and verified byte-identical across x86_64 + ARM64 on real hardware.
+run-to-run bit-identical and verified byte-identical across x86_64 + ARM64 on real hardware (CPU measured). GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026).
 
 - **Scalar + − × ÷ √ (`f32`/`f64`)**: bit-exact (0 tolerance) on the strict path
 - **f32 transcendental / vector-reduction operations**: Error MUST be within 1e-6 relative tolerance or 1e-9 absolute
@@ -816,7 +816,7 @@ run-to-run bit-identical and verified byte-identical across x86_64 + ARM64 on re
   - Overflow wraps in two's complement, and a division or a remainder by zero gives 0, as section 1 of
     [`determinism.md`](../../determinism.md) says
 
-Implementation evidence (informative): the reference implementation's fixed-order strict `f32` dot (length 4093) and 64×64 matrix-vector kernels carry committed output hashes that are identical for x86_64 AVX2 and ARM64 NEON (RFC 0015 section 5A.3, `c8efcf9a`); this covers those fixtures only and does not remove the tolerance allowance above for other vector reductions or transcendental functions.
+Implementation evidence (informative): the reference implementation's fixed-order strict `f32` dot (length 4093) and 64×64 matrix-vector kernels carry committed output hashes that are identical for x86_64 AVX2 and ARM64 NEON (RFC 0015 section 5A.3, `c8efcf9a`); this covers those fixtures only and does not remove the tolerance allowance above for other vector reductions or transcendental functions. GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026); that result is for one program, not for these kernels.
 
 ## Versioning
 

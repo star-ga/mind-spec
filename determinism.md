@@ -3,7 +3,7 @@
 > Status legend — **✅ shipped** (implemented and gated in CI) · **🔄 strict-path
 > bit-identical, cross-ISA verified** (scalar IEEE-754 `f64`/`f32` on the strict
 > deterministic path — run-to-run bit-identical and verified byte-identical on
-> x86_64 (AVX2) + ARM64 (NEON) real hardware) · **📋 specified**
+> x86_64 (AVX2) + ARM64 (NEON) real hardware: CPU measured; see §2.1 for the published GPU, TPU and NPU result) · **📋 specified**
 > (the rule is fixed by this contract; enforcement is in progress).
 
 ## Definition
@@ -55,7 +55,7 @@ Integer arithmetic is fully deterministic and byte-identical across substrates.
 | `x / 0` | `= 0` (defined; no trap, no UB) |
 | `x % 0` | `= 0` (defined) |
 | `INT_MIN / -1` | `= INT_MIN` (defined; no overflow trap) |
-| Integer overflow | wraps two's-complement (defined; identical on x86 and ARM) |
+| Integer overflow | wraps two's-complement (defined; CPU measured: identical on x86 and ARM; GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026)) |
 | Declared narrow width (`i8`, `u8`, `i16`, `u16`, `i32`, `u32`) | a value wraps at the declared width where it is materialised (binding, assignment, argument, return, struct field): two's-complement for signed widths, modulo 2 to the power N for unsigned widths. An 8- or 16-bit arithmetic intermediate (`+ - * / %` and shifts) is re-wrapped to the widest 8- or 16-bit operand width; an operand that is a wider variable, or a cast to a wider type, leaves it unwrapped. ✅ on the MLIR build path for the 8- and 16-bit widths since v0.10.2 (not v0.10.0); the wider-operand rule holds since `732edb0f` (v0.10.3), and v0.10.2 re-wrapped such an intermediate to the narrow width (`i64` 1000 + `u8` 1 gave 233). The native backend is not covered by this evidence. |
 | Integer type the implementation does not compute at its written width (e.g. `i128`, `u128`, `i256`) | never computed at a narrower width: it is either computed at its written width as a documented extension, or refused at check time. 📋 The reference compiler refuses `iN`/`uN` with N > 64 at check time since `4fd65cfb` (v0.10.3); v0.10.2 accepted them outside extern function signatures, and a `let` binding of one was computed in 64 bits. Widths of 64 or less that it does not recognise (e.g. `i24`) are not covered by this check (see [types.md](spec/v1.0/types.md#type-formation)). |
 | Oversized shift (count ≥ bit-width) | given a defined result (never UB) |
@@ -81,7 +81,7 @@ fixed source order — so scalar `+`, `-`, `*`, `/`, `sqrt` are bit-exact,
 **run-to-run bit-identical**, and **verified byte-identical across the proven CPU
 substrates (x86_64 + ARM64) on real hardware** today (see §2.1). The **Q16.16
 fixed-point** tier is fully deterministic and byte-identical across those same
-substrates (x86 == ARM) today.
+substrates today (CPU measured: x86-64 and ARM64 give the same bytes in the cross-substrate gate). GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026).
 
 | Case | Rule | Status |
 |------|------|--------|
@@ -96,7 +96,7 @@ substrates (x86 == ARM) today.
 | Float comparisons (NaN operand, signed zero) | `<`, `<=`, `>`, `>=`, `==` are `false` and `!=` is `true`; `-0.0 == +0.0` is `true` | 📋 compiled MLIR path since `2597ee9c` (v0.10.3) (the v0.10.2 release lowered `!=` as ordered, so `NaN != NaN` was `false` there); native x86-64 `f64` since `ccbb00b8` (v0.10.3; the native backend refuses `f32`); the `mindc test` evaluator has an open `f64` comparison defect |
 | `min` / `max` / `sort` with NaN | use a defined total order (NaN sorts last) so results are deterministic | 📋 |
 | Rounding | round-to-nearest-even (IEEE default), fixed | 🔄 |
-| Q16.16 fixed-point | fully deterministic, byte-identical x86 == ARM | ✅ |
+| Q16.16 fixed-point | fully deterministic; CPU measured: x86-64 and ARM64 give the same bytes in the cross-substrate gate; GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026) | ✅ |
 
 ### 0⁰ — worked example
 
@@ -152,10 +152,10 @@ workload manifests in the `cross_substrate` gate, with `scalar-float-f64`,
 NEON output hashes, and ten scalar-`f64` quantitative-finance workloads described
 below — not native-binary identity, and not a universal floating-point, CPU or GPU
 claim. The no-FMA-contraction contract is designed
-to extend to GPU substrates, but GPU coverage is a roadmap proof obligation
-until it is verified on hardware. (The integer / Q16.16 path already **is**
+to extend to GPU substrates, but GPU coverage of every operation is a roadmap proof
+obligation until it is verified on hardware. (The integer / Q16.16 path already **is**
 cross-substrate byte-identical on the proven x86 + ARM set; see §1 and the
-`cross_substrate` gate.)
+`cross_substrate` gate.) GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026). That published result is for one program, not for every operation.
 
 The **f32 vector BLAS reductions** — the `dot` / `L1` / `matmul` `*_v` kernels —
 are now on the strict tier: their per-lane FMA is unfused to separate
@@ -195,18 +195,19 @@ Two execution tiers; the contract is **bit-identity**, never "within tolerance"
 (tolerance-equal is a correctness-testing notion, not a determinism guarantee).
 
 - **Strict tier (default).** Integer and Q16.16 results are byte-identical across
-  substrates (x86 == ARM), gated by `cross_substrate` (see §2.1 for the workload set). ✅ Scalar `f64`/`f32`
+  substrates (CPU measured: x86 == ARM), gated by `cross_substrate` (see §2.1 for the workload set). ✅ Scalar `f64`/`f32`
   arithmetic (+ − × ÷ √) runs on the strict path bit-exact and run-to-run
   bit-identical, and is verified byte-identical across substrates (x86_64 + ARM64)
-  on real hardware by the same `cross_substrate` gate. 🔄 For `f32`/`f64`
+  on real hardware by the same `cross_substrate` gate. 🔄 GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026). For `f32`/`f64`
   **vector reductions**, the strict tier will fix the reduction order (canonical
   reduction tree) and pin one correctly-rounded transcendental implementation to
   yield bit-identical results across substrates — this is roadmap. 📋
 - **Fast tier (opt-in).** Explicitly labelled non-deterministic; results may differ
   by substrate. You opt **into** it — you never get it by accident.
 
-GPU and accelerator execution (CUDA, Metal, ROCm, WebGPU) ships in the commercial
-`mind-runtime`; bit-identical determinism across those substrates is on the roadmap.
+GPU and accelerator execution (CUDA, Metal, ROCm, WebGPU) ships in STARGA's commercial MIND backends (`mind-runtime`).
+Bit-identical determinism of every operation across those back ends is on the roadmap; the published result for one
+program is stated in §2.1.
 The open-source `mindc` in this repo emits for the CPU.
 
 ---

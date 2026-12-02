@@ -25,7 +25,7 @@ future transports are implementation concerns behind the same host/device ABI.
 
 ## Required conformance properties before promotion
 
-1. Canonical bytes and hashes reproduce on the public x86_64 and ARM64 conformance substrates.
+1. Canonical bytes and hashes reproduce on the public x86_64 and ARM64 conformance substrates (CPU measured: x86-64 and ARM64 give the same bytes in the cross-substrate gate). GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026).
 2. Unknown effect classes and unsupported manifest versions fail closed.
 3. A recorded replay cannot issue a live physical side effect.
 4. Idempotency behavior is pinned by golden vectors.

@@ -158,7 +158,7 @@ BCI and neuroscience applications have stricter determinism requirements than ty
 
 1. **Bitwise reproducibility** (target for this profile): Same input data produces identical decoder outputs across:
    - Compiler versions (MIND 1.x series)
-   - Hardware targets — bit-identical today for the integer / Q16.16 fixed-point path on the proven CPU substrate set (x86 and ARM); scalar IEEE-754 `f64`/`f32` runs on the strict no-FMA path run-to-run bit-identical and verified byte-identical on x86_64 + ARM64 hardware; RISC-V coverage and full `f32`/`f64` **vector-reduction** bitwise reproducibility are roadmap targets for this profile
+   - Hardware targets — bit-identical today for the integer / Q16.16 fixed-point path on the proven CPU substrate set (x86 and ARM); scalar IEEE-754 `f64`/`f32` runs on the strict no-FMA path run-to-run bit-identical and verified byte-identical on x86_64 + ARM64 hardware (CPU measured); GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026); RISC-V coverage and full `f32`/`f64` **vector-reduction** bitwise reproducibility are roadmap targets for this profile
    - Runtime configurations (single-threaded, multi-threaded with same seed)
 
 2. **Regulatory compliance**: FDA Class III medical devices require:
@@ -820,8 +820,8 @@ MIND targets every accelerator class powering modern AI inference. **Open-core s
 
 | Class | Hardware Examples | MIND Target | Vendor SDK | Status |
 |-------|------------------|-------------|------------|--------|
-| **CPU** | x86, ARM, RISC-V | `--target cpu` | (built in) | ✅ Open-source · bit-identical (x86 + ARM) |
-| **GPU** | NVIDIA CUDA, AMD ROCm, Apple Metal, WebGPU, WebNN | `--target gpu` | cuBLAS/cuDNN, rocBLAS, MPS, WGSL, WebNN | Commercial runtime · determinism roadmap |
+| **CPU** | x86, ARM, RISC-V | `--target cpu` | (built in) | ✅ Open-source · bit-identical (CPU measured: x86 + ARM) |
+| **GPU** | NVIDIA CUDA, AMD ROCm, Apple Metal, WebGPU, WebNN | `--target gpu` | cuBLAS/cuDNN, rocBLAS, MPS, WGSL, WebNN | STARGA's commercial MIND backends · determinism roadmap for every operation; GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026) |
 | **ASIC** | XRM-SSD xx1, xx1-XL, MatX One | `--target asic` | `mind.asic.*` dialect | Commercial runtime · determinism roadmap |
 | **TPU** | Google TPU v5e / v5p, TPU pods (9,216 chips) | `--target tpu` | `libtpu.so` | Commercial runtime · determinism roadmap |
 | **NPU** | Apple ANE, Qualcomm Hexagon, Intel NPU | `--target npu` | CoreML, QNN, OpenVINO | Commercial runtime · determinism roadmap |

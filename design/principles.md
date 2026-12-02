@@ -46,7 +46,7 @@ determinism-by-construction); the MLIR-text backend is a downstream-interchange 
 interoperability and exotic-chip reach. Both paths MUST produce deterministic output on a given
 host; cross-substrate bit-identity is additionally required for integer/Q16.16 computations and — as
 of the 2026-07-05 hardware verification — for scalar IEEE-754 `f64`/`f32` arithmetic (+ − × ÷ √)
-on the strict no-FMA path, both proven byte-identical across x86_64 (AVX2) and ARM64 (NEON).
+on the strict no-FMA path, both proven byte-identical across x86_64 (AVX2) and ARM64 (NEON) (CPU measured). GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026).
 Cross-substrate bit-identity for `f32`/`f64` vector reductions and transcendentals remains roadmap
 (see `spec/v1.0/ir-stability.md` and `determinism.md`).
 
