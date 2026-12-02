@@ -4,7 +4,7 @@ We take the security of the MIND ecosystem seriously. If you believe you have fo
 
 ## Reporting a vulnerability
 
-- Email: [security@star-ga.com](mailto:security@star-ga.com)
+- Email: [security@star.ga](mailto:security@star.ga)
 - Include as much detail as possible so we can reproduce the issue (steps, affected files, potential impact).
 - If the report involves sensitive data, request an encrypted channel in your initial email.
 
