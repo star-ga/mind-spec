@@ -281,7 +281,7 @@ does not itself establish validation of a cryptographic module.
 
 **Training metadata**:
 - Models SHOULD embed training metadata (MIND version, data hash, hyperparameters)
-- Metadata format SHOULD follow the model card specification (see [Model Cards](https://arxiv.org/abs/1810.03993))
+- Metadata format SHOULD follow the model card specification. Based on recent research.
 
 ## Operational security
 

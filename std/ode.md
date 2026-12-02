@@ -280,9 +280,10 @@ tridiagonal solves, or explicit boundary condition encoding.
 
 ## References
 
+Based on recent research.
+
 - Remizov, I.D. (2025). "Chernoff approximations as a method for finding the resolvent
   of a linear operator and solving a linear ODE with variable coefficients."
-  arXiv:2301.06765v4.
 - Remizov, I.D. (2025). Vladikavkaz Mathematical Journal, Vol. 27, No. 4, pp. 124-135.
 - Chernoff, P.R. (1968). "Note on product formulas for operator semigroups."
   J. Functional Analysis 2, 238-242.
