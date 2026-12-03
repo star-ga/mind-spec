@@ -135,3 +135,9 @@ Acceptance: fixtures for a second initialization, a re-entry, a call from a seco
 Status: Proposed; implementation and validation pending. Existing technical, native maturity and release gates remain in force.
 
 Extend existing capability/effect semantics and numerical profiles via established RFCs; no second device representation, opcode or mandatory backend. Specify capability/version compatibility, exact versus approximate profiles, fixed reduction order or exact bounded accumulation, guarded dimensions, masks and refusal on unsupported operations. Functional identity separate from physical placement and telemetry; frozen Core v1 unchanged. Acceptance: pinned invalid shape, tail/all-masked, overflow, unsupported precision and version mismatch vectors; compare admitted targets, unrun targets UNVERIFIED; no normative change via roadmap alone.
+
+## Immutable storage and ternary numerical conformance (2026-12-03)
+
+Status: Proposed; implementation and validation pending. Existing technical and release gates remain in force.
+
+Extend existing capability and numeric profiles through RFCs: immutable storage identity, write refusal, permitted operations, ternary encoding, widened accumulation, rounding and exact versus approximate equivalence. Frozen Core v1 unchanged. Acceptance: invalid encoding, overflow, signed minima, grouping, incompatible capability and write attempts; unrun targets unverified.
