@@ -129,3 +129,9 @@ Design text only. It follows the entry "Export lifecycle for native libraries (2
 Owned work: a lifecycle section in the foreign-function chapter for an exported library. Initialization runs one time. A second initialization is a refusal with a fixed status, and it does not run the initialization again. Re-entry and a call from a second thread are refusals with fixed statuses. Exit permits a reload. The section lists the reserved names. An extern declaration states whether its code is thread-safe. The section adds no new syntax. It follows the compiler RFC on library emit.
 
 Acceptance: fixtures for a second initialization, a re-entry, a call from a second thread and a reload. Each refusal has a fixed status, and the status of a second initialization is the same on CPU, GPU, TPU and NPU. A substrate with no run record is UNVERIFIED. A test shows how native admission treats an extern declaration that has no call.
+
+## Hardware capability and guarded shape conformance (2026-12-03)
+
+Status: Proposed; implementation and validation pending. Existing technical, native maturity and release gates remain in force.
+
+Extend existing capability/effect semantics and numerical profiles via established RFCs; no second device representation, opcode or mandatory backend. Specify capability/version compatibility, exact versus approximate profiles, fixed reduction order or exact bounded accumulation, guarded dimensions, masks and refusal on unsupported operations. Functional identity separate from physical placement and telemetry; frozen Core v1 unchanged. Acceptance: pinned invalid shape, tail/all-masked, overflow, unsupported precision and version mismatch vectors; compare admitted targets, unrun targets UNVERIFIED; no normative change via roadmap alone.
