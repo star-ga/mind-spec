@@ -141,3 +141,9 @@ Extend existing capability/effect semantics and numerical profiles via establish
 Status: Proposed; implementation and validation pending. Existing technical and release gates remain in force.
 
 Extend existing capability and numeric profiles through RFCs: immutable storage identity, write refusal, permitted operations, ternary encoding, widened accumulation, rounding and exact versus approximate equivalence. Frozen Core v1 unchanged. Acceptance: invalid encoding, overflow, signed minima, grouping, incompatible capability and write attempts; unrun targets unverified.
+
+## Encrypted computation semantics (2026-12-03)
+
+Status: Proposed; implementation and validation pending. Extend existing RFC and capability/numerical profile processes, without changing frozen Core v1 through roadmap text alone. Define typed ciphertext domains, public versus secret operands, parameter/key compatibility, permitted operations, modulus/scale/level and noise bounds, exact decrypted integer semantics versus declared approximate tolerances, explicit unsupported-operation refusal and authorized trust-boundary transitions. Secure production encryption randomness is not a deterministic replay input. Canonical public execution plans and evidence may be reproducible without requiring ciphertext identity. No claim of confidentiality from numerical determinism alone.
+
+Acceptance: pinned independent reference vectors for compatible/incompatible profiles, malformed operands, level/noise exhaustion, overflow, unauthorized disclosure, unsupported operations and explicit refusal; separate cryptographic security assumptions from mathematical correctness and backend conformance. Require independent review and existing release gates; untested targets remain UNVERIFIED.
