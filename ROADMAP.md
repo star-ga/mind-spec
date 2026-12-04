@@ -147,3 +147,11 @@ Extend existing capability and numeric profiles through RFCs: immutable storage 
 Status: Proposed; implementation and validation pending. Extend existing RFC and capability/numerical profile processes, without changing frozen Core v1 through roadmap text alone. Define typed ciphertext domains, public versus secret operands, parameter/key compatibility, permitted operations, modulus/scale/level and noise bounds, exact decrypted integer semantics versus declared approximate tolerances, explicit unsupported-operation refusal and authorized trust-boundary transitions. Secure production encryption randomness is not a deterministic replay input. Canonical public execution plans and evidence may be reproducible without requiring ciphertext identity. No claim of confidentiality from numerical determinism alone.
 
 Acceptance: pinned independent reference vectors for compatible/incompatible profiles, malformed operands, level/noise exhaustion, overflow, unauthorized disclosure, unsupported operations and explicit refusal; separate cryptographic security assumptions from mathematical correctness and backend conformance. Require independent review and existing release gates; untested targets remain UNVERIFIED.
+
+
+## SHA-512 qualification and hash agility (2026-12-04)
+
+Status: BACKLOG / NOT_RUN. Core v1 remains frozen; normative changes require existing RFC and registry-owner approval. Pure MIND for new conformance implementation and tooling.
+- [ ] Coordinate with compiler-owned evidence profile registry on full SHA-512 algorithm identifiers, 64-byte digest encoding, domain separation and authenticated version transitions; distinguish SHA-384 and SHA-512/256. Do not introduce competing scheme identifiers.
+- [ ] Define cross-implementation conformance vectors for legacy SHA-256 and proposed SHA-512 profiles, unknown algorithms, width mismatch, ambiguous serialization, downgrade and mixed-version replay.
+- [ ] Gate normative changes on independent cryptographic review and interoperability; no retroactive identity changes, protocol substitutions or production migration authorized.
