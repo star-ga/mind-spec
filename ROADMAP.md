@@ -179,8 +179,6 @@ Owned work: A versioned semantic contract for canonical IR that a generator cons
 
 Acceptance: conformance vectors for malformed IR, unknown operations, rejected capabilities and budget overflow. Backward compatibility and false rejection are tested. Each strict exact vector gives the same SHA-256 on CPU, GPU, TPU and NPU; a substrate with no run record is UNVERIFIED.
 
-
-
 ## Exact polynomial and interval semantics review (2026-12-05)
 
 Status: PROPOSED / NOT_RUN — owner-review intake. Public references: https://hexagonmath.org/2612.00486v1, https://hexagonmath.org/2612.00498v1, https://hexagonmath.org/2612.00439v1. Verify source, rights and exact scope; no external theorem claim admitted.
