@@ -161,3 +161,10 @@ Status: BACKLOG / NOT_RUN. Core v1 remains frozen; normative changes require exi
 Status: BACKLOG / NOT_RUN. PNUI-2: Define generic versioned geometry, pixel format, color/alpha, rounding, event order/effects and capability profiles via existing RFC process; frozen Core v1 unchanged. Separate exact canonical scene/event/pixel contracts from platform presentation and visual tolerance. Gate independent vectors for clipping, overflow, invalid formats, rounding and unsupported capabilities.
 
 All new implementation, tests, verification and tooling, adapters and shims exclusively Pure MIND; missing native/compiler capabilities are prerequisites. Exact profiles require identical SHA-256 on CPU, GPU, TPU and NPU where applicable; unrun/unsupported targets UNVERIFIED. Existing priorities, owner, security and release gates prevail. No spending or deployment authorized.
+
+
+## Cryptographic agility and evidence continuity (2026-12-05)
+
+Status: BACKLOG / NOT_RUN. Extend existing PQC, hash agility and security work; all new implementation and tests Pure MIND. Existing security review and release gates prevail. No production migration authorized.
+
+Own RFC/conformance for authenticated algorithm and parameter identifiers, digest widths, canonical preimages, key epochs, verification-policy versions and mixed-version renewal links. Core v1 stays frozen. Define unknown/deprecated/refused profiles and independent vectors for malformed serialization, downgrade, missing signature leg and legacy readback. No implicit normative change.
