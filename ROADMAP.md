@@ -151,7 +151,9 @@ Acceptance: pinned independent reference vectors for compatible/incompatible pro
 
 ## SHA-512 qualification and hash agility (2026-12-04)
 
-Status: BACKLOG / NOT_RUN. Core v1 remains frozen; normative changes require existing RFC and registry-owner approval. Pure MIND for new conformance implementation and tooling.
+Status: Proposed; implementation and validation pending. Existing technical and release requirements remain in force. Default off.
+
+Core v1 remains frozen; normative changes require existing RFC and registry-owner approval. Pure MIND for new conformance implementation and tooling.
 - [ ] Coordinate with compiler-owned evidence profile registry on full SHA-512 algorithm identifiers, 64-byte digest encoding, domain separation and authenticated version transitions; distinguish SHA-384 and SHA-512/256. Do not introduce competing scheme identifiers.
 - [ ] Define cross-implementation conformance vectors for legacy SHA-256 and proposed SHA-512 profiles, unknown algorithms, width mismatch, ambiguous serialization, downgrade and mixed-version replay.
 - [ ] Gate normative changes on independent cryptographic review and interoperability; no retroactive identity changes, protocol substitutions or production migration authorized.
@@ -167,7 +169,9 @@ Acceptance: Independent vectors for malformed serialization, downgrade, a missin
 
 ## Pure-MIND native UI and deterministic rendering (2026-12-04)
 
-Status: BACKLOG / NOT_RUN. PNUI-2: Define generic versioned geometry, pixel format, color/alpha, rounding, event order/effects and capability profiles via existing RFC process; frozen Core v1 unchanged. Separate exact canonical scene/event/pixel contracts from platform presentation and visual tolerance. Gate independent vectors for clipping, overflow, invalid formats, rounding and unsupported capabilities.
+Status: Proposed; implementation and validation pending. Existing technical and release requirements remain in force. Default off.
+
+Define generic versioned geometry, pixel format, color/alpha, rounding, event order/effects and capability profiles via existing RFC process; frozen Core v1 unchanged. Separate exact canonical scene/event/pixel contracts from platform presentation and visual tolerance. Gate independent vectors for clipping, overflow, invalid formats, rounding and unsupported capabilities.
 
 All new implementation, tests, verification and tooling, adapters and shims exclusively Pure MIND; missing native/compiler capabilities are prerequisites. Exact profiles require identical SHA-256 on CPU, GPU, TPU and NPU where applicable; unrun/unsupported targets UNVERIFIED. Existing priorities, owner, security and release gates prevail. No spending or deployment authorized.
 
@@ -181,7 +185,7 @@ Acceptance: conformance vectors for malformed IR, unknown operations, rejected c
 
 ## Exact polynomial and interval semantics review (2026-12-05)
 
-Status: PROPOSED / NOT_RUN — owner-review intake. Public references: https://hexagonmath.org/2612.00486v1, https://hexagonmath.org/2612.00498v1, https://hexagonmath.org/2612.00439v1. Verify source, rights and exact scope; no external theorem claim admitted.
+Status: Proposed; implementation and validation pending. Existing technical and release requirements remain in force. Default off.
 
 Generic public engineering only: review exact coefficient arithmetic, normalization, outward rounding and endpoint semantics, deterministic integer/rational operations and explicit resource exhaustion when a concrete language-level gap is demonstrated by admitted workloads. Preserve frozen core and RFC process; no mathematical theorem checker or private project scope. Require independent conformance examples for ambiguous normalization, interval endpoints, overflow and refusal.
 
@@ -190,7 +194,9 @@ Review actual interfaces, record ADOPT / MERGE / DEFER / REJECT with evidence, r
 
 ## Scoped algebraic law and evaluation-order semantics (2026-12-05)
 
-Status: PROPOSED / NOT_RUN — owner-review intake. Public research: https://arxiv.org/abs/2512.05421v3 (Aliaga-Rojas, Landero-Sepulveda, Inostroza-Ponta); verify exact revision, assumptions, rights and proof scope before reuse. No external theorem automatically admitted.
+Status: Proposed; implementation and validation pending. Existing technical and release requirements remain in force. Default off.
+
+No external theorem automatically admitted.
 
 Generic public specification review. Assess existing numeric profiles and effect semantics for versioned operation-law contracts: identity, associativity (global or explicit guard), commutativity, distributivity by direction, inverse existence/uniqueness, cancellation and absorption. Separate mathematical law from representation-level law and exceptions (overflow, saturation, rounding, traps, NaN, signed zero where applicable). Nonassociative operations require declared parenthesization; law claims are not executable trust annotations. Define fail-closed behavior for unknown or unsupported contracts and preserve frozen core/RFC process. Conformance: independently checked positive laws, three distinct signs counterexample, two-sign restricted cases, noncommutative and saturating examples, effect/order mutations. Domain algebra remains library-owned.
 
