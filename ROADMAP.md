@@ -204,3 +204,12 @@ Status: BACKLOG / NOT_RUN. Reference: https://arxiv.org/abs/2612.06276 ; https:/
 Own typed versioned generic sparse routing and recurrent state contracts: stable tie/order and indexed randomness, masks/segments, finite budgets/capacity, numeric profile, committed-prefix/state identity, explicit unsupported conditions and transaction obligations. Conformance vectors for invalid indices, empty branches, stale epochs and rejected speculative writes; frozen core and RFC gates remain, no model-specific semantic registry.
 
 Worker: inspect HEAD, reconcile existing work, record ADOPT / MERGE / DEFER / REJECT with evidence and prerequisites; existing priorities and compiler/security/release gates prevail. Eligible native work Pure MIND; independent oracle and test/debug/verification before promotion. NOT_RUN alone is not a blocker for eligible authorized work. No training, spend, deployment or publication authorized.
+
+
+## Governed capability filesystem — MCPFS research extension (2026-12-05)
+
+Status: BACKLOG / NOT_RUN. Reference: https://github.com/openai/mcpfs . Pin revision, license and dependency rights; demonstration results are not native results.
+
+Own normative typed resource/catalog/snapshot/invocation/outcome contracts: versioned opaque IDs, schema/content digests, exact vs normalized bytes, actor scope and effect metadata, stable ordering, bounded pagination, handle epoch, explicit not-dispatched/unknown/known outcome semantics. Conformance vectors for collision, stale/revoked handle, missing schema, duplicate request and ambiguous remote effect. No claim of exactly-once or arbitrary rollback; preserve frozen core and RFC process.
+
+Worker: inspect HEAD, reconcile overlap, record ADOPT / MERGE / DEFER / REJECT with evidence, owner and prerequisites; existing compiler, security, release and budget gates prevail. All new implementation, tests, verification, tooling, adapters and shims Pure MIND; independent references only. NOT_RUN alone is not a blocker for eligible authorized work. No training, spend, deployment or publication authorized.
