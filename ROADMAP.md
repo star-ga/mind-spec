@@ -177,3 +177,12 @@ Status: PROPOSED / NOT_RUN — owner-review intake. Public reference: https://ww
 Generic public engineering intake: review normative semantics for exact coefficient arithmetic, sparse representations, deterministic matrix operations and resource bounds only when concrete compiler or library gaps require specification. Preserve frozen core and RFC gates. No domain-specific theorem checker or topology engine. Test ambiguity, overflow, ordering and unsupported backends.
 
 Worker: inspect HEAD, identify concrete gap, record ADOPT / MERGE / DEFER / REJECT with evidence, owner, prerequisites and rationale. Existing priorities, compiler-first, security, release and budget gates prevail. Implement only eligible authorized Pure-MIND work; independently test/debug/verify and commit. NOT_RUN alone is not a blocker. Documentation only; no training, spending, deployment or publication authorized.
+
+
+## Machine-native program synthesis and verified evolution (2026-12-05)
+
+Status: proposed / NOT_RUN. Research intake; no implementation or release claim.
+
+Own versioned semantic contract for direct canonical IR construction, restricted domain profiles and typed learned-function boundaries: types/shapes, effects, capabilities, budgets, determinism, proof obligations and operation/version IDs. Define conformance vectors for malformed IR, invalid state transitions, ambiguous constraints and rejected capabilities. Distinguish static refinements from runtime obligations; test backward compatibility and false rejection. Preserve frozen Core v1 and existing RFC gates; no alternative canonical encoding or independent compiler.
+
+Worker: inspect HEAD, reconcile existing work, record ADOPT / MERGE / DEFER / REJECT with rationale and prerequisites; preserve active priorities and existing approval gates. Eligible native work Pure MIND; independently verify before promotion. No training, spend, deployment or publication authorized.
