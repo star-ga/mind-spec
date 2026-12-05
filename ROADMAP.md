@@ -186,3 +186,12 @@ Status: proposed / NOT_RUN. Research intake; no implementation or release claim.
 Own versioned semantic contract for direct canonical IR construction, restricted domain profiles and typed learned-function boundaries: types/shapes, effects, capabilities, budgets, determinism, proof obligations and operation/version IDs. Define conformance vectors for malformed IR, invalid state transitions, ambiguous constraints and rejected capabilities. Distinguish static refinements from runtime obligations; test backward compatibility and false rejection. Preserve frozen Core v1 and existing RFC gates; no alternative canonical encoding or independent compiler.
 
 Worker: inspect HEAD, reconcile existing work, record ADOPT / MERGE / DEFER / REJECT with rationale and prerequisites; preserve active priorities and existing approval gates. Eligible native work Pure MIND; independently verify before promotion. No training, spend, deployment or publication authorized.
+
+
+## Deterministic epistemic intelligence — EpICL research (2026-12-05)
+
+Status: PROPOSED / NOT_RUN. Reference: https://arxiv.org/abs/2612.04473 ; https://github.com/ElSacho/EpICL . Tabular findings do not establish generalization. Pin source/version and code/data/weight rights separately.
+
+Own typed versioned contracts for conditional-law/posterior representation, latent vs observation intervals, joint draws, epistemic/aleatoric/total decomposition only when finite moments exist, assumptions, calibration scope, unsupported/OOD status and indexed sampler/numeric profile. Conformance vectors include invalid covariance, incompatible context, nonfinite moments, stale calibration and unsupported target. Preserve frozen core/RFC; no normative change without approval.
+
+Worker: inspect HEAD, reconcile overlapping contracts, record ADOPT / MERGE / DEFER / REJECT with evidence and prerequisites; preserve existing priorities and compiler/security/release gates. Eligible native work Pure MIND; independently verify, test/debug and commit eligible authorized work only. No new training, spending, deployment or publication authorized.
