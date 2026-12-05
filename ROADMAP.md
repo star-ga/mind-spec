@@ -195,3 +195,12 @@ Status: PROPOSED / NOT_RUN. Reference: https://arxiv.org/abs/2612.04473 ; https:
 Own typed versioned contracts for conditional-law/posterior representation, latent vs observation intervals, joint draws, epistemic/aleatoric/total decomposition only when finite moments exist, assumptions, calibration scope, unsupported/OOD status and indexed sampler/numeric profile. Conformance vectors include invalid covariance, incompatible context, nonfinite moments, stale calibration and unsupported target. Preserve frozen core/RFC; no normative change without approval.
 
 Worker: inspect HEAD, reconcile overlapping contracts, record ADOPT / MERGE / DEFER / REJECT with evidence and prerequisites; preserve existing priorities and compiler/security/release gates. Eligible native work Pure MIND; independently verify, test/debug and commit eligible authorized work only. No new training, spending, deployment or publication authorized.
+
+
+## Adaptive memory routing — Ark research extension (2026-12-05)
+
+Status: BACKLOG / NOT_RUN. Reference: https://arxiv.org/abs/2612.06276 ; https://github.com/goombalab/ark . Pin upstream revision and artifact rights before reuse; reported results are not native results.
+
+Own typed versioned generic sparse routing and recurrent state contracts: stable tie/order and indexed randomness, masks/segments, finite budgets/capacity, numeric profile, committed-prefix/state identity, explicit unsupported conditions and transaction obligations. Conformance vectors for invalid indices, empty branches, stale epochs and rejected speculative writes; frozen core and RFC gates remain, no model-specific semantic registry.
+
+Worker: inspect HEAD, reconcile existing work, record ADOPT / MERGE / DEFER / REJECT with evidence and prerequisites; existing priorities and compiler/security/release gates prevail. Eligible native work Pure MIND; independent oracle and test/debug/verification before promotion. NOT_RUN alone is not a blocker for eligible authorized work. No training, spend, deployment or publication authorized.
