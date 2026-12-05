@@ -156,63 +156,29 @@ Status: BACKLOG / NOT_RUN. Core v1 remains frozen; normative changes require exi
 - [ ] Define cross-implementation conformance vectors for legacy SHA-256 and proposed SHA-512 profiles, unknown algorithms, width mismatch, ambiguous serialization, downgrade and mixed-version replay.
 - [ ] Gate normative changes on independent cryptographic review and interoperability; no retroactive identity changes, protocol substitutions or production migration authorized.
 
+### Algorithm and parameter identifiers (2026-12-05)
+
+Status: Proposed; implementation and validation pending. Existing technical and release requirements remain in force. Default off.
+
+Owned work: This entry extends the entry "SHA-512 qualification and hash agility (2026-12-04)". One RFC with conformance vectors for authenticated algorithm and parameter identifiers, digest widths, canonical preimages, key epochs, verification-policy versions and mixed-version renewal links. Core v1 stays frozen. The RFC defines the unknown, deprecated and refused profile outcomes.
+
+Acceptance: Independent vectors for malformed serialization, downgrade, a missing signature leg and legacy readback. No implicit normative change.
+
+
 ## Pure-MIND native UI and deterministic rendering (2026-12-04)
 
 Status: BACKLOG / NOT_RUN. PNUI-2: Define generic versioned geometry, pixel format, color/alpha, rounding, event order/effects and capability profiles via existing RFC process; frozen Core v1 unchanged. Separate exact canonical scene/event/pixel contracts from platform presentation and visual tolerance. Gate independent vectors for clipping, overflow, invalid formats, rounding and unsupported capabilities.
 
 All new implementation, tests, verification and tooling, adapters and shims exclusively Pure MIND; missing native/compiler capabilities are prerequisites. Exact profiles require identical SHA-256 on CPU, GPU, TPU and NPU where applicable; unrun/unsupported targets UNVERIFIED. Existing priorities, owner, security and release gates prevail. No spending or deployment authorized.
 
+## Conformance contract for constructed canonical IR (2026-12-05)
 
-## Cryptographic agility and evidence continuity (2026-12-05)
+Status: Proposed; implementation and validation pending. Existing technical and release requirements remain in force. Default off.
 
-Status: BACKLOG / NOT_RUN. Extend existing PQC, hash agility and security work; all new implementation and tests Pure MIND. Existing security review and release gates prevail. No production migration authorized.
+Owned work: A versioned semantic contract for canonical IR that a generator constructs directly: types and shapes, effects, capabilities, budgets, proof obligations, operation and version identifiers. Static refinements are stated apart from runtime obligations. Core v1 stays frozen. A normative change goes through the existing RFC process. No second canonical encoding.
 
-Own RFC/conformance for authenticated algorithm and parameter identifiers, digest widths, canonical preimages, key epochs, verification-policy versions and mixed-version renewal links. Core v1 stays frozen. Define unknown/deprecated/refused profiles and independent vectors for malformed serialization, downgrade, missing signature leg and legacy readback. No implicit normative change.
+Acceptance: conformance vectors for malformed IR, unknown operations, rejected capabilities and budget overflow. Backward compatibility and false rejection are tested. Each strict exact vector gives the same SHA-256 on CPU, GPU, TPU and NPU; a substrate with no run record is UNVERIFIED.
 
-
-## Exact algebra semantics review (2026-12-05)
-
-Status: PROPOSED / NOT_RUN — owner-review intake. Public reference: https://www.alphaxiv.org/pdf/2612.exotic-four-spheres-khovanov-homology; verify revision, rights, claims and exact scope before use. External theorem claims not admitted.
-
-Generic public engineering intake: review normative semantics for exact coefficient arithmetic, sparse representations, deterministic matrix operations and resource bounds only when concrete compiler or library gaps require specification. Preserve frozen core and RFC gates. No domain-specific theorem checker or topology engine. Test ambiguity, overflow, ordering and unsupported backends.
-
-Worker: inspect HEAD, identify concrete gap, record ADOPT / MERGE / DEFER / REJECT with evidence, owner, prerequisites and rationale. Existing priorities, compiler-first, security, release and budget gates prevail. Implement only eligible authorized Pure-MIND work; independently test/debug/verify and commit. NOT_RUN alone is not a blocker. Documentation only; no training, spending, deployment or publication authorized.
-
-
-## Machine-native program synthesis and verified evolution (2026-12-05)
-
-Status: proposed / NOT_RUN. Research intake; no implementation or release claim.
-
-Own versioned semantic contract for direct canonical IR construction, restricted domain profiles and typed learned-function boundaries: types/shapes, effects, capabilities, budgets, determinism, proof obligations and operation/version IDs. Define conformance vectors for malformed IR, invalid state transitions, ambiguous constraints and rejected capabilities. Distinguish static refinements from runtime obligations; test backward compatibility and false rejection. Preserve frozen Core v1 and existing RFC gates; no alternative canonical encoding or independent compiler.
-
-Worker: inspect HEAD, reconcile existing work, record ADOPT / MERGE / DEFER / REJECT with rationale and prerequisites; preserve active priorities and existing approval gates. Eligible native work Pure MIND; independently verify before promotion. No training, spend, deployment or publication authorized.
-
-
-## Deterministic epistemic intelligence — EpICL research (2026-12-05)
-
-Status: PROPOSED / NOT_RUN. Reference: https://arxiv.org/abs/2612.04473 ; https://github.com/ElSacho/EpICL . Tabular findings do not establish generalization. Pin source/version and code/data/weight rights separately.
-
-Own typed versioned contracts for conditional-law/posterior representation, latent vs observation intervals, joint draws, epistemic/aleatoric/total decomposition only when finite moments exist, assumptions, calibration scope, unsupported/OOD status and indexed sampler/numeric profile. Conformance vectors include invalid covariance, incompatible context, nonfinite moments, stale calibration and unsupported target. Preserve frozen core/RFC; no normative change without approval.
-
-Worker: inspect HEAD, reconcile overlapping contracts, record ADOPT / MERGE / DEFER / REJECT with evidence and prerequisites; preserve existing priorities and compiler/security/release gates. Eligible native work Pure MIND; independently verify, test/debug and commit eligible authorized work only. No new training, spending, deployment or publication authorized.
-
-
-## Adaptive memory routing — Ark research extension (2026-12-05)
-
-Status: BACKLOG / NOT_RUN. Reference: https://arxiv.org/abs/2612.06276 ; https://github.com/goombalab/ark . Pin upstream revision and artifact rights before reuse; reported results are not native results.
-
-Own typed versioned generic sparse routing and recurrent state contracts: stable tie/order and indexed randomness, masks/segments, finite budgets/capacity, numeric profile, committed-prefix/state identity, explicit unsupported conditions and transaction obligations. Conformance vectors for invalid indices, empty branches, stale epochs and rejected speculative writes; frozen core and RFC gates remain, no model-specific semantic registry.
-
-Worker: inspect HEAD, reconcile existing work, record ADOPT / MERGE / DEFER / REJECT with evidence and prerequisites; existing priorities and compiler/security/release gates prevail. Eligible native work Pure MIND; independent oracle and test/debug/verification before promotion. NOT_RUN alone is not a blocker for eligible authorized work. No training, spend, deployment or publication authorized.
-
-
-## Governed capability filesystem — MCPFS research extension (2026-12-05)
-
-Status: BACKLOG / NOT_RUN. Reference: https://github.com/openai/mcpfs . Pin revision, license and dependency rights; demonstration results are not native results.
-
-Own normative typed resource/catalog/snapshot/invocation/outcome contracts: versioned opaque IDs, schema/content digests, exact vs normalized bytes, actor scope and effect metadata, stable ordering, bounded pagination, handle epoch, explicit not-dispatched/unknown/known outcome semantics. Conformance vectors for collision, stale/revoked handle, missing schema, duplicate request and ambiguous remote effect. No claim of exactly-once or arbitrary rollback; preserve frozen core and RFC process.
-
-Worker: inspect HEAD, reconcile overlap, record ADOPT / MERGE / DEFER / REJECT with evidence, owner and prerequisites; existing compiler, security, release and budget gates prevail. All new implementation, tests, verification, tooling, adapters and shims Pure MIND; independent references only. NOT_RUN alone is not a blocker for eligible authorized work. No training, spend, deployment or publication authorized.
 
 
 ## Exact polynomial and interval semantics review (2026-12-05)
