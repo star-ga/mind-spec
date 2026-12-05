@@ -168,3 +168,12 @@ All new implementation, tests, verification and tooling, adapters and shims excl
 Status: BACKLOG / NOT_RUN. Extend existing PQC, hash agility and security work; all new implementation and tests Pure MIND. Existing security review and release gates prevail. No production migration authorized.
 
 Own RFC/conformance for authenticated algorithm and parameter identifiers, digest widths, canonical preimages, key epochs, verification-policy versions and mixed-version renewal links. Core v1 stays frozen. Define unknown/deprecated/refused profiles and independent vectors for malformed serialization, downgrade, missing signature leg and legacy readback. No implicit normative change.
+
+
+## Exact algebra semantics review (2026-12-05)
+
+Status: PROPOSED / NOT_RUN — owner-review intake. Public reference: https://www.alphaxiv.org/pdf/2612.exotic-four-spheres-khovanov-homology; verify revision, rights, claims and exact scope before use. External theorem claims not admitted.
+
+Generic public engineering intake: review normative semantics for exact coefficient arithmetic, sparse representations, deterministic matrix operations and resource bounds only when concrete compiler or library gaps require specification. Preserve frozen core and RFC gates. No domain-specific theorem checker or topology engine. Test ambiguity, overflow, ordering and unsupported backends.
+
+Worker: inspect HEAD, identify concrete gap, record ADOPT / MERGE / DEFER / REJECT with evidence, owner, prerequisites and rationale. Existing priorities, compiler-first, security, release and budget gates prevail. Implement only eligible authorized Pure-MIND work; independently test/debug/verify and commit. NOT_RUN alone is not a blocker. Documentation only; no training, spending, deployment or publication authorized.
