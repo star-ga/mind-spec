@@ -222,3 +222,12 @@ Status: PROPOSED / NOT_RUN — owner-review intake. Public references: https://h
 Generic public engineering only: review exact coefficient arithmetic, normalization, outward rounding and endpoint semantics, deterministic integer/rational operations and explicit resource exhaustion when a concrete language-level gap is demonstrated by admitted workloads. Preserve frozen core and RFC process; no mathematical theorem checker or private project scope. Require independent conformance examples for ambiguous normalization, interval endpoints, overflow and refusal.
 
 Review actual interfaces, record ADOPT / MERGE / DEFER / REJECT with evidence, rationale and concrete prerequisites; preserve current priorities and compiler-first, owner, security and release gates. Only eligible authorized native work Pure MIND. Independently test/debug/verify before promotion. Documentation only; no expenditure, deployment, training or publication authorized.
+
+
+## Scoped algebraic law and evaluation-order semantics (2026-12-05)
+
+Status: PROPOSED / NOT_RUN — owner-review intake. Public research: https://arxiv.org/abs/2512.05421v3 (Aliaga-Rojas, Landero-Sepulveda, Inostroza-Ponta); verify exact revision, assumptions, rights and proof scope before reuse. No external theorem automatically admitted.
+
+Generic public specification review. Assess existing numeric profiles and effect semantics for versioned operation-law contracts: identity, associativity (global or explicit guard), commutativity, distributivity by direction, inverse existence/uniqueness, cancellation and absorption. Separate mathematical law from representation-level law and exceptions (overflow, saturation, rounding, traps, NaN, signed zero where applicable). Nonassociative operations require declared parenthesization; law claims are not executable trust annotations. Define fail-closed behavior for unknown or unsupported contracts and preserve frozen core/RFC process. Conformance: independently checked positive laws, three distinct signs counterexample, two-sign restricted cases, noncommutative and saturating examples, effect/order mutations. Domain algebra remains library-owned.
+
+Review actual HEAD and interfaces; record ADOPT / MERGE / DEFER / REJECT with rationale, evidence, concrete gap, owner and prerequisites. Existing compiler-first, scientific, rights, security, budget and release gates prevail. Eligible native implementation and tests Pure MIND, independent verification required. No training, spending, deployment or publication authorized. Documentation only.
