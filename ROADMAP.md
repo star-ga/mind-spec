@@ -213,3 +213,12 @@ Status: BACKLOG / NOT_RUN. Reference: https://github.com/openai/mcpfs . Pin revi
 Own normative typed resource/catalog/snapshot/invocation/outcome contracts: versioned opaque IDs, schema/content digests, exact vs normalized bytes, actor scope and effect metadata, stable ordering, bounded pagination, handle epoch, explicit not-dispatched/unknown/known outcome semantics. Conformance vectors for collision, stale/revoked handle, missing schema, duplicate request and ambiguous remote effect. No claim of exactly-once or arbitrary rollback; preserve frozen core and RFC process.
 
 Worker: inspect HEAD, reconcile overlap, record ADOPT / MERGE / DEFER / REJECT with evidence, owner and prerequisites; existing compiler, security, release and budget gates prevail. All new implementation, tests, verification, tooling, adapters and shims Pure MIND; independent references only. NOT_RUN alone is not a blocker for eligible authorized work. No training, spend, deployment or publication authorized.
+
+
+## Exact polynomial and interval semantics review (2026-12-05)
+
+Status: PROPOSED / NOT_RUN — owner-review intake. Public references: https://hexagonmath.org/2612.00486v1, https://hexagonmath.org/2612.00498v1, https://hexagonmath.org/2612.00439v1. Verify source, rights and exact scope; no external theorem claim admitted.
+
+Generic public engineering only: review exact coefficient arithmetic, normalization, outward rounding and endpoint semantics, deterministic integer/rational operations and explicit resource exhaustion when a concrete language-level gap is demonstrated by admitted workloads. Preserve frozen core and RFC process; no mathematical theorem checker or private project scope. Require independent conformance examples for ambiguous normalization, interval endpoints, overflow and refusal.
+
+Review actual interfaces, record ADOPT / MERGE / DEFER / REJECT with evidence, rationale and concrete prerequisites; preserve current priorities and compiler-first, owner, security and release gates. Only eligible authorized native work Pure MIND. Independently test/debug/verify before promotion. Documentation only; no expenditure, deployment, training or publication authorized.
