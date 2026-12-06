@@ -182,3 +182,12 @@ Status: Proposed; implementation and validation pending. Existing technical and 
 Owned work: A versioned semantic contract for canonical IR that a generator constructs directly: types and shapes, effects, capabilities, budgets, proof obligations, operation and version identifiers. Static refinements are stated apart from runtime obligations. Core v1 stays frozen. A normative change goes through the existing RFC process. No second canonical encoding.
 
 Acceptance: conformance vectors for malformed IR, unknown operations, rejected capabilities and budget overflow. Backward compatibility and false rejection are tested. Each strict exact vector gives the same SHA-256 on CPU, GPU, TPU and NPU; a substrate with no run record is UNVERIFIED.
+
+
+## Qualified native heterogeneous execution (2026-12-06)
+
+Status: BACKLOG / NOT_RUN; planned under existing priorities and owner gates. Inventory and reuse current contracts before implementation. Pure MIND wherever supported; explicit minimal bootstrap boundary.
+
+Specify versioned typed device capabilities, memory/address-space and alignment rules, synchronization, queue/event effects, numerical reduction semantics, module ABI, manifest and fallback compatibility within existing IR/contract ownership. Define unsupported cases, deterministic logical ordering and cross-device checkpoint eligibility; no platform-specific semantics in core or new competing specification.
+
+Acceptance: pinned artifacts and independent CPU oracle, differential and negative tests, actual-device qualification where required, declared substrate tier, reproducible evidence and matched benchmarks; unsupported/NOT_RUN is not PASS. Documentation only; no hardware access, procurement or deployment initiated.
