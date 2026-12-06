@@ -191,3 +191,9 @@ Status: BACKLOG / NOT_RUN; planned under existing priorities and owner gates. In
 Specify versioned typed device capabilities, memory/address-space and alignment rules, synchronization, queue/event effects, numerical reduction semantics, module ABI, manifest and fallback compatibility within existing IR/contract ownership. Define unsupported cases, deterministic logical ordering and cross-device checkpoint eligibility; no platform-specific semantics in core or new competing specification.
 
 Acceptance: pinned artifacts and independent CPU oracle, differential and negative tests, actual-device qualification where required, declared substrate tier, reproducible evidence and matched benchmarks; unsupported/NOT_RUN is not PASS. Documentation only; no hardware access, procurement or deployment initiated.
+
+## Accelerator execution qualification (2026-12-06)
+
+Status: BACKLOG / NOT_RUN. Within existing Device IR specify versioned per-operation qualification states (offline oracle, emulated, hardware partial, hardware qualified, unsupported, not run), ABI identity, ordering, address-space lifetimes, fallback and numerical contract. No new IR.
+
+Acceptance: merge overlap with existing contracts; independent reference, negative controls, distinct offline/emulated/physical results, pinned configuration and reproducible output. Fail closed on unsupported capabilities or unsafe conditions. Pure MIND where supported, explicit platform/compiler blockers. No implementation, hardware access, spend or deployment authorized by this entry.
