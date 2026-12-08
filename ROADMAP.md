@@ -182,3 +182,11 @@ Status: Proposed; implementation and validation pending. Existing technical and 
 Owned work: A versioned semantic contract for canonical IR that a generator constructs directly: types and shapes, effects, capabilities, budgets, proof obligations, operation and version identifiers. Static refinements are stated apart from runtime obligations. Core v1 stays frozen. A normative change goes through the existing RFC process. No second canonical encoding.
 
 Acceptance: conformance vectors for malformed IR, unknown operations, rejected capabilities and budget overflow. Backward compatibility and false rejection are tested. Each strict exact vector gives the same SHA-256 on CPU, GPU, TPU and NPU; a substrate with no run record is UNVERIFIED.
+
+## Symmetry and canonicalization semantics (2026-12-08)
+
+Status: Proposed research for later review; implementation and validation pending. Default off; existing acceptance gates and roadmap priorities remain unchanged.
+
+Specify explicit group action, invariants/equivariance, admissible transformations, canonical representatives and witness contracts for typed values and structured operators. Keep wire identity and strict arithmetic semantics unchanged unless separately ratified; define refusal for unsupported actions and conformance vectors.
+
+Acceptance: bounded fixtures, independently checked correctness, deterministic canonical outputs on each actually tested supported backend, matched baselines and reported negative results; no performance or novelty claim without evidence. Review existing implementation and dependencies before assigning work.
