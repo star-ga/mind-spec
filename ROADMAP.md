@@ -182,30 +182,3 @@ Status: Proposed; implementation and validation pending. Existing technical and 
 Owned work: A versioned semantic contract for canonical IR that a generator constructs directly: types and shapes, effects, capabilities, budgets, proof obligations, operation and version identifiers. Static refinements are stated apart from runtime obligations. Core v1 stays frozen. A normative change goes through the existing RFC process. No second canonical encoding.
 
 Acceptance: conformance vectors for malformed IR, unknown operations, rejected capabilities and budget overflow. Backward compatibility and false rejection are tested. Each strict exact vector gives the same SHA-256 on CPU, GPU, TPU and NPU; a substrate with no run record is UNVERIFIED.
-
-
-## Qualified native heterogeneous execution (2026-12-06)
-
-Status: BACKLOG / NOT_RUN; planned under existing priorities and owner gates. Inventory and reuse current contracts before implementation. Pure MIND wherever supported; explicit minimal bootstrap boundary.
-
-Specify versioned typed device capabilities, memory/address-space and alignment rules, synchronization, queue/event effects, numerical reduction semantics, module ABI, manifest and fallback compatibility within existing IR/contract ownership. Define unsupported cases, deterministic logical ordering and cross-device checkpoint eligibility; no platform-specific semantics in core or new competing specification.
-
-Acceptance: pinned artifacts and independent CPU oracle, differential and negative tests, actual-device qualification where required, declared substrate tier, reproducible evidence and matched benchmarks; unsupported/NOT_RUN is not PASS. Documentation only; no hardware access, procurement or deployment initiated.
-
-## Accelerator execution qualification (2026-12-06)
-
-Status: BACKLOG / NOT_RUN. Within existing Device IR specify versioned per-operation qualification states (offline oracle, emulated, hardware partial, hardware qualified, unsupported, not run), ABI identity, ordering, address-space lifetimes, fallback and numerical contract. No new IR.
-
-Acceptance: merge overlap with existing contracts; independent reference, negative controls, distinct offline/emulated/physical results, pinned configuration and reproducible output. Fail closed on unsupported capabilities or unsafe conditions. Pure MIND where supported, explicit platform/compiler blockers. No implementation, hardware access, spend or deployment authorized by this entry.
-
-## Distributed execution qualification gates (2026-12-07)
-
-Status: BACKLOG / NOT_RUN. Define versioned conformance vectors for authenticated execution evidence, freshness, revocation and explicit refusal; reuse existing schemas and RFC gates; no normative change without approval. Negative cases: replay, mismatched artifact/profile, stale authorization and missing evidence.
-
-Acceptance: existing owner and compiler gates, pure MIND where supported, pinned independent references, deterministic replay and negative controls; explicitly record unsupported capabilities and platform blockers. No implementation or deployment initiated by this documentation entry.
-
-## CCTG — Computational Complexity and Tensor Geometry (research review, 2026-12-08)
-
-- [ ] Define exact ring/field semantics, arithmetic circuit cost models, shape constraints and proof obligations for bilinear rewrites; do not equate exact reassociation with floating-point equivalence.
-- [ ] Review the constructive [9/4 upper bound](https://github.com/openai/math/tree/main/preprints/Matrix-Multiplication-Nine-Fourths-October-2-2026), [claimed matching lower bound](https://github.com/openai/math/tree/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026), [polynomial-packing construction](https://arxiv.org/abs/2610.28627), and [tensor spectrum geometry](https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026). Pin sources and separate checked lemmas from claims.
-- [ ] Gate adoption on exact-domain correctness, arithmetic model/field assumptions, numerical stability where applicable, measured resource costs and reproducible evidence. The claimed bound concerns formal exact dense square arithmetic circuits, not measured hardware time or all workloads. No production change or universal speedup is implied; retain baseline and reject regressions.
