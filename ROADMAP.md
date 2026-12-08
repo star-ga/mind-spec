@@ -197,3 +197,9 @@ Acceptance: pinned artifacts and independent CPU oracle, differential and negati
 Status: BACKLOG / NOT_RUN. Within existing Device IR specify versioned per-operation qualification states (offline oracle, emulated, hardware partial, hardware qualified, unsupported, not run), ABI identity, ordering, address-space lifetimes, fallback and numerical contract. No new IR.
 
 Acceptance: merge overlap with existing contracts; independent reference, negative controls, distinct offline/emulated/physical results, pinned configuration and reproducible output. Fail closed on unsupported capabilities or unsafe conditions. Pure MIND where supported, explicit platform/compiler blockers. No implementation, hardware access, spend or deployment authorized by this entry.
+
+## Distributed execution qualification gates (2026-12-07)
+
+Status: BACKLOG / NOT_RUN. Define versioned conformance vectors for authenticated execution evidence, freshness, revocation and explicit refusal; reuse existing schemas and RFC gates; no normative change without approval. Negative cases: replay, mismatched artifact/profile, stale authorization and missing evidence.
+
+Acceptance: existing owner and compiler gates, pure MIND where supported, pinned independent references, deterministic replay and negative controls; explicitly record unsupported capabilities and platform blockers. No implementation or deployment initiated by this documentation entry.
