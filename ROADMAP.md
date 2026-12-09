@@ -2,27 +2,11 @@
 
 ## Deferred research: numerical compatibility conformance (2026-11-29)
 
-Status: Proposed; implementation and validation pending.
+Status: Proposed; implementation and validation pending. Based on recent research (verify claims, revision and artifact rights before reproduction).
 
-Owned work: conformance vectors for generic tensor and numeric primitives, after the compiler has them. Core v1 stays frozen. A normative change goes through the RFC process. Documentation only. No implementation, training, spend or deployment is authorized. Existing priorities and maintainer approval gates are unchanged. Based on recent research (verify claims, revision and artifact rights before reproduction).
+Owned work: conformance vectors for generic tensor and numeric primitives, after the compiler has them. One set of vectors, no second set. Core v1 stays frozen. A normative change goes through the RFC process.
 
-Acceptance: pinned versions and fixtures, held-out controls where applicable, measured results and negative cases; no promotion without existing independent gates; record unsupported and blocked cases explicitly.
-
-## Hardware design intelligence and verification research (2026-11-30)
-
-Status: Proposed; implementation and validation pending.
-
-Owned work: Generic capability-description semantics, versioning and target capability compatibility, written as declarations in the existing capability and effect classes. No canonical device representation, no device opcode and no format bump (RFC 0027 section 0.2 of the compiler repository). Frozen Core v1 unchanged; normative changes through existing RFC process. The device capability and effect classes of spec/v1.0/mhs-future-profile.md and the rules of spec/v1.0/versioning.md are the homes of this work. This entry adds no second descriptor model. Documentation only; no implementation, procurement, fabrication, deployment or live actuation is launched by this entry. Existing priorities and gates are unchanged. Based on recent research (verify claims, revision and artifact rights before reproduction).
-
-Acceptance: pinned public or synthetic fixtures, exact provenance, reproducible local checks, planted defects and negative cases; explicit unsupported/NOT_RUN; no promotion without existing gates. Fixtures for external services are public or synthetic; no proprietary data leaves the project. Content from external services is treated as untrusted; there is no automatic OAuth and no writes to external services.
-
-## Verified native computation and research quality (2026-11-30)
-
-Status: Proposed; implementation and validation pending.
-
-Owned work: Existing priorities, rights, budget and maintainer approval gates prevail. No implementation or training is launched by this documentation update. Generic typed numeric and tensor semantics, versioned compatibility and deterministic fixtures; Core v1 unchanged, normative changes via existing RFC process. This is the conformance work of the entry of 2026-11-29 above: one set of vectors, no second set.
-
-Acceptance: pinned fixtures, independent reference, matched budgets where applicable, negative tests, explicit unsupported outcomes; preserve required license notices and confidentiality. No duplicate subsystem or promotion without existing gates.
+Acceptance: pinned versions and fixtures, an independent reference, negative cases, and explicit unsupported and blocked cases. Strict-profile vectors have the same SHA-256 on CPU, GPU, TPU and NPU; a substrate with no run record is UNVERIFIED.
 
 ## Seeded parallel numerical conformance (2026-12-01)
 
@@ -132,31 +116,27 @@ Acceptance: fixtures for a second initialization, a re-entry, a call from a seco
 
 ## Hardware capability and guarded shape conformance (2026-12-03)
 
-Status: Proposed; implementation and validation pending. Existing technical, native maturity and release gates remain in force.
+Status: Proposed; implementation and validation pending.
 
-Extend existing capability/effect semantics and numerical profiles via established RFCs; no second device representation, opcode or mandatory backend. Specify capability/version compatibility, exact versus approximate profiles, fixed reduction order or exact bounded accumulation, guarded dimensions, masks and refusal on unsupported operations. Functional identity separate from physical placement and telemetry; frozen Core v1 unchanged. Acceptance: pinned invalid shape, tail/all-masked, overflow, unsupported precision and version mismatch vectors; compare admitted targets, unrun targets UNVERIFIED; no normative change via roadmap alone.
+Owned work: capability and version compatibility, written as declarations in the existing capability and effect classes; the homes are spec/v1.0/mhs-future-profile.md and spec/v1.0/versioning.md. No canonical device representation, no device opcode and no format bump (RFC 0027 section 0.2 of the compiler repository), and no mandatory backend. Exact and approximate numeric profiles are distinct. A strict profile has a fixed reduction order or exact bounded accumulation. Guarded dimensions, masks and refusal of an unsupported operation are specified. Functional identity is separate from physical placement and telemetry. Core v1 stays frozen; a normative change goes through the RFC process.
 
-## Immutable storage and ternary numerical conformance (2026-12-03)
+Acceptance: pinned public or synthetic vectors for invalid shape, tail and all-masked cases, overflow, unsupported precision and version mismatch. Admitted targets are compared; strict-profile results have the same SHA-256 on CPU, GPU, TPU and NPU, and a substrate with no run record is UNVERIFIED.
 
-Status: Proposed; implementation and validation pending. Existing technical and release gates remain in force.
+## Ternary numerical conformance (2026-12-03)
 
-Extend existing capability and numeric profiles through RFCs: immutable storage identity, write refusal, permitted operations, ternary encoding, widened accumulation, rounding and exact versus approximate equivalence. Frozen Core v1 unchanged. Acceptance: invalid encoding, overflow, signed minima, grouping, incompatible capability and write attempts; unrun targets unverified.
+Status: Proposed; implementation and validation pending.
 
-## Encrypted computation semantics (2026-12-03)
+Owned work: through the RFC process, the ternary encoding, widened accumulation, rounding, and exact versus approximate equivalence of the numeric profiles. Core v1 stays frozen.
 
-Status: Proposed; implementation and validation pending. Extend existing RFC and capability/numerical profile processes, without changing frozen Core v1 through roadmap text alone. Define typed ciphertext domains, public versus secret operands, parameter/key compatibility, permitted operations, modulus/scale/level and noise bounds, exact decrypted integer semantics versus declared approximate tolerances, explicit unsupported-operation refusal and authorized trust-boundary transitions. Secure production encryption randomness is not a deterministic replay input. Canonical public execution plans and evidence may be reproducible without requiring ciphertext identity. No claim of confidentiality from numerical determinism alone.
-
-Acceptance: pinned independent reference vectors for compatible/incompatible profiles, malformed operands, level/noise exhaustion, overflow, unauthorized disclosure, unsupported operations and explicit refusal; separate cryptographic security assumptions from mathematical correctness and backend conformance. Require independent review and existing release gates; untested targets remain UNVERIFIED.
-
+Acceptance: vectors for invalid encoding, overflow, signed minima and grouping. Strict-profile results have the same SHA-256 on CPU, GPU, TPU and NPU; a substrate with no run record is UNVERIFIED.
 
 ## SHA-512 qualification and hash agility (2026-12-04)
 
-Status: Proposed; implementation and validation pending. Existing technical and release requirements remain in force. Default off.
+Status: Proposed; implementation and validation pending. Core v1 stays frozen; a normative change goes through the RFC process.
 
-Core v1 remains frozen; normative changes require existing RFC and registry-owner approval. Pure MIND for new conformance implementation and tooling.
-- [ ] Coordinate with compiler-owned evidence profile registry on full SHA-512 algorithm identifiers, 64-byte digest encoding, domain separation and authenticated version transitions; distinguish SHA-384 and SHA-512/256. Do not introduce competing scheme identifiers.
-- [ ] Define cross-implementation conformance vectors for legacy SHA-256 and proposed SHA-512 profiles, unknown algorithms, width mismatch, ambiguous serialization, downgrade and mixed-version replay.
-- [ ] Gate normative changes on independent cryptographic review and interoperability; no retroactive identity changes, protocol substitutions or production migration authorized.
+- [ ] Specify, with the evidence chain of the compiler (RFC 0016 of the compiler repository), the full SHA-512 algorithm identifiers, the 64-byte digest encoding, domain separation and authenticated version transitions. SHA-384 and SHA-512/256 are distinct. No competing scheme identifier.
+- [ ] Define cross-implementation conformance vectors for the existing SHA-256 profiles and the proposed SHA-512 profiles: unknown algorithm, width mismatch, ambiguous serialization, downgrade and mixed-version replay. The digest bytes are the same on CPU, GPU, TPU and NPU; a substrate with no run record is UNVERIFIED.
+- [ ] A normative change waits for an independent cryptographic review and an interoperability test. No retroactive identity change and no protocol substitution.
 
 ### Algorithm and parameter identifiers (2026-12-05)
 
@@ -166,15 +146,6 @@ Owned work: This entry extends the entry "SHA-512 qualification and hash agility
 
 Acceptance: Independent vectors for malformed serialization, downgrade, a missing signature leg and legacy readback. No implicit normative change.
 
-
-## Pure-MIND native UI and deterministic rendering (2026-12-04)
-
-Status: Proposed; implementation and validation pending. Existing technical and release requirements remain in force. Default off.
-
-Define generic versioned geometry, pixel format, color/alpha, rounding, event order/effects and capability profiles via existing RFC process; frozen Core v1 unchanged. Separate exact canonical scene/event/pixel contracts from platform presentation and visual tolerance. Gate independent vectors for clipping, overflow, invalid formats, rounding and unsupported capabilities.
-
-All new implementation, tests, verification and tooling, adapters and shims exclusively Pure MIND; missing native/compiler capabilities are prerequisites. Exact profiles require identical SHA-256 on CPU, GPU, TPU and NPU where applicable; unrun/unsupported targets UNVERIFIED. Existing priorities, owner, security and release gates prevail. No spending or deployment authorized.
-
 ## Conformance contract for constructed canonical IR (2026-12-05)
 
 Status: Proposed; implementation and validation pending. Existing technical and release requirements remain in force. Default off.
@@ -183,17 +154,9 @@ Owned work: A versioned semantic contract for canonical IR that a generator cons
 
 Acceptance: conformance vectors for malformed IR, unknown operations, rejected capabilities and budget overflow. Backward compatibility and false rejection are tested. Each strict exact vector gives the same SHA-256 on CPU, GPU, TPU and NPU; a substrate with no run record is UNVERIFIED.
 
-## Symmetry and canonicalization semantics (2026-12-08)
-
-Status: Proposed research for later review; implementation and validation pending. Default off; existing acceptance gates and roadmap priorities remain unchanged.
-
-Specify explicit group action, invariants/equivariance, admissible transformations, canonical representatives and witness contracts for typed values and structured operators. Keep wire identity and strict arithmetic semantics unchanged unless separately ratified; define refusal for unsupported actions and conformance vectors.
-
-Acceptance: bounded fixtures, independently checked correctness, deterministic canonical outputs on each actually tested supported backend, matched baselines and each result labelled by its evidence status; no performance or novelty claim without evidence. Review existing implementation and dependencies before assigning work.
-
 ## Non-owning callable reference semantics and conformance (2026-12-08)
 
-Status: PROPOSED / NOT_RUN; follows compiler roadmap "Borrowed callable references and bounded callback execution (2026-12-08)", GP-04 and RFC 0010. Frozen Core v1 remains unchanged; all normative additions require the existing RFC/versioning process. No implementation or support claim.
+Status: Proposed; implementation and validation pending; follows compiler roadmap "Borrowed callable references and bounded callback execution (2026-12-08)", GP-04 and RFC 0010. Frozen Core v1 remains unchanged; all normative additions require the existing RFC/versioning process. No implementation or support claim.
 
 Owned work: The current deferred first-class-function text and E2037/E2600 are reconciled with Phase-1 direct closure desugaring (#267) before any normative edit; foreign FnPtr is distinct from a safe borrowed callable. Specify candidate exact typed signatures, initialization/non-nullness, non-owning context, explicit capture order and shared/exclusive mutable capability, synchronous parameter-only scope, non-escape and lifetime rules, branch/loop/call/module capability propagation, deterministic invocation/effect semantics and conservative refusal for unknown callees. Separate allocation-free reference formation from transitive no-heap/no-block/effect contracts and from target-specific ISR or WCET qualification. No implied generic closure ownership, async transfer, retained C callback, general lifetime inference or general function values. Syntax, diagnostic identifiers and representation remain RFC decisions. A two-word layout is a target-specific candidate, not a universal guarantee. Define direct specialization and typed indirect-call equivalence; canonical identities are symbolic and stable, never process addresses. Reuse existing region/capability and effect model and evidence carrier. Preserve existing MIC bytes for direct desugaring; any new operation, type or format change requires explicit compatibility and verifier/codec review. Specify fail-closed behavior on unsupported signatures, ABIs, effects, backends and malformed IR. C function-pointer+context interoperability is an explicitly scoped boundary; retained or asynchronous callbacks are a separate profile.
 
@@ -201,31 +164,8 @@ Acceptance: conformance vectors: positive named function, immutable and mutable 
 
 ## Borrowed callable aggregate ABI and inspection contracts (2026-12-08)
 
-Status: PROPOSED / NOT_RUN; addendum to non-owning callable reference semantics and the compiler inspection tooling roadmap (INS). Frozen Core v1 unchanged. No claim of implementation.
+Status: Proposed; implementation and validation pending; addendum to non-owning callable reference semantics and the compiler inspection tooling roadmap (INS). Frozen Core v1 unchanged. No claim of implementation.
 
 Owned work: Specify independently reviewable conformance vectors for shared borrowed aggregate arguments, stateful callable structs with mutable receiver, named free functions and explicit captured state under one synchronous signature; preserve nonescape and alias restrictions. Records have identity semantics; borrowed record arguments are read-only and non-escaping handles. Define target-qualified enum widths/discriminants, field offsets, size/alignment/padding, call-boundary classification and unsupported refusal; do not assume one layout across ISAs. The compiler currently parses explicit enum discriminants and does not honour them; an RFC decides honour or refuse. The compiler does not yet honour `#[repr(C)]` size and nesting rules; no layout is labelled C-compatible until qualified. Distinguish typed language semantics from target ABI representation. Evaluate versioned structured inspection/manifest metadata with symbolic identities, pinned compiler/options/target and digest bindings, no runtime addresses or parallel MIC format.
 
 Acceptance: Normative changes only via existing RFC process, with independent layout oracles and qualified compiler parity.
-
-## Hardware-aware sparse execution and bounded context infrastructure (2026-12-08)
-
-Status: Proposed research / NOT_RUN. Existing priorities and acceptance gates remain unchanged. Inventory current implementation and related roadmap entries before assigning work; extend existing owners, not duplicate subsystems. Documentation only; no implementation, training, procurement, spend or deployment authorized.
-
-Own semantics and conformance for stable Top-K, bounded sparse indices, mask legality, deterministic reduction trees and exact selected-support normalization. Distinguish exact selection relative to declared scores and exact evaluation of selected support from equivalence to dense attention; quantization and learned pruning are separate approximate profiles. Specify stable ties, numeric exceptional values, k bounds, duplicate/invalid indices, empty/all-masked behavior, variable-length document isolation, resource refusal and canonical profile/shape IDs. Define replay semantics for asynchronous schedules independent of result and target-qualified numerical bounds. Frozen Core v1 unchanged; normative changes via RFC. Independent oracle fixtures, negative cases, backend-qualified results; unsupported targets UNVERIFIED.
-
-
-## AGENT — Arithmetic Geometry and Effective Number Theory (2026-12-08)
-
-Status: DISCOVERY / BACKLOG / NOT_RUN; deferred applicability review, not implementation approval. Existing roadmap-fit decisions, priority order and owner/verifier gates prevail.
-
-- Review existing typed statement contracts for quantified field extensions, exceptional sets, uniform versus field-dependent constants, exact arithmetic and dependency/axiom closure; require verifier-approved semantics, no new proof calculus.
-- Review [announced statements and overview](https://www.alphaxiv.org/abs/2612.abc-vojta-announced-results) and the [original statement archive](https://alpo.ge/statements_only.tar.gz) after pinning revision, digest, rights and dependencies. The December announcement is statements-only, not a verified proof. In the one-page overview, check the bounded-degree Vojta domain (X(k) versus algebraic points), height/discriminant normalization, exceptional-set scope and uniformity; do not silently amend imported statements. Keep exact original and proposed normalized statement separately.
-- Acceptance: scope-equivalence audit, independent references, explicit unresolved obligations, negative controls for changed quantifiers and missing proofs, deterministic evidence. Reuse existing interfaces; no duplicate engine or reactivation of parked tasks. Pure MIND where supported; missing capabilities recorded as prerequisites. No research-status promotion, spend, deployment or publication authorized.
-
-## Filesystem operation and artifact semantics (2026-12-08)
-
-Status: Proposed research for later review; default off, implementation and validation pending. Existing ownership, holds, release gates and priorities unchanged.
-
-Specify snapshot identity, path and object identity, deterministic planning, explicit effects, typed errors, cancellation, durability and observable ordering. Separate canonical content identity from mutable file metadata; document platform capability limits. Review existing contracts first; no silent signed-format changes.
-
-Acceptance: independently checked bounded fixtures; matched baseline correctness, latency, throughput, memory, recovery and failure/refusal evidence as applicable; report actual tested platforms and negative results. Review existing implementation and dependencies before assignment; no performance or readiness claim from a proposal.
