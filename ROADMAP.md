@@ -221,3 +221,11 @@ Status: DISCOVERY / BACKLOG / NOT_RUN; deferred applicability review, not implem
 - Review existing typed statement contracts for quantified field extensions, exceptional sets, uniform versus field-dependent constants, exact arithmetic and dependency/axiom closure; require verifier-approved semantics, no new proof calculus.
 - Review [announced statements and overview](https://www.alphaxiv.org/abs/2612.abc-vojta-announced-results) and the [original statement archive](https://alpo.ge/statements_only.tar.gz) after pinning revision, digest, rights and dependencies. The December announcement is statements-only, not a verified proof. In the one-page overview, check the bounded-degree Vojta domain (X(k) versus algebraic points), height/discriminant normalization, exceptional-set scope and uniformity; do not silently amend imported statements. Keep exact original and proposed normalized statement separately.
 - Acceptance: scope-equivalence audit, independent references, explicit unresolved obligations, negative controls for changed quantifiers and missing proofs, deterministic evidence. Reuse existing interfaces; no duplicate engine or reactivation of parked tasks. Pure MIND where supported; missing capabilities recorded as prerequisites. No research-status promotion, spend, deployment or publication authorized.
+
+## Filesystem operation and artifact semantics (2026-12-08)
+
+Status: Proposed research for later review; default off, implementation and validation pending. Existing ownership, holds, release gates and priorities unchanged.
+
+Specify snapshot identity, path and object identity, deterministic planning, explicit effects, typed errors, cancellation, durability and observable ordering. Separate canonical content identity from mutable file metadata; document platform capability limits. Review existing contracts first; no silent signed-format changes.
+
+Acceptance: independently checked bounded fixtures; matched baseline correctness, latency, throughput, memory, recovery and failure/refusal evidence as applicable; report actual tested platforms and negative results. Review existing implementation and dependencies before assignment; no performance or readiness claim from a proposal.
