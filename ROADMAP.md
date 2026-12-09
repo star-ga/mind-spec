@@ -177,3 +177,12 @@ Status: BACKLOG / NOT_RUN. Documentation-only proposal for later independent rev
 Deferred conformance study: define candidate semantics for active coordinate sets, absent versus zero/background values, index-to-coordinate bijection, topology generations, duplicate handling, boundary and refinement rules, empty batches and checked overflow. Distinguish topology operations (exact) from floating-point field operators and differentiation. Extend existing vector registry only after compiler owner qualification; Core v1 stays frozen and normative changes require RFC.
 
 Acceptance: pin exact source, numeric profile and inputs; use independent references and positive/negative controls; compare matched correctness, work, memory, end-to-end latency and failure/refusal behavior as applicable. Report actual measured substrates and scope, not projected parity or novelty; unrun targets UNVERIFIED.
+
+
+## Statement and certificate contract review (2026-12-09)
+
+Status: BACKLOG / NOT_RUN; deferred extension of existing mathematical verification and complexity research, not a new programme or proof admission. Existing roadmap-fit decisions, owner priority, release and verifier gates prevail.
+
+- Nonnormative review of typed statement/certificate contracts: uniform versus per-input bounds, quantifier order, dependency and premise closure, machine model, bit complexity, real-number precision, oracle and nonuniform advice. Core v1 remains frozen; only demonstrated missing semantics may enter the existing RFC route.
+- Acceptance: exact statement/domain and premise closure, independently checked reference and negative controls for missing boundary coverage, invalid quantifier exchange, nonfaithful encoding and hidden costs; report unsupported obligations and preserve failed attempts. An existence argument alone cannot give a computational bound without an explicit exhaustive construction faithful to the original budgets. Conditional theorem checking is not an unconditional proof of an open problem.
+- New implementation/tests exclusively Pure MIND where supported; missing compiler capabilities are prerequisites. No implementation, proof promotion, release change, hardware access, spend or deployment authorized by this entry.
