@@ -170,6 +170,10 @@ Owned work: Specify independently reviewable conformance vectors for shared borr
 
 Acceptance: Normative changes only via existing RFC process, with independent layout oracles and qualified compiler parity.
 
+### Resource lifetime conformance — extension (2026-12-10)
+
+Status: Proposed; implementation and validation pending. Under the existing memory-model and callable conformance work, prepare candidate normative rules and positive/negative vectors for explicitly owned resources, transfers, borrows, region escape, alias invalidation, deterministic scope-exit cleanup order, partial initialization and early exits. Preserve existing shared record identity and slice capability semantics; no silent conversion of existing container bindings to moves. Distinguish static rejection, checked runtime failure, caller obligations at foreign boundaries and unsupported paths. Specify cancellation/unwinding only within independently admitted effect profiles. Frozen Core v1 remains unchanged until the applicable RFC is approved; no new syntax or safety guarantee asserted here.
+
 ## Sparse topology and field semantics (2026-12-09)
 
 Status: BACKLOG / NOT_RUN. Documentation-only proposal for later independent review; default off. Existing ownership, holds, release gates and priorities prevail. Reuse qualified components before adding interfaces; no implementation authorized.
