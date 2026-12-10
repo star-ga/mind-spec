@@ -186,3 +186,11 @@ Status: BACKLOG / NOT_RUN; deferred extension of existing mathematical verificat
 - Nonnormative review of typed statement/certificate contracts: uniform versus per-input bounds, quantifier order, dependency and premise closure, machine model, bit complexity, real-number precision, oracle and nonuniform advice. Core v1 remains frozen; only demonstrated missing semantics may enter the existing RFC route.
 - Acceptance: exact statement/domain and premise closure, independently checked reference and negative controls for missing boundary coverage, invalid quantifier exchange, nonfaithful encoding and hidden costs; report unsupported obligations and preserve failed attempts. An existence argument alone cannot give a computational bound without an explicit exhaustive construction faithful to the original budgets. Conditional theorem checking is not an unconditional proof of an open problem.
 - New implementation/tests exclusively Pure MIND where supported; missing compiler capabilities are prerequisites. No implementation, proof promotion, release change, hardware access, spend or deployment authorized by this entry.
+
+## Evidence-governed adaptive exploration (2026-12-09)
+
+Status: BACKLOG / NOT_RUN; independent applicability review only, default off. Existing ownership, holds and release gates prevail. Based on recent research.
+
+Review existing normative artifact/evidence profiles for typed claim dependencies and replay of recorded events. Core v1 remains frozen; only demonstrated semantic gaps enter the RFC route. No stochastic generation determinism claim.
+
+Acceptance: compare against current implementation and matched-budget single/fixed/adaptive baselines as applicable, pin inputs and independent checkers, record duplicates, verified success, total compute/cost, failures, negative controls and interruption/replay. Distinguish novelty, evidence and proof. Unrun targets UNVERIFIED. New implementation/tests Pure MIND where supported; missing capabilities are prerequisites. No implementation, training, API spend, deployment, proof promotion or release change authorized.
