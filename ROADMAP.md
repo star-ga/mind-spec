@@ -232,3 +232,12 @@ Status: research applicability review / NOT_RUN. Extend existing delivery, verif
 Review existing normative evidence and conformance contracts for versioned requirement identifiers, applicable acceptance checks, scope, verifier identity, positive/negative controls and exact artifact binding. Specify missing/failed/stale evidence semantics without creating a competing receipt format or policy authority. Human authorization remains distinct from technical conformance.
 
 Acceptance: frozen authorized requirements, independent positive/negative controls and mutation evidence, reproducible receipts tied to exact inputs, no self-approval or acceptance-policy weakening, and measured quality/throughput under matched scope. Pure MIND for new owned implementation/tests where supported; record prerequisites. Roadmap only; no implementation, spending, deployment or release change authorized.
+
+
+## Epistemic grounding and independently verified discovery (2026-12-10)
+
+Status: research applicability review / NOT_RUN. Extend existing evidence, memory and verification lanes; current ownership, priorities, holds and release gates prevail. Distinguish generated claims, observations, derivations and independently verified conclusions within declared scopes. Closed inference cannot acquire independent external information absent a relevant new input; this does not rule out novel computation or mathematical derivation. No claim of universal truth or intelligence follows.
+
+Review existing normative evidence roles and conformance contracts for claim identity, premise sets, source lineage, verifier scope, uncertainty and unsupported/unknown dispositions. Distinguish observed evidence from derived conclusions and technical verification from authorization. No new evidence schema or competing truth authority unless a demonstrated gap passes existing owner and RFC gates.
+
+Acceptance: frozen rights-cleared fixtures and independent truth/checking oracle; pinned inputs, source lineage, assumptions, model/toolchain and budgets; retain negative results, unknowns, limitations and actual costs. Separate derivation correctness from external factual validity; reject circular validation and unqualified evidence promotion. Pure MIND for new owned implementation/tests where supported; document prerequisites. Roadmap only; no implementation, training, spending, deployment, proof promotion or release change authorized.
