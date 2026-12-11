@@ -225,33 +225,6 @@ Status: BACKLOG / NOT_RUN; deferred applicability review. Extend existing verifi
 - Acceptance: immutable statement and cost-model identity, independently checked semantics/error and cost, matched baselines, explicit construction and resource bounds, negative controls and failure retention. New owned implementations/tests Pure MIND where supported; identify compiler prerequisites. No implementation, native proof promotion, external execution, spending, deployment or release change authorized by this entry.
 
 
-## Evidence-first engineering and executable institutional learning (2026-12-10)
-
-Status: research applicability review / NOT_RUN. Extend existing delivery, verification and review lanes; existing owners, priorities, holds and release gates prevail. Prefer independently checkable evidence over repetitive manual review; no reduction of required human approval.
-
-Review existing normative evidence and conformance contracts for versioned requirement identifiers, applicable acceptance checks, scope, verifier identity, positive/negative controls and exact artifact binding. Specify missing/failed/stale evidence semantics without creating a competing receipt format or policy authority. Human authorization remains distinct from technical conformance.
-
-Acceptance: frozen authorized requirements, independent positive/negative controls and mutation evidence, reproducible receipts tied to exact inputs, no self-approval or acceptance-policy weakening, and measured quality/throughput under matched scope. Pure MIND for new owned implementation/tests where supported; record prerequisites. Roadmap only; no implementation, spending, deployment or release change authorized.
-
-
-## Epistemic grounding and independently verified discovery (2026-12-10)
-
-Status: research applicability review / NOT_RUN. Extend existing evidence, memory and verification lanes; current ownership, priorities, holds and release gates prevail. Distinguish generated claims, observations, derivations and independently verified conclusions within declared scopes. Closed inference cannot acquire independent external information absent a relevant new input; this does not rule out novel computation or mathematical derivation. No claim of universal truth or intelligence follows.
-
-Review existing normative evidence roles and conformance contracts for claim identity, premise sets, source lineage, verifier scope, uncertainty and unsupported/unknown dispositions. Distinguish observed evidence from derived conclusions and technical verification from authorization. No new evidence schema or competing truth authority unless a demonstrated gap passes existing owner and RFC gates.
-
-Acceptance: frozen rights-cleared fixtures and independent truth/checking oracle; pinned inputs, source lineage, assumptions, model/toolchain and budgets; retain negative results, unknowns, limitations and actual costs. Separate derivation correctness from external factual validity; reject circular validation and unqualified evidence promotion. Pure MIND for new owned implementation/tests where supported; document prerequisites. Roadmap only; no implementation, training, spending, deployment, proof promotion or release change authorized.
-
-
-## Unified multimodal representation and latent interoperability (2026-12-10)
-
-Status: research applicability review / NOT_RUN; existing priorities and release gates prevail. Consolidate with existing latent communication, compositional retrieval and epistemic grounding work; no new programme. A shared encoder for heterogeneous observations motivates a hypothesis, not established artificial-agent interoperability.
-
-Review existing interoperability and evidence contracts for modality identity, schema, units, tensor shape, encoder/adapter revision, masks, numeric profile, source lineage, uncertainty and compatibility/refusal semantics. Only demonstrated gaps follow existing normative RFC gates; no competing envelope or authorization authority. Learned latent alignment does not imply a stable universal semantic contract.
-
-Acceptance: frozen rights-cleared public machine-data or synthetic fixtures; independently verified train/dev/held-out separation, pinned adapter/encoder identities, comparable baselines and full resource accounting. Evaluate missing/noisy modalities, out-of-distribution inputs, representation collisions, provenance retention and false semantic equivalence. Retain negative results and explicit UNKNOWN; learned representations never substitute for source evidence or authorization. Independently qualify code, weights, dataset rights and commercial eligibility; no restricted-weight or human neural-data use authorized. Pure MIND for new owned implementation/tests where supported; document prerequisites. Roadmap only; no implementation, training, spending, deployment or release change authorized.
-
-
 ## Deterministic ultra-low-bit inference and accuracy-preserving model compression (2026-12-11)
 
 Status: research applicability review / NOT_RUN; P0 feasibility for model qualification and orchestration, existing ownership, prerequisite gates, holds and release priorities prevail. Extend existing quantization and inference tracks. Binary low-rank PTQ is a lossy candidate method; storage reduction alone does not establish quality, speed or cross-target equivalence.
