@@ -199,6 +199,8 @@ Status: BACKLOG / NOT_RUN; independent applicability review only, default off. E
 
 Review existing normative artifact/evidence profiles for typed claim dependencies and replay of recorded events. Core v1 remains frozen; only demonstrated semantic gaps enter the RFC route. No stochastic generation determinism claim.
 
+Fixed-workflow comparisons (2026-12-12, from the intake "Research-workflow feedback dynamics and stability qualification"): the same profiles name the baseline identity, the resource unit, the experiment scope, the verifier identity, the uncertainty and the stop or refusal disposition of a fixed-workflow comparison. A record keeps activity, a measured outcome and an independently qualified result apart. No new envelope or policy authority; only a demonstrated gap enters the RFC route.
+
 Acceptance: compare against current implementation and matched-budget single/fixed/adaptive baselines as applicable, pin inputs and independent checkers, record duplicates, verified success, total compute/cost, failures, negative controls and interruption/replay. Distinguish novelty, evidence and proof. Unrun targets UNVERIFIED. New implementation/tests Pure MIND where supported; missing capabilities are prerequisites. No implementation, training, API spend, deployment, proof promotion or release change authorized.
 
 ## Governed external knowledge and freshness (2026-12-09)
@@ -232,14 +234,5 @@ Status: BACKLOG / NOT_RUN; deferred applicability review. Extend existing verifi
 Status: BACKLOG / NOT_RUN; deferred source and applicability review under existing ownership, fit decisions, owner priorities, proof-policy and release gates. Extend existing research infrastructure rather than a new programme.
 
 - Nonnormative review of reusable technique contracts: exact statement, typed domain, hypotheses, proof rule environment, source/dependency identity, applicability and explicit unsupported cases. Distinguish a technique suggestion from a certified instantiation; generalization requires an independent proof of the new statement. Core v1 remains frozen; only a demonstrated semantic gap enters existing RFC and conformance process.
-- Source: [Sylvia Serfaty, ten expert commentaries](https://serfatysylvia.github.io/AI-proofs-commentary/index.html), collection last updated 2026-12-06. Informal expert interpretation and editorial summaries are not independent theorem admission; pin underlying manuscripts, revisions, rights and exact claims before reproduction.
+- Based on recent research. Informal expert interpretation and editorial summaries are not independent theorem admission; pin underlying manuscripts, revisions, rights and exact claims before reproduction.
 - Acceptance: exact statement and assumption scope, independent reference and negative controls for invalid generalization/transfer, source provenance, matched cost and explicit unresolved obligations. All eligible new owned implementation/tests Pure MIND; name missing prerequisites. No implementation, proof promotion, source/data transfer, research execution, spending, training, deployment or release change authorized by this entry.
-
-
-## Research-workflow feedback dynamics and stability qualification (2026-12-12)
-
-Status: deferred research applicability review / NOT_RUN. Extend existing bounded research, evidence and verification tracks; existing ownership, priorities, holds and release gates prevail. Study feedback dynamics and research bottlenecks as conditional models, not predictions or targets for runaway capability growth. Measurement and offline qualification only.
-
-Review existing normative evidence and execution contracts for fixed-workflow baseline identity, resource units, experiment scope, independent verifier identity, uncertainty, failure and stop dispositions. Distinguish activity, measured outcomes and independently qualified results; no new policy authority or competing envelope. Only demonstrated gaps follow existing RFC and owner gates.
-
-Acceptance: pinned rights-cleared sources, declared assumptions and uncertainty, frozen independent fixtures and matched resource budgets; report negative results, actual costs, explicit unknowns and reproducible evidence. Verify bounded operation, stop/refusal and independent approval where applicable; no automatic self-modification, permission expansion or acceptance-policy weakening. Pure MIND for new owned implementation/tests where supported; record prerequisites. Roadmap only; no implementation, training, spending, deployment or release change authorized.
