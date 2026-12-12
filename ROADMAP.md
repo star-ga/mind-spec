@@ -178,7 +178,7 @@ Status: Proposed; implementation and validation pending. Under the existing memo
 
 ## Sparse topology and field semantics (2026-12-09)
 
-Status: BACKLOG / NOT_RUN. Documentation-only proposal for later independent review; default off. Existing ownership, holds, release gates and priorities prevail. Reuse qualified components before adding interfaces; no implementation authorized.
+Status: Proposed; implementation and validation pending. Documentation-only proposal for later independent review; default off. Existing ownership, holds, release gates and priorities prevail. Reuse qualified components before adding interfaces; no implementation authorized.
 
 Deferred conformance study: define candidate semantics for active coordinate sets, absent versus zero/background values, index-to-coordinate bijection, topology generations, duplicate handling, boundary and refinement rules, empty batches and checked overflow. Distinguish topology operations (exact) from floating-point field operators and differentiation. Extend existing vector registry only after compiler owner qualification; Core v1 stays frozen and normative changes require RFC.
 
@@ -187,7 +187,7 @@ Acceptance: pin exact source, numeric profile and inputs; use independent refere
 
 ## Statement and certificate contract review (2026-12-09)
 
-Status: BACKLOG / NOT_RUN; deferred extension of existing mathematical verification and complexity research, not a new programme or proof admission. Existing roadmap-fit decisions, owner priority, release and verifier gates prevail.
+Status: Proposed; implementation and validation pending. Deferred extension of existing mathematical verification and complexity research, not a new programme or proof admission. Existing roadmap-fit decisions, owner priority, release and verifier gates prevail.
 
 - Nonnormative review of typed statement/certificate contracts: uniform versus per-input bounds, quantifier order, dependency and premise closure, machine model, bit complexity, real-number precision, oracle and nonuniform advice. Core v1 remains frozen; only demonstrated missing semantics may enter the existing RFC route.
 - Acceptance: exact statement/domain and premise closure, independently checked reference and negative controls for missing boundary coverage, invalid quantifier exchange, nonfaithful encoding and hidden costs; report unsupported obligations and preserve failed attempts. An existence argument alone cannot give a computational bound without an explicit exhaustive construction faithful to the original budgets. Conditional theorem checking is not an unconditional proof of an open problem.
@@ -195,7 +195,7 @@ Status: BACKLOG / NOT_RUN; deferred extension of existing mathematical verificat
 
 ## Evidence-governed adaptive exploration (2026-12-09)
 
-Status: BACKLOG / NOT_RUN; independent applicability review only, default off. Existing ownership, holds and release gates prevail. Based on recent research.
+Status: Proposed; implementation and validation pending. Independent applicability review only, default off. Existing ownership, holds and release gates prevail. Based on recent research.
 
 Review existing normative artifact/evidence profiles for typed claim dependencies and replay of recorded events. Core v1 remains frozen; only demonstrated semantic gaps enter the RFC route. No stochastic generation determinism claim.
 
@@ -205,7 +205,7 @@ Acceptance: compare against current implementation and matched-budget single/fix
 
 ## Governed external knowledge and freshness (2026-12-09)
 
-Status: BACKLOG / NOT_RUN; independent applicability review only, default off. Existing ownership, priorities, holds and release gates prevail. Based on recent research.
+Status: Proposed; implementation and validation pending. Independent applicability review only, default off. Existing ownership, priorities, holds and release gates prevail. Based on recent research.
 
 Review existing normative evidence profiles for source identity, explicit unknown timestamps, version and snapshot references; Core v1 frozen, demonstrated gaps through RFC only.
 
@@ -213,7 +213,7 @@ Acceptance: frozen rights-cleared public scientific/software or synthetic fixtur
 
 ## Evidence-governed compositional retrieval (2026-12-09)
 
-Status: BACKLOG / NOT_RUN; independent applicability review only, default off. Existing ownership, priorities, holds and release gates prevail. Based on recent research.
+Status: Proposed; implementation and validation pending. Independent applicability review only, default off. Existing ownership, priorities, holds and release gates prevail. Based on recent research.
 
 Review existing query/evidence contracts for typed semantics, explicit finite authorized scope, snapshot/ordering identity and partial/unknown coverage. Core v1 stays frozen; only demonstrated semantic gaps through existing RFC route.
 
@@ -222,7 +222,7 @@ Acceptance: frozen rights-cleared fixtures, pinned corpus/query/numeric profile 
 
 ## Verified quantum program discovery — source qualification (2026-12-10)
 
-Status: BACKLOG / NOT_RUN; deferred applicability review. Extend existing verification and optimization lanes, not a separate programme. Existing owner, roadmap-fit, release and verifier gates prevail.
+Status: Proposed; implementation and validation pending. Deferred applicability review. Extend existing verification and optimization lanes, not a separate programme. Existing owner, roadmap-fit, release and verifier gates prevail.
 
 - Nonnormative review of transformation contract identity: typed source/target semantics, alias/effect and ancilla obligations where applicable, exact versus approximate equivalence, declared error budget, cost model version, independent checker and refusal. Distinguish source-level theorem, logical quantum resource estimate, compiled target costs and measured execution. Core v1 frozen; any actual normative change follows existing RFC and conformance process.
 - Based on recent research. Pin revisions, rights, specifications and assumptions before reuse. The reported savings are logical quantum resource estimates in specific models, not measured hardware speedups or classical complexity results.
@@ -231,7 +231,7 @@ Status: BACKLOG / NOT_RUN; deferred applicability review. Extend existing verifi
 
 ## Mathematical technique distillation — expert commentary intake (2026-12-11)
 
-Status: BACKLOG / NOT_RUN; deferred source and applicability review under existing ownership, fit decisions, owner priorities, proof-policy and release gates. Extend existing research infrastructure rather than a new programme.
+Status: Proposed; implementation and validation pending. Deferred source and applicability review under existing ownership, fit decisions, owner priorities, proof-policy and release gates. Extend existing research infrastructure rather than a new programme.
 
 - Nonnormative review of reusable technique contracts: exact statement, typed domain, hypotheses, proof rule environment, source/dependency identity, applicability and explicit unsupported cases. Distinguish a technique suggestion from a certified instantiation; generalization requires an independent proof of the new statement. Core v1 remains frozen; only a demonstrated semantic gap enters existing RFC and conformance process.
 - Based on recent research. Informal expert interpretation and editorial summaries are not independent theorem admission; pin underlying manuscripts, revisions, rights and exact claims before reproduction.
