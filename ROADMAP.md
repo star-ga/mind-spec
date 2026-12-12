@@ -128,6 +128,8 @@ Status: Proposed; implementation and validation pending.
 
 Owned work: through the RFC process, the ternary encoding, widened accumulation, rounding, and exact versus approximate equivalence of the numeric profiles. Core v1 stays frozen.
 
+A packed sign encoding (two values, +1 and -1, one bit each) with scale vectors is not a ternary encoding. It is a neighbour case of this section and enters through the same RFC process, only after the compiler kernel for it passes its gates. Its RFC then fixes the bit order, the word size, the byte order, the row or column order, the padding, the place and the order of each scaling step, the width of every stage (the two sums and the product of each scaling step) and the refusal states. A count of effective bits includes every stored byte. A lossless round trip of the stored form is a property of the serialization. It is no evidence about the distance to the uncompressed weights, and no evidence of equal results on CPU, GPU, TPU and NPU: those need a run record for each target. Acceptance of the intake of 2026-12-11, kept for this case: pinned rights-cleared sources, code/weight/data licences and IP review; frozen calibration/dev/held-out separation, independent reference and negative controls, matched quality/resource baselines, actual end-to-end memory, latency, energy and errors, retained negative results and explicit unsupported states. No weakening of acceptance or independent verification; no unqualified commercial claims. Pure MIND for new owned implementation/tests where supported; document prerequisites. Roadmap only; no implementation, training, spending, deployment or release change authorized.
+
 Acceptance: vectors for invalid encoding, overflow, signed minima and grouping. Strict-profile results have the same SHA-256 on CPU, GPU, TPU and NPU; a substrate with no run record is UNVERIFIED.
 
 ## SHA-512 qualification and hash agility (2026-12-04)
@@ -223,15 +225,6 @@ Status: BACKLOG / NOT_RUN; deferred applicability review. Extend existing verifi
 - Nonnormative review of transformation contract identity: typed source/target semantics, alias/effect and ancilla obligations where applicable, exact versus approximate equivalence, declared error budget, cost model version, independent checker and refusal. Distinguish source-level theorem, logical quantum resource estimate, compiled target costs and measured execution. Core v1 frozen; any actual normative change follows existing RFC and conformance process.
 - Based on recent research. Pin revisions, rights, specifications and assumptions before reuse. The reported savings are logical quantum resource estimates in specific models, not measured hardware speedups or classical complexity results.
 - Acceptance: immutable statement and cost-model identity, independently checked semantics/error and cost, matched baselines, explicit construction and resource bounds, negative controls and failure retention. New owned implementations/tests Pure MIND where supported; identify compiler prerequisites. No implementation, native proof promotion, external execution, spending, deployment or release change authorized by this entry.
-
-
-## Deterministic ultra-low-bit inference and accuracy-preserving model compression (2026-12-11)
-
-Status: research applicability review / NOT_RUN; P0 feasibility for model qualification and orchestration, existing ownership, prerequisite gates, holds and release priorities prevail. Extend existing quantization and inference tracks. Binary low-rank PTQ is a lossy candidate method; storage reduction alone does not establish quality, speed or cross-target equivalence.
-
-Review existing tensor, numerical and evidence contracts for versioned packed binary factor layouts, effective bit accounting, scaling, rank, accumulator and rounding semantics, error scope, precision identity and unsupported/refusal states. Separate lossless serialization of a compressed representation from lossy model approximation and cross-device execution equivalence. Only demonstrated gaps enter existing normative RFCs; no new competing format or blanket conformance claim.
-
-Acceptance: pinned rights-cleared sources, code/weight/data licences and IP review; frozen calibration/dev/held-out separation, independent reference and negative controls, matched quality/resource baselines, actual end-to-end memory, latency, energy and errors, retained negative results and explicit unsupported states. No weakening of acceptance or independent verification; no unqualified commercial claims. Pure MIND for new owned implementation/tests where supported; document prerequisites. Roadmap only; no implementation, training, spending, deployment or release change authorized.
 
 
 ## Mathematical technique distillation — expert commentary intake (2026-12-11)
