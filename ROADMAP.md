@@ -236,3 +236,12 @@ Status: Proposed; implementation and validation pending. Deferred source and app
 - Nonnormative review of reusable technique contracts: exact statement, typed domain, hypotheses, proof rule environment, source/dependency identity, applicability and explicit unsupported cases. Distinguish a technique suggestion from a certified instantiation; generalization requires an independent proof of the new statement. Core v1 remains frozen; only a demonstrated semantic gap enters existing RFC and conformance process.
 - Based on recent research. Informal expert interpretation and editorial summaries are not independent theorem admission; pin underlying manuscripts, revisions, rights and exact claims before reproduction.
 - Acceptance: exact statement and assumption scope, independent reference and negative controls for invalid generalization/transfer, source provenance, matched cost and explicit unresolved obligations. All eligible new owned implementation/tests Pure MIND; name missing prerequisites. No implementation, proof promotion, source/data transfer, research execution, spending, training, deployment or release change authorized by this entry.
+
+
+## Session and execution interoperability qualification (2026-12-12)
+
+Status: P0 research/review candidate; NOT_RUN. Source: External open-source prior art; verify exact revision, rights and dependencies.
+
+Owned work: Nonnormative review of typed interoperability contracts for task identity, dispatch/reconciliation, lifecycle states including UNKNOWN and NOT_RUN, scoped capability, session lineage, usage units and independently qualified completion receipts. Test duplicate/conflicting identity, unknown fields, schema compatibility, cancellation and stale authorization. Preserve frozen core v1 and existing RFC/conformance ownership.
+
+Acceptance: inventory and fold into canonical owners; pinned rights-cleared sources and fixtures, matched baseline, independent positive and negative controls, measured latency/cost/duplicate effects and explicit unknowns. Pure MIND for eligible new owned implementation/tests; name missing prerequisites and isolate external adapters. Roadmap only: no implementation, external API invocation, spend, training, deployment, permission expansion or release change authorized. Existing owner freezes, verification and claims gates prevail.
