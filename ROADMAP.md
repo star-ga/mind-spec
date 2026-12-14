@@ -258,3 +258,12 @@ Status: P0 research/review candidate; NOT_RUN. Based on public engineering resea
 Owned work: Nonnormative review of typed external tool contracts: schema version/digest, arguments/results, effect classification, scoped capability, resource budget, error/cancellation, recorded-response replay and receipt identity. Distinguish deterministic local computation from nondeterministic live effects; existing Core v1 and RFC/conformance ownership prevail. No new wire format or normative change absent demonstrated gap.
 
 Acceptance: reconcile existing owners; frozen rights-cleared offline fixtures, matched task success and full token/latency/resource accounting, independent positive/negative controls, explicit unknowns and denied/failed effects. Public documentation MCP remains read-only; any future execution surface separately authenticated and authorized. Pure MIND for eligible new owned implementation/tests, explicit prerequisites and isolated external adapters. Roadmap only: no implementation, live config changes, external calls, spend, deployment, release or freeze changes authorized. Existing gates prevail.
+
+
+## Compiled programmatic tool workflows and progressive discovery qualification (2026-12-14)
+
+Status: P0 research/review candidate; NOT_RUN. Based on public engineering prior art; verify exact claims and artifact rights before reuse.
+
+Owned work: Nonnormative review of typed tool discovery and invocation, schema revision/digest, external-effect boundaries, capability scope, budgets, output projection, cancellation, error/UNKNOWN and recorded replay contracts. Distinguish deterministic pure computation from live external effects. Preserve frozen core and existing RFC/conformance ownership; no new normative protocol without demonstrated gap.
+
+Acceptance: fold into canonical owners; frozen rights-cleared fixtures, matched task/model/tool budgets, independent result/effect checks, latency/token/full-cost measurements, negative controls and explicit unknowns. Pure MIND for eligible new owned implementation/tests; identify missing prerequisites, isolate host adapters. Roadmap only: no implementation, external API invocation, spend, deployment, permission expansion, release or owner-freeze changes authorized; existing claims/security gates prevail.
