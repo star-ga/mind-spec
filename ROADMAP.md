@@ -249,3 +249,12 @@ Status: P1 research/review candidate; NOT_RUN. Based on recent research; verify 
 Owned work: Nonnormative review of typed research direction identity, assumptions, dependency/lineage, partial/refuted/open/verified status, independent checker scope, budget and stop reason. Distinguish semantic similarity from equivalence and novelty from proof; preserve frozen core and existing RFC/conformance ownership. No new schema absent demonstrated gap.
 
 Acceptance: fold into existing adaptive-exploration/RFD owners where applicable; freeze rights-cleared fixtures, budgets, independent oracles and stop rules; retain failed directions, negative results, uncertainty and full resource costs. Novelty is not proof; no benchmark leakage, judge manipulation or denominator changes. Pure MIND for eligible new owned implementation/tests; name prerequisites. Roadmap only: no implementation, training, spend, deployment, proof promotion, release or owner-freeze changes authorized.
+
+
+## Compiled MCP workflow execution and progressive tool discovery (2026-12-14)
+
+Status: P0 research/review candidate; NOT_RUN. Based on public engineering research; verify exact revisions, licenses and claims before reuse.
+
+Owned work: Nonnormative review of typed external tool contracts: schema version/digest, arguments/results, effect classification, scoped capability, resource budget, error/cancellation, recorded-response replay and receipt identity. Distinguish deterministic local computation from nondeterministic live effects; existing Core v1 and RFC/conformance ownership prevail. No new wire format or normative change absent demonstrated gap.
+
+Acceptance: reconcile existing owners; frozen rights-cleared offline fixtures, matched task success and full token/latency/resource accounting, independent positive/negative controls, explicit unknowns and denied/failed effects. Public documentation MCP remains read-only; any future execution surface separately authenticated and authorized. Pure MIND for eligible new owned implementation/tests, explicit prerequisites and isolated external adapters. Roadmap only: no implementation, live config changes, external calls, spend, deployment, release or freeze changes authorized. Existing gates prevail.
