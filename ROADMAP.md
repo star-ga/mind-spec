@@ -238,3 +238,12 @@ Status: Proposed; implementation and validation pending. Deferred source and app
 - Nonnormative review of reusable technique contracts: exact statement, typed domain, hypotheses, proof rule environment, source/dependency identity, applicability and explicit unsupported cases. Distinguish a technique suggestion from a certified instantiation; generalization requires an independent proof of the new statement. Core v1 remains frozen; only a demonstrated semantic gap enters existing RFC and conformance process.
 - Based on recent research. Informal expert interpretation and editorial summaries are not independent theorem admission; pin underlying manuscripts, revisions, rights and exact claims before reproduction.
 - Acceptance: exact statement and assumption scope, independent reference and negative controls for invalid generalization/transfer, source provenance, matched cost and explicit unresolved obligations. All eligible new owned implementation/tests Pure MIND; name missing prerequisites. No implementation, proof promotion, source/data transfer, research execution, spending, training, deployment or release change authorized by this entry.
+
+
+## Bounded-state attention, governed recall and ultra-long context qualification (2026-12-13)
+
+Status: P1 research/review candidate; NOT_RUN. Based on recent research; verify artifact rights and exact claims before reproduction.
+
+Owned work: Nonnormative review of typed bounded-state and recall interoperability: distinguish resident budget, total persisted state, position domain, approximation profile, source/version, integrity, authorization, expiry/deletion, fallback and UNKNOWN. No exactness, equivalence, deterministic text or universal model-compatibility guarantee. Core v1 frozen; route demonstrated gaps through existing RFC/conformance ownership.
+
+Acceptance: reconcile with canonical existing owners; pin models/tokenizers/configs, rights-cleared frozen inputs, matched budgets and independent oracles; report per-task quality, uncertainty, negative results, full memory/storage/compute/IO costs and explicit unknowns. No conflation of bounded resident state with bounded total storage or benchmark non-significance with equivalence. Pure MIND for eligible new owned implementation/tests; identify missing prerequisites. Roadmap only: no implementation, external API invocation, spend, training, deployment, proof promotion or release change authorized; existing freezes and claims gates prevail.
