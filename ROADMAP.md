@@ -242,15 +242,6 @@ Status: Proposed; implementation and validation pending. Deferred source and app
 - Acceptance: exact statement and assumption scope, independent reference and negative controls for invalid generalization/transfer, source provenance, matched cost and explicit unresolved obligations. All eligible new owned implementation/tests Pure MIND; name missing prerequisites. No implementation, proof promotion, source/data transfer, research execution, spending, training, deployment or release change authorized by this entry.
 
 
-## Exploration contraction mitigation and governed hypothesis search (2026-12-14)
-
-Status: P1 research/review candidate; NOT_RUN. Based on recent research; verify exact claims and artifact rights before reproduction.
-
-Owned work: Nonnormative review of typed research direction identity, assumptions, dependency/lineage, partial/refuted/open/verified status, independent checker scope, budget and stop reason. Distinguish semantic similarity from equivalence and novelty from proof; preserve frozen core and existing RFC/conformance ownership. No new schema absent demonstrated gap.
-
-Acceptance: fold into existing adaptive-exploration/RFD owners where applicable; freeze rights-cleared fixtures, budgets, independent oracles and stop rules; retain failed directions, negative results, uncertainty and full resource costs. Novelty is not proof; no benchmark leakage, judge manipulation or denominator changes. Pure MIND for eligible new owned implementation/tests; name prerequisites. Roadmap only: no implementation, training, spend, deployment, proof promotion, release or owner-freeze changes authorized.
-
-
 ## Compiled MCP workflow execution and progressive tool discovery (2026-12-14)
 
 Status: P0 research/review candidate; NOT_RUN. Based on public engineering research; verify exact revisions, licenses and claims before reuse.
