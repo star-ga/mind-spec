@@ -254,3 +254,11 @@ Deferred review only. No implementation, proof promotion or release change autho
 Nonnormative example for packed Boolean semantics. For each bit lane select bit 4a+2b+c of an unsigned eight-bit table. Freeze lane order, valid tail mask and output order. Include asymmetric operand permutations, constant functions and XOR3. Require the same observable output across scalar and packed paths without prescribing target opcodes.
 
 Deferred review only. No implementation, proof promotion or release change authorized.
+
+## Authorization interface for behavioral configuration (2026-12-17)
+
+Status: Proposed; implementation and validation pending. Core v1 stays frozen. A normative change goes through the existing RFC process. The policy project owns the authorization row of the registry and proposes the RFC.
+
+Owned work: an RFC for the authorization row of the Core v1 registry, which is a stub. It states three rules. A content hash identifies bytes and is not authorization. A signature is authorship relative to pinned keys and is not authorization. Model output is a proposal and never an authority. It names the behavioral configuration classes and the refusal behavior that an implementation must show. It adds no normative text before the RFC is accepted.
+
+Acceptance: conformance vectors for a configuration change with no authority, a valid content hash with no authority, a signature with no grant and a model-confidence request with no grant. Each is refused. Each strict exact vector gives the same SHA-256 on CPU, GPU, TPU and NPU, and a substrate with no run record is UNVERIFIED.
