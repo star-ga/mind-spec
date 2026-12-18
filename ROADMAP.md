@@ -242,3 +242,9 @@ Status: Proposed; implementation and validation pending. Deferred source and app
 - Nonnormative review of reusable technique contracts: exact statement, typed domain, hypotheses, proof rule environment, source/dependency identity, applicability and explicit unsupported cases. Distinguish a technique suggestion from a certified instantiation; generalization requires an independent proof of the new statement. Core v1 remains frozen; only a demonstrated semantic gap enters existing RFC and conformance process.
 - Based on recent research. Informal expert interpretation and editorial summaries are not independent theorem admission; pin underlying manuscripts, revisions, rights and exact claims before reproduction.
 - Acceptance: exact statement and assumption scope, independent reference and negative controls for invalid generalization/transfer, source provenance, matched cost and explicit unresolved obligations. All eligible new owned implementation/tests Pure MIND; name missing prerequisites. No implementation, proof promotion, source/data transfer, research execution, spending, training, deployment or release change authorized by this entry.
+
+## Proof-carrying computation under changed assumptions (2026-12-18)
+
+Nonnormative conformance example for existing transformation contracts. Under exact equality on one declared integer type, a=b and b=c entail a=c. Without b=c, a=b=0 and c=1 refute the inference. Specify that a checked implication retains its premises. Include a separate tolerance case where 0 and 1, then 1 and 2, are within one unit but 0 and 2 are not. No language change.
+
+Deferred review only. No implementation, proof promotion or release change authorized.
