@@ -248,3 +248,9 @@ Status: Proposed; implementation and validation pending. Deferred source and app
 Nonnormative conformance example for existing transformation contracts. Under exact equality on one declared integer type, a=b and b=c entail a=c. Without b=c, a=b=0 and c=1 refute the inference. Specify that a checked implication retains its premises. Include a separate tolerance case where 0 and 1, then 1 and 2, are within one unit but 0 and 2 are not. No language change.
 
 Deferred review only. No implementation, proof promotion or release change authorized.
+
+## Bit-sliced Boolean inference (2026-12-18)
+
+Nonnormative example for packed Boolean semantics. For each bit lane select bit 4a+2b+c of an unsigned eight-bit table. Freeze lane order, valid tail mask and output order. Include asymmetric operand permutations, constant functions and XOR3. Require the same observable output across scalar and packed paths without prescribing target opcodes.
+
+Deferred review only. No implementation, proof promotion or release change authorized.
