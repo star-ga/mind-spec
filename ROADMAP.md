@@ -262,3 +262,11 @@ Status: Proposed; implementation and validation pending. Core v1 stays frozen. A
 Owned work: an RFC for the authorization row of the Core v1 registry, which is a stub. It states three rules. A content hash identifies bytes and is not authorization. A signature is authorship relative to pinned keys and is not authorization. Model output is a proposal and never an authority. It names the behavioral configuration classes and the refusal behavior that an implementation must show. It adds no normative text before the RFC is accepted.
 
 Acceptance: conformance vectors for a configuration change with no authority, a valid content hash with no authority, a signature with no grant and a model-confidence request with no grant. Each is refused. Each strict exact vector gives the same SHA-256 on CPU, GPU, TPU and NPU, and a substrate with no run record is UNVERIFIED.
+
+## Executable semantics of the canonical IR (2026-12-19)
+
+Status: Proposed; implementation and validation pending. Core v1 stays frozen. A normative change goes through the existing RFC process. Based on recent research.
+
+Owned work: a nonnormative review of `spec/v1.0/ir.md`, `shapes.md`, `memory.md` and `errors.md` for each rule that a machine-checked model needs and the text leaves open: evaluation order, trap results, integer edge cases, effects and the strict floating-point profile. A gap in an integer result, a conversion or the evaluation order is a cell of the entry "Integer, conversion and evaluation-order table (2026-12-01)". The rule identifiers are those of the entry "One rejection fixture for each rule (2026-12-01)". This entry adds no second table and no second rule inventory. Each other gap gets one accepting vector and one rejecting vector. A missing rule becomes one RFC. The compiler roadmap item GP-06 owns the machine-checked model and its reference evaluator. This repository holds no second model. The helper under `tools/core_ir` is not the reference evaluator.
+
+Acceptance: one accepting vector and one rejecting vector for each listed gap. When the model and a vector disagree, the record names the defect; a vector is never changed to match. Each strict exact vector gives the same SHA-256 on CPU, GPU, TPU and NPU, and a substrate with no run record is UNVERIFIED. This entry authorizes no language change, no implementation and no proof promotion.
