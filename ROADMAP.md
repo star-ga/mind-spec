@@ -122,6 +122,8 @@ Owned work: capability and version compatibility, written as declarations in the
 
 Acceptance: pinned public or synthetic vectors for invalid shape, tail and all-masked cases, overflow, unsupported precision and version mismatch. Admitted targets are compared; strict-profile results have the same SHA-256 on CPU, GPU, TPU and NPU, and a substrate with no run record is UNVERIFIED.
 
+**Conditional optimized-variant compatibility review (2026-12-20).** Nonnormative candidate vectors only after a numbered compiler gap and accepted RFC where required: pinned target/capability identity and numeric profile, legal shape guards and declared opcode/ABI/version, exact output or separately declared approximate tolerance, refusal for unknown capability, stale variant, invalid guard, unsupported precision or corrupted artifact. Selection measurements are observations, not canonical functional semantics; an immutable admitted variant can be replayed under its declared contract. No new device description, wire format, normative optimizer, core change or target parity claim before qualification.
+
 ## Ternary numerical conformance (2026-12-03)
 
 Status: Proposed; implementation and validation pending.
