@@ -286,3 +286,12 @@ Acceptance: pinned cross-implementation round-trip and negative vectors for inva
 Status: Proposed; implementation and validation pending. Documentation only; no change to the current language, package surface, or release claims.
 
 Extend generic numerical compatibility conformance only if an actual compiler gap is established: bounded causal iteration with explicit state dependencies, deterministic reductions and normalization zero/overflow/trap behavior, shape/mask rejection and strict versus approximate numerical profile. Independent frozen vectors for identity update and altered order/dependency; no new model-specific types, protocol or serialization, and no change to canonical artifact/hash semantics. Core v1 remains frozen; normative behavior only through the existing RFC/conformance process. Exact cross-target evidence only where executed; unrun substrates UNVERIFIED.
+
+
+## Scope of computational resource contracts (2026-12-21)
+
+P1 review proposal · BACKLOG / NOT_RUN. Existing priorities and approval gates remain in force.
+
+Non-normative question for future RFC review, conditional on a demonstrated gap. Can existing contracts express the input size and encoding, cost unit, resource owner, initial knowledge, allowed preprocessing, error tolerance and worst-case or expected quantifier? Compare bounds only when these agree or a checked conversion is supplied.
+
+Review two exact fixed-length one-way decoding examples with four possible symbols. One bit cannot distinguish all four without side information. It suffices if the receiver already has the high bit. A conformance proposal must distinguish those contracts and reject equality as evidence of a strict contradiction. No syntax or normative change proposed.
