@@ -124,6 +124,8 @@ Acceptance: pinned public or synthetic vectors for invalid shape, tail and all-m
 
 **Conditional optimized-variant compatibility review (2026-12-20).** Nonnormative candidate vectors only after a numbered compiler gap and accepted RFC where required: pinned target/capability identity and numeric profile, legal shape guards and declared opcode/ABI/version, exact output or separately declared approximate tolerance, refusal for unknown capability, stale variant, invalid guard, unsupported precision or corrupted artifact. Selection measurements are observations, not canonical functional semantics; an immutable admitted variant can be replayed under its declared contract. No new device description, wire format, normative optimizer, core change or target parity claim before qualification.
 
+**Memory-constrained heterogeneous inference qualification (2026-12-21) — BACKLOG / NOT_RUN; review proposal only. Extend existing approved ownership, compiler-first and independent gates; no implementation, new seat, live run, model download, paid compute, deployment, release or claims authorized.** Non-normative conformance candidates only if an approved compiler gap exists: pinned arithmetic and layout for generic quantized dot products, ties-even and checked accumulator widths, tail alignment, row-class reduction invariance, resource lifetime/destination readiness and typed failure semantics. Exact and approximate contracts distinct; unsupported target refused, no new core v1 syntax or format, RFC required for normative change.
+
 ## Ternary numerical conformance (2026-12-03)
 
 Status: Proposed; implementation and validation pending.
