@@ -295,3 +295,9 @@ P1 review proposal · BACKLOG / NOT_RUN. Existing priorities and approval gates 
 Non-normative question for future RFC review, conditional on a demonstrated gap. Can existing contracts express the input size and encoding, cost unit, resource owner, initial knowledge, allowed preprocessing, error tolerance and worst-case or expected quantifier? Compare bounds only when these agree or a checked conversion is supplied.
 
 Review two exact fixed-length one-way decoding examples with four possible symbols. One bit cannot distinguish all four without side information. It suffices if the receiver already has the high bit. A conformance proposal must distinguish those contracts and reject equality as evidence of a strict contradiction. No syntax or normative change proposed.
+
+## Positional arithmetic qualification (2026-12-21)
+
+Non-normative review under existing numeric conformance and RFC process; core v1 remains frozen. Specify fixture inputs for paired planar transformations, index and dimension domains, arithmetic profile, rounding and error tolerance; distinguish ideal real identity/inverse/composition from finite arithmetic and alternative target layouts. Test unsupported shapes, nonfinite values and integer overflow against the declared contract; require the same conformance vectors across eligible targets. No new opcode, normative promise or new format.
+
+Status: BACKLOG / NOT_RUN. Review-only planning; preserve existing ownership, compiler-first prerequisites, independent evaluation, budget, claims and release gates. No implementation, training, paid compute, deployment, proof promotion or new guarantee authorized.
