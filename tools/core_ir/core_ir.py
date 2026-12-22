@@ -46,6 +46,10 @@ class CoreIR:
         self._next_value_id += 1
         return value_id
 
+    def _require_value(self, value_id: int) -> None:
+        if not 0 <= value_id < self._next_value_id:
+            raise ValueError(f"Undefined value id %{value_id}")
+
     def declare_input(self, name: str, result_type: Optional[str] = None) -> int:
         value_id = self._fresh_value()
         self.operations.append(
@@ -65,11 +69,14 @@ class CoreIR:
         attributes: Optional[Dict[str, Any]] = None,
         result_type: Optional[str] = None,
     ) -> int:
+        operand_ids = list(operands or [])
+        for operand in operand_ids:
+            self._require_value(operand)
         value_id = self._fresh_value()
         op = CoreOperation(
             value_id=value_id,
             opcode=opcode,
-            operands=list(operands or []),
+            operands=operand_ids,
             attributes=attributes or {},
             result_type=result_type,
         )
@@ -77,6 +84,7 @@ class CoreIR:
         return value_id
 
     def mark_output(self, value_id: int) -> None:
+        self._require_value(value_id)
         self.outputs.append(value_id)
 
     def compile(self) -> str:

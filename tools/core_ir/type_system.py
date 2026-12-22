@@ -103,8 +103,11 @@ class TypeSystem:
         if lhs.rank < 2 or rhs.rank < 2:
             raise ValueError("MatMul requires tensors of rank 2 or greater")
 
+        if lhs.dtype != rhs.dtype:
+            raise TypeError(f"cannot mix dtypes `{lhs.dtype}` and `{rhs.dtype}` in MatMul")
+
         if lhs.shape[-1] != rhs.shape[-2]:
-            raise ValueError(f"Matmul dimension mismatch: {lhs.shape[-1]} != {rhs.shape[-2]}")
+            raise ValueError(f"MatMul dimension mismatch: {lhs.shape[-1]} != {rhs.shape[-2]}")
 
         batch_shape = self.broadcast_shapes(lhs.shape[:-2], rhs.shape[:-2])
         return TensorType(lhs.dtype, batch_shape + (lhs.shape[-2], rhs.shape[-1]))
