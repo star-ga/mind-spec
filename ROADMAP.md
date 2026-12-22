@@ -295,3 +295,11 @@ P1 review proposal · BACKLOG / NOT_RUN. Existing priorities and approval gates 
 Non-normative question for future RFC review, conditional on a demonstrated gap. Can existing contracts express the input size and encoding, cost unit, resource owner, initial knowledge, allowed preprocessing, error tolerance and worst-case or expected quantifier? Compare bounds only when these agree or a checked conversion is supplied.
 
 Review two exact fixed-length one-way decoding examples with four possible symbols. One bit cannot distinguish all four without side information. It suffices if the receiver already has the high bit. A conformance proposal must distinguish those contracts and reject equality as evidence of a strict contradiction. No syntax or normative change proposed.
+
+## Subnormal arithmetic and operand-dependent latency (2026-12-22)
+
+Proposed P0 research · NOT_RUN. Existing release gates and priorities remain unchanged.
+
+Extend the existing numerical compatibility vectors after compiler support. Keep core v1 frozen. For binary32 and binary64 cover signed zeros, both signs at the normal boundary, smallest subnormals, ties to zero, and exact versus inexact underflow. Specify rounding, contraction, input treatment and output treatment separately. Compare raw bits to an independent reference. Test a mode mismatch and unsupported capability.
+
+Review strict gradual underflow, explicitly bounded deviations and real-time constraints as nonnormative test cases. A timing budget alone never permits a numerical change. Keep unknown environments unverified. Route normative changes through the RFC process.
