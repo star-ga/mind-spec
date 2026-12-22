@@ -175,12 +175,12 @@ Procedure:
 
   2. Align shapes from the right (prepend 1s to shorter shape):
        If m < k:
-         ShapeA' ← [1, 1, ..., 1︸k-m times, a₀, a₁, ..., aₘ₋₁]
+         ShapeA' ← [1, 1, ..., 1 (k-m times), a₀, a₁, ..., aₘ₋₁]
        Else:
          ShapeA' ← ShapeA
 
        If n < k:
-         ShapeB' ← [1, 1, ..., 1︸k-n times, b₀, b₁, ..., bₙ₋₁]
+         ShapeB' ← [1, 1, ..., 1 (k-n times), b₀, b₁, ..., bₙ₋₁]
        Else:
          ShapeB' ← ShapeB
 
@@ -237,7 +237,7 @@ B = [1, 4, 5]
 Result = [3, 4, 5]
 
 Aligned: A' = [3, 1, 5], B' = [1, 4, 5]
-Broadcast: [3→3, 1→4, 5] = [3, 4, 5]
+Broadcast: [1→3, 1→4, 5] = [3, 4, 5]
 ```
 
 **Example 4: Broadcast error (incompatible)**

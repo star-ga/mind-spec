@@ -9,6 +9,17 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed: notation, shape formulas, examples and the Core IR prototype (2026-12-21)
+
+- **Conv2d output shape.** [Core IR](../spec/v1.0/ir.md#linear-and-tensor-algebra) states one formula for each padding
+  mode (`Valid`, `Same`, `Custom`).
+- **Reshape.** More than one `-1` marker is a verification failure.
+- **Notation.** The autodiff chapter defines ⊗, `broadcast_axes` and the two-argument `Broadcast`; the `diff` module
+  signatures define `T'` and `U'`; two shape notations are easier to read.
+- **Examples.** `reductions.mind` and `mlp_backward.mind` name each tensor dimension with a `const` and write each
+  broadcast with a dotted operator.
+- **Prototype tools.** The Core IR prototype refuses mixed dtypes in `MatMul` and undefined value ids, with tests.
+
 ### Changed: the grammar decisions DN-22 to DN-89 (2026-11-26)
 
 - **Decisions.** [Decision Notes, Part 3](../design/rfcs/decision-notes-3.md) states 68 decisions of the specification

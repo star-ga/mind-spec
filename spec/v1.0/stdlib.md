@@ -410,6 +410,9 @@ function type `fn(T) -> U` are not in Core v1, so the entry points below are not
 gradient with the attribute `#[grad(g, p1, ..., pk)]` before a function, which declares the gradient function `g`
 ([Source form](./autodiff.md#source-form-the-gradient-attribute)); the type `diff T` is not in Core v1 either.
 
+In these signatures `T'` and `U'` are the gradient types (tangent or cotangent) of `T` and `U`; a value of `T'` has
+the dtype and shape of the value of `T` that it belongs to, and likewise for `U'`.
+
 - **`grad<T, U>(f: fn(T) -> U, x: T) -> T'`**
   - Computes gradient of scalar-valued function f at point x
   - U MUST be scalar (rank-0 tensor or f32/f64)

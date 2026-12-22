@@ -108,21 +108,27 @@ fn softmax(x: Tensor<f32, [3]>) -> Tensor<f32, [3]> {
 // Example 7: Batch normalization pattern
 // Reference: spec/v1.0/shapes.md#broadcasting
 // Normalize along batch dimension, keep spatial dims
-fn batch_norm(x: Tensor<f32, [batch, height, width, channels]>)
-    -> Tensor<f32, [batch, height, width, channels]> {
+// A dimension name in a tensor type names a const (shapes.md#the-tensor-type)
+const BATCH: i64 = 8;
+const HEIGHT: i64 = 4;
+const WIDTH: i64 = 4;
+const CHANNELS: i64 = 3;
+
+fn batch_norm(x: Tensor<f32, [BATCH, HEIGHT, WIDTH, CHANNELS]>)
+    -> Tensor<f32, [BATCH, HEIGHT, WIDTH, CHANNELS]> {
 
     // Mean along batch dimension
     let mu = mean(x, axes=[0], keepdims=true);  // [1, H, W, C]
 
     // Center the data
-    let centered = x - mu;  // Broadcasting: [B, H, W, C] - [1, H, W, C]
+    let centered = x .- mu;  // Broadcasting: [B, H, W, C] .- [1, H, W, C]
 
     // Variance (simplified, uses mean of squares)
     let var = mean(centered * centered, axes=[0], keepdims=true);
 
     // Normalize
     let epsilon: f32 = 1e-5;
-    let normalized = centered / sqrt(var + epsilon);
+    let normalized = centered ./ sqrt(var + epsilon);
 
     normalized
 }

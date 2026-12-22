@@ -122,8 +122,12 @@ provide complete mathematical formulations for each Core v1 operation.
 - ∇\_x L = ∇\_y L · ∂y/∂x: downstream gradient via chain rule
 - ⊙: elementwise (Hadamard) product
 - `shape(x)`: shape of tensor x
+- ⊗: outer product
 - `ReduceSum(g, axes)`: sum gradient g along specified axes to restore original shape
-- `Broadcast(g, shape_target, shape_original)`: reduce gradient from broadcasted shape back to original
+- `broadcast_axes(shape(x), shape(y))`: the axes of `shape(y)` that broadcasting added to `shape(x)` or extended
+  from size 1
+- `Broadcast(x, shape)`: x extended to `shape` by the
+  [broadcasting rules](./shapes.md#broadcasting)
 
 ### Constants
 

@@ -11,24 +11,30 @@ import tensor::randn;
 // MLP structure: input -> hidden -> output
 // Reference: spec/v1.0/autodiff.md (composition of differentiable ops)
 
+// A dimension name in a tensor type names a const (shapes.md#the-tensor-type)
+const BATCH: i64 = 16;
+const INPUT_DIM: i64 = 4;
+const HIDDEN_DIM: i64 = 8;
+const OUTPUT_DIM: i64 = 2;
+
 // Layer weights (would be parameters in real training)
 struct MLPParams {
-    w1: Tensor<f32, [input_dim, hidden_dim]>,
-    b1: Tensor<f32, [hidden_dim]>,
-    w2: Tensor<f32, [hidden_dim, output_dim]>,
-    b2: Tensor<f32, [output_dim]>,
+    w1: Tensor<f32, [INPUT_DIM, HIDDEN_DIM]>,
+    b1: Tensor<f32, [HIDDEN_DIM]>,
+    w2: Tensor<f32, [HIDDEN_DIM, OUTPUT_DIM]>,
+    b2: Tensor<f32, [OUTPUT_DIM]>,
 }
 
 // Forward pass through MLP
 // Reference: spec/v1.0/ir.md#linear-and-tensor-algebra (MatMul)
 // Reference: spec/v1.0/ir.md#activation-and-elementwise-unary-operations (Relu)
 fn mlp_forward(
-    x: Tensor<f32, [batch, input_dim]>,
+    x: Tensor<f32, [BATCH, INPUT_DIM]>,
     params: MLPParams
-) -> Tensor<f32, [batch, output_dim]> {
+) -> Tensor<f32, [BATCH, OUTPUT_DIM]> {
     // Layer 1: linear + ReLU
     // z1 = x @ W1 + b1
-    let z1 = matmul(x, params.w1) + params.b1;  // Broadcasting b1
+    let z1 = matmul(x, params.w1) .+ params.b1;  // Broadcasting b1
 
     // Activation: ReLU(z1)
     // Reference: spec/v1.0/ir.md#activation-and-elementwise-unary-operations
@@ -36,7 +42,7 @@ fn mlp_forward(
 
     // Layer 2: linear (no activation for output)
     // z2 = h @ W2 + b2
-    let output = matmul(h, params.w2) + params.b2;
+    let output = matmul(h, params.w2) .+ params.b2;
 
     output
 }
@@ -44,8 +50,8 @@ fn mlp_forward(
 // Mean squared error loss
 // Reference: spec/v1.0/ir.md#reductions (Mean)
 fn mse_loss(
-    predictions: Tensor<f32, [batch, output_dim]>,
-    targets: Tensor<f32, [batch, output_dim]>
+    predictions: Tensor<f32, [BATCH, OUTPUT_DIM]>,
+    targets: Tensor<f32, [BATCH, OUTPUT_DIM]>
 ) -> f32 {
     let diff = predictions - targets;
     let squared = diff * diff;
@@ -54,8 +60,8 @@ fn mse_loss(
 
 // Combined forward + loss for gradient computation
 fn loss_fn(
-    x: Tensor<f32, [batch, input_dim]>,
-    targets: Tensor<f32, [batch, output_dim]>,
+    x: Tensor<f32, [BATCH, INPUT_DIM]>,
+    targets: Tensor<f32, [BATCH, OUTPUT_DIM]>,
     params: MLPParams
 ) -> f32 {
     let predictions = mlp_forward(x, params);
@@ -66,8 +72,8 @@ fn loss_fn(
 // Reference: spec/v1.0/autodiff.md
 // Returns gradients with same shapes as parameters
 fn compute_gradients(
-    x: Tensor<f32, [batch, input_dim]>,
-    targets: Tensor<f32, [batch, output_dim]>,
+    x: Tensor<f32, [BATCH, INPUT_DIM]>,
+    targets: Tensor<f32, [BATCH, OUTPUT_DIM]>,
     params: MLPParams
 ) -> MLPParams {
     // Gradient of loss with respect to parameters
@@ -83,8 +89,8 @@ fn compute_gradients(
 
 // Single training step with gradient descent
 fn train_step(
-    x: Tensor<f32, [batch, input_dim]>,
-    targets: Tensor<f32, [batch, output_dim]>,
+    x: Tensor<f32, [BATCH, INPUT_DIM]>,
+    targets: Tensor<f32, [BATCH, OUTPUT_DIM]>,
     params: MLPParams,
     learning_rate: f32
 ) -> MLPParams {

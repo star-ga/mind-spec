@@ -197,6 +197,7 @@ reduction MUST be refused at check time when the type gives the shape of the inp
     - Exactly one entry MAY be the marker `-1`, which is not a dimension: the dimension at its position is computed as
       `product(input.shape) / product(other_dimensions)`; when another entry is 0, the dimension at the marker cannot be
       computed, and the reshape MUST be refused with [`E3007`](./errors.md#e3007-element-count-mismatch)
+    - More than one `-1` in `new_shape` is a verification failure
     - Element count mismatch is a verification failure
 - **`Transpose(input, permutation: [i64]) -> ValueId`**
   - Permutes the dimensions of a tensor according to the given permutation.
@@ -319,8 +320,12 @@ negative dimension that is known only at run time makes the defined stop, whose 
     - Input: `[N, H_in, W_in, C_in]`
     - Filter: `[H_k, W_k, C_in, C_out]`
     - Output: `[N, H_out, W_out, C_out]`
-    - `H_out = floor((H_in + 2*pad_h - H_k) / stride_h) + 1`
-    - `W_out = floor((W_in + 2*pad_w - W_k) / stride_w) + 1`
+    - `Valid` padding: `H_out = floor((H_in - H_k) / stride_h) + 1` and
+      `W_out = floor((W_in - W_k) / stride_w) + 1`
+    - `Same` padding: `H_out = ceil(H_in / stride_h)` and `W_out = ceil(W_in / stride_w)`
+    - `Custom` padding: `H_out = floor((H_in + pad_h - H_k) / stride_h) + 1` and
+      `W_out = floor((W_in + pad_w - W_k) / stride_w) + 1`, where `pad_h` and `pad_w` are the sum of the two
+      padding values of the height pair and of the width pair
   - **Dtype rules**: input and filter MUST have the same dtype; output has the same dtype.
   - **Verification**:
     - Input MUST have rank 4
