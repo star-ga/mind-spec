@@ -295,3 +295,9 @@ P1 review proposal · BACKLOG / NOT_RUN. Existing priorities and approval gates 
 Non-normative question for future RFC review, conditional on a demonstrated gap. Can existing contracts express the input size and encoding, cost unit, resource owner, initial knowledge, allowed preprocessing, error tolerance and worst-case or expected quantifier? Compare bounds only when these agree or a checked conversion is supplied.
 
 Review two exact fixed-length one-way decoding examples with four possible symbols. One bit cannot distinguish all four without side information. It suffices if the receiver already has the high bit. A conformance proposal must distinguish those contracts and reject equality as evidence of a strict contradiction. No syntax or normative change proposed.
+
+## Execution continuity across interruptions (2026-12-21)
+
+Status: BACKLOG / NOT_RUN. Proposed P0 research only. Existing priorities and release gates remain unchanged.
+
+Draft non-normative vectors for suspend, checkpoint, acquire, resume and commit. Distinguish a stable execution ID, changing ownership epoch, stable operation ID and replaceable transport handle. A path change alone must leave authority unchanged. Require equivalent observable results for supported deterministic resumes and explicit rejection of old epochs, incompatible schemas, overlapping commits and reused operation IDs with different payloads. Specify unknown external outcomes separately from failure.
