@@ -28,7 +28,9 @@ The container types are `Vec<T>`, the growable sequence, which is the type of th
 ([Four pure-MIND modules](./stdlib.md#four-pure-mind-modules)). A value of a container type denotes a container
 record with identity, as a value of a struct type does. An array literal where a `Vec<T>` is expected, a string
 literal, and a library function that makes a container (`vec_new`, `map_new`, `string_new`) create a new record.
-Binding, assigning, passing and returning keep the record; none of them copies the elements.
+Binding, assigning, passing and returning keep the record; none of them copies the elements. After `let mut y: P = x;`
+with a struct `P`, a write to `y.a` is seen through `x`
+([Record identity](./types.md#record-identity-and-fixed-array-values)).
 
 `push`, the insert function of a map and the string push functions change the record in place, and a change through one
 reference is visible through every other reference to that record. A library function that changes a container and
