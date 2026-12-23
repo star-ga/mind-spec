@@ -226,8 +226,9 @@ behavioural contracts described in this specification across parsing, IR verific
 MLIR lowering, runtime execution, and GPU backend selection. A program of the corpus has its Core v1
 answer. An implementation that documents an extension names the programs that it answers in another
 way. A program may be left out of the count only when its Core v1 answer is the refusal of a form
-(`E1101` or `E1105`) and the implementation documents exactly that form as an extension. The number
-of these programs stands beside the count, each time. A wrong value, a wrong code or a crash can
+(`E1101` or `E1105`), of a dtype (`E2005`) or of an attribute (`E2502`) and the implementation
+documents exactly that form, dtype or attribute as an extension. The number of these programs
+stands beside the count, each time. A wrong value, a wrong code or a crash can
 never be left out. Other implementations MAY re-use or
 port the corpus to verify their claimed profile(s). No specific CI or tooling is mandated; the
 underlying behavioural contracts are normative, while the corpus is the public mechanism for
