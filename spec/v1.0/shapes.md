@@ -62,8 +62,8 @@ and a `TypeArgument` is a type or a `Shape`.
   type MUST be refused at check time with [`E2005`](./errors.md#e2005-invalid-dtype-for-operation), and the message
   names the set: `Tensor<bool, [2]>` is refused.
 - **Both arguments.** `Tensor<f32>` (no shape) MUST be refused at check time with
-  [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner). `tensor<f32[2]>` is not a type: the
-  message of [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way) gives `Tensor<f32, [2]>`.
+  [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner). `tensor<f32[2]>` is not a type, also behind `diff`:
+  the message of [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way) gives `Tensor<f32, [2]>`.
 - **Dimensions.** A dimension is an integer literal or an identifier (`Dimension`). An identifier MUST name a `const`
   of the type `i64` in scope; another name MUST be refused at check time with
   [`E3013`](./errors.md#e3013-unknown-dimension-name). `?` is not a dimension and MUST be refused with
@@ -118,7 +118,7 @@ parts, [Tuple index](./language.md#tuple-index)) keeps it. An index of an array 
 The start, the stop and the step that a slice writes MUST be constant expressions, as the initializer of a `const` is
 ([Module level](./language.md#module-level)), because they give a dimension of the type of the result: `t[0:i]` with a
 parameter `i` is refused at check time with [`E3018`](./errors.md#e3018-slice-bound-that-is-not-constant), and
-`t[::-1]`, whose step is not positive, with [`E3017`](./errors.md#e3017-invalid-slice-step)
+`t[::-1]`, whose step is not positive, with [`E3017`](./errors.md#e3017-slice-step-or-stride)
 ([Tuple index](./language.md#tuple-index)). The lists of the function `slice` follow the same rules.
 
 ```mind

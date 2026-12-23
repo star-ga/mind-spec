@@ -117,7 +117,7 @@ different dtypes with [`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-opera
 not take with [`E2005`](./errors.md#e2005-invalid-dtype-for-operation), an index list, or a list of slice bounds or
 steps, whose length is not the rank, and a list of strides whose length is not 2, with
 [`E3002`](./errors.md#e3002-rank-mismatch), a stride that is not positive with
-[`E3017`](./errors.md#e3017-invalid-slice-step), two channel counts that differ with
+[`E3017`](./errors.md#e3017-slice-step-or-stride), two channel counts that differ with
 [`E3003`](./errors.md#e3003-dimension-mismatch), and an axis that a reduction or `squeeze` names twice with
 [`E3005`](./errors.md#e3005-duplicate-axis).
 
@@ -156,7 +156,8 @@ steps, whose length is not the rank, and a list of strides whose length is not 2
     ordered by ascending `ValueId`. Only `Add` (and other truly commutative operations) are treated
     as commutative; `Sub` and `Div` are **not** commutative, and their operand order MUST be
     preserved.
-  - An integer `Div` rounds toward zero: -7 divided by 2 is -3.
+  - An integer `Div` rounds toward zero: -7 divided by 2 is -3. By zero it makes the
+    [defined stop](./memory.md#the-defined-stop).
   - `Div` is supported in IR and MLIR lowering but **autodiff is NOT supported** for division;
     attempting to differentiate through Div is refused at check time
     ([Unsupported operations](./autodiff.md#unsupported-operations)).
@@ -296,11 +297,11 @@ the input, and makes the [defined stop](./memory.md#the-defined-stop) at run tim
 No operation of the language gives an undefined value. An index or a slice bound that is outside its axis MUST be
 refused at check time with [`E3011`](./errors.md#e3011-index-outside-its-axis) exactly when it is an integer literal
 alone or after a unary `-` ([Literals](./lexical.md#literals)), with or without parentheses around it (one pair or
-more), and it is negative or the type gives the extent of the axis; every other index or slice bound that is outside
-its axis makes the [defined stop](./memory.md#the-defined-stop) at run time with
-[`E6001`](./errors.md#e6001-out-of-bounds-index), and an implementation refuses no other index or slice bound at check
-time for its value. On `a: [i64; 4]`, `a[4]`, `a[-1]` and `a[(4)]` are refused at check time, and `a[2 + 2]` and `a[i]`
-with `i = 4` pass the check and make the defined stop. On `xs: Vec<i64>`, whose type gives no extent, `xs[-1]` is
+more), or, for a slice bound, any constant expression, and it is negative or the type gives the extent of the axis;
+every other index or slice bound that is outside its axis makes the [defined stop](./memory.md#the-defined-stop) at run
+time with [`E6001`](./errors.md#e6001-out-of-bounds-index), and an implementation refuses no other index or slice bound
+at check time for its value. On `a: [i64; 4]`, `a[4]`, `a[-1]`, `a[(4)]` and `a[0:2 + 3]` are refused at check time, and
+`a[2 + 2]` and `a[i]` with `i = 4` pass the check and make the defined stop. On `xs: Vec<i64>`, whose type gives no extent, `xs[-1]` is
 refused at check time too. An item of the list of `index(t, [i, j])` is an index, so `index(t, [5])` on the extent 2 is
 refused at check time. A bound of a tensor slice in a source MUST be a constant expression ([Indexing a
 tensor](./shapes.md#indexing-a-tensor)). An index is outside its axis when it is negative or not less than the extent

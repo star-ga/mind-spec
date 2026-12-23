@@ -423,7 +423,7 @@ These functions map directly to IR operations from ir.md#shape-manipulation:
 
 - **`relu(input: Tensor<T>) -> Tensor<T>`**
   - Semantics: ir.md#activation-and-elementwise-unary-operations Relu
-  - Rectified linear unit: `x` where `x` is greater than 0, else 0
+  - Rectified linear unit: `x` where `x` is greater than 0, else 0, so a NaN gives 0
   - Differentiable: gradient is 1 for x>0, 0 otherwise
 
 - **`sigmoid(input: Tensor<T>) -> Tensor<T>`**
@@ -573,7 +573,8 @@ so this resolution is the default behaviour of a shipped `mindc`; building with
 
 - **`std.vec`** — The growable sequence `Vec<i64>` over `i64`-shaped slots. Eight-byte stride. An empty
   `Vec` has the capacity 0, the first push onto it gives the capacity 4, and a push that finds every slot in use doubles
-  the capacity. An array literal of `n` elements makes a `Vec` of the capacity `n`. A value of the type `Vec<i64>` is a
+  the capacity. An array literal of `n` elements makes a `Vec` of the capacity that `n` pushes give: 0 for no element, 4
+  for 1 to 4, 8 for 5 to 8, and so on. A value of the type `Vec<i64>` is a
   [container record](./memory.md#records-and-containers) with three `i64` fields `addr`, `len` and `cap` (Option-C
   struct ABI).
 
@@ -630,8 +631,8 @@ so this resolution is the default behaviour of a shipped `mindc`; building with
 The table gives each public function of the four modules. A function that changes a container and returns a container
 returns the handle that it received, and an index `i` outside the container makes the defined stop
 ([Library functions that check](./memory.md#library-functions-that-check)). A function that takes or gives an address is
-a [raw memory function](./memory.md#raw-memory-functions). A method of the table takes a `Vec<T>` and values of its
-element type `T` ([Records and containers](./memory.md#records-and-containers)). `map_new`, `map_len`, `map_cap`,
+a [raw memory function](./memory.md#raw-memory-functions). A method of a `Vec` in the table takes a `Vec<T>` and
+values of its element type `T` ([Records and containers](./memory.md#records-and-containers)). `map_new`, `map_len`, `map_cap`,
 `map_value_at` and `map_insert` serve a `Map<String, i64>` with `String` keys too, as in
 `let m: Map<String, i64> = map_new();`, with the equality of keys of `map_get_str`. An entry "as above" stands in
 [Four pure-MIND modules](#four-pure-mind-modules).
@@ -650,7 +651,7 @@ element type `T` ([Records and containers](./memory.md#records-and-containers)).
 | `vec_free(v: Vec<i64>)` | `i64` | 0; releases the storage of `v` |
 | **`std.string`** | | |
 | `string_new()` | `String` | a new empty string |
-| `string_len(s: String)` | `i64` | the number of bytes |
+| `string_len(s: String)` | `i64` | the number of bytes; also the method `s.len()` |
 | `string_cap(s: String)` | `i64` | the capacity in bytes |
 | `string_addr(s: String)` | `i64` | the address of the byte 0; 0 for a string from `string_new` |
 | `string_get_byte(s: String, i: i64)` | `i64` | the byte `i`, from 0 to 255 |
@@ -666,7 +667,7 @@ element type `T` ([Records and containers](./memory.md#records-and-containers)).
 | `string_validate_utf8(s: String)` | `i64` | 0 when the bytes are well-formed UTF-8, else a value below 0 |
 | **`std.map`** | | |
 | `map_new()` | `Map<i64, i64>` | a new empty map |
-| `map_len(m: Map<i64, i64>)` | `i64` | the number of pairs |
+| `map_len(m: Map<i64, i64>)` | `i64` | the number of pairs; also the method `m.len()` |
 | `map_cap(m: Map<i64, i64>)` | `i64` | the capacity in pairs |
 | `map_keys_addr(m: Map<i64, i64>)` | `i64` | the address of the first key; 0 when the capacity is 0 |
 | `map_vals_addr(m: Map<i64, i64>)` | `i64` | the address of the first value; 0 when the capacity is 0 |
@@ -924,8 +925,9 @@ run-to-run bit-identical and verified byte-identical across x86_64 + ARM64 on re
 - **f32 transcendental / vector-reduction operations**: Error MUST be within 1e-6 relative tolerance or 1e-9 absolute
 - **f64 transcendental / vector-reduction operations**: Error MUST be within 1e-12 relative tolerance or 1e-15 absolute
 - **Integer operations**: Exact (no approximation)
-  - Overflow wraps in two's complement, and a division or a remainder by zero gives 0, as section 1 of
-    [`determinism.md`](../../determinism.md) says
+  - Overflow wraps in two's complement, as section 1 of [`determinism.md`](../../determinism.md) says, so at every width
+    the smallest value divided by -1 is that value, and the remainder is 0
+  - A division or a remainder by zero makes the [defined stop](./memory.md#the-defined-stop)
 
 Implementation evidence (informative): the reference implementation's fixed-order strict `f32` dot (length 4093) and 64×64 matrix-vector kernels carry committed output hashes that are identical for x86_64 AVX2 and ARM64 NEON (RFC 0015 section 5A.3, `c8efcf9a`); this covers those fixtures only and does not remove the tolerance allowance above for other vector reductions or transcendental functions. GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026); that result is for one program, not for these kernels.
 

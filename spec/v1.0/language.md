@@ -251,8 +251,9 @@ adds no operator.
 
 For two operands of one integer type and a `b` that is not zero, `a / b` is the quotient truncated toward zero, and
 `a % b` is `a - (a / b) * b`, so a result other than 0 has the sign of `a`: `(0 - 7) / 2` is -3, and `(0 - 7) % 2` is
--1. The `mean` of an integer tensor divides in the same way. [Numeric precision](./stdlib.md#numeric-precision) gives
-the result of a division by zero and of an overflow.
+-1. The `mean` of an integer tensor divides in the same way. A `b` that is zero makes the
+[defined stop](./memory.md#the-defined-stop) with the exit status 79. The smallest value of a type divided by -1 is that
+value, and the remainder is 0 ([Numeric precision](./stdlib.md#numeric-precision)).
 
 ### Floating-point remainder
 
@@ -677,7 +678,7 @@ an integer type, used exactly; another type MUST be refused at check time with
 The start, the end and the step that a slice writes are constant expressions, and the step is above 0
 ([Indexing a tensor](./shapes.md#indexing-a-tensor)); an omitted part is always valid. `a[0:n]` with a parameter `n` is
 refused with [`E3018`](./errors.md#e3018-slice-bound-that-is-not-constant), and `a[::-1]` with
-[`E3017`](./errors.md#e3017-invalid-slice-step).
+[`E3017`](./errors.md#e3017-slice-step-or-stride).
 
 Inside the brackets of an index and outside any nested pair of `(` and `)`, `[` and `]`, or `{` and `}`, the text `::`
 is two slice colons

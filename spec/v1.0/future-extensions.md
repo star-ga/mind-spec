@@ -87,7 +87,7 @@ MIND's combination of static shape inference, reverse-mode autodiff, ultra-low-l
 
 ```text
 // Not Core v1: proposed syntax (not yet implemented)
-type NeuroSignal<Elem, C: i64, T: i64, B: i64> = tensor<Elem[C, T, B]>
+type NeuroSignal<Elem, C: i64, T: i64, B: i64> = Tensor<Elem, [C, T, B]>
   with layout = ChannelTimeBatch
   where C = channels, T = time_samples, B = trials/batches
 ```
@@ -208,7 +208,7 @@ To align **MIND** with a full-stack development vision, the language must evolve
 ```text
 // Not Core v1: proposed syntax (not yet implemented)
 @api(protocol = "rest", endpoint = "/v1/inference")
-fn serve_model(input: tensor<f32[B, 784]>) -> tensor<f32[B, 10]> {
+fn serve_model(input: Tensor<f32, [B, 784]>) -> Tensor<f32, [B, 10]> {
     model.forward(input)
 }
 
@@ -255,13 +255,13 @@ fn train_distributed(data: Dataset, model: Model) -> Model {
 
 // Pipeline parallelism for large models
 @pipeline(stages = 4, micro_batches = 8)
-fn forward_pipeline(input: tensor<f32[B, D]>) -> tensor<f32[B, C]> {
+fn forward_pipeline(input: Tensor<f32, [B, D]>) -> Tensor<f32, [B, C]> {
     // Model split across pipeline stages
 }
 
 // Tensor parallelism for matrix operations
 @tensor_parallel(dim = 1, shards = 4)
-fn large_matmul(a: tensor<f32[M, K]>, b: tensor<f32[K, N]>) -> tensor<f32[M, N]> {
+fn large_matmul(a: Tensor<f32, [M, K]>, b: Tensor<f32, [K, N]>) -> Tensor<f32, [M, N]> {
     matmul(a, b)
 }
 ```

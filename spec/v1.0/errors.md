@@ -137,7 +137,7 @@ a `let` with no `;` it inserts the `;` (probe `e4_b_fix_semi`).
 | [`E3014`](#e3014-too-many-index-items) | Too many index items | in force | NONE |
 | [`E3015`](#e3015-plain-operator-on-two-shapes) | Plain operator on two shapes | in force | by trigger |
 | [`E3016`](#e3016-dotted-operator-with-no-expansion) | Dotted operator with no expansion | in force | TYPED |
-| [`E3017`](#e3017-invalid-slice-step) | Invalid slice step | in force | NONE |
+| [`E3017`](#e3017-slice-step-or-stride) | Slice step or stride | in force | NONE |
 | [`E3018`](#e3018-slice-bound-that-is-not-constant) | Slice bound that is not constant | in force | NONE |
 | [`E4001`](#e4001-ssa-violation-use-before-definition) | SSA violation (use before definition) | in force | NONE |
 | [`E4002`](#e4002-ssa-violation-multiple-definitions) | SSA violation (multiple definitions) | in force | NONE |
@@ -972,7 +972,8 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 ### E3011: Index outside its axis
 - **Trigger**: an index, an item of the list of a call of `index` (`index(t, [5])`), or a slice bound, outside its axis
   that is an integer literal alone or after a unary `-`, with or
-  without parentheses around it (one pair or more), where it is negative or the type gives the extent of the axis
+  without parentheses around it (one pair or more), or a slice bound that is any constant expression (`a[0:2 + 3]` on
+  the extent 4), where it is negative or the type gives the extent of the axis
   ([Index bounds](./ir.md#index-bounds)); no other index or bound
 - **Required context**: the index or the bound, the extent of the axis where the type gives it, source location
 - **Example**: `E3011: index 4 is outside the axis of extent 4 at line 3, column 12`
@@ -1016,12 +1017,12 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 - **Required context**: the operator and its location, and the edit to the plain operator
 - **Example**: ``E3016: `.+` expands no operand here; write `a + b` at line 2, column 14``
 
-### E3017: Invalid slice step
+### E3017: Slice step or stride
 - **Trigger**: a slice in a source whose step is a constant expression with a value of zero or below (`v[::-1]`,
   `v[0:4:0]`); a slice takes its elements in rising order ([Indexing and slicing](./ir.md#indexing-and-slicing)); or a
   stride of zero or below in a call of `conv2d`. In an IR text the step of a `Slice` is
   [`E4008`](#e4008-invalid-slice-step), and a stride of a `Conv2d` is [`E4010`](#e4010-conv2d-invalid-strides)
-- **Required context**: the step, its value and the source location, with the fix: a step of 1 or more
+- **Required context**: the step or the stride, its value and the source location, with the fix: a value of 1 or more
 - **Example**: `E3017: the step -1 of a slice is not positive at line 3, column 15`
 - **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E3017`.
 
