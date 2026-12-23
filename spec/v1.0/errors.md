@@ -694,8 +694,9 @@ exclusivity analysis; those guarantees remain future work.
 ### E2042: Predeclared name taken by a declaration or a binding
 
 - **Trigger**: a declaration or a binding that takes a predeclared name: a user type named like a predeclared type
-  or bound name (`struct String { }`), and a binding or a declaration named `Some`, `None`, `Ok`, `Err`, `panic` or
-  `unreachable` (`let None = 1;`, DN-67)
+  or bound name (`struct String { }`), a function named like a number type (`fn i64(x: i64) -> i64`), and a binding or a
+  declaration named `Some`, `None`, `Ok`, `Err`, `panic` or `unreachable` (`let None = 1;`, DN-67). Another function MAY
+  have the name of a function of the standard library ([Module level](./language.md#module-level))
 - **Required context**: the name, its location and what it names
 - **Example**: `E2042: 'None' is a predeclared variant and cannot name a binding at line 2, column 9`
 

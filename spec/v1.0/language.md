@@ -940,6 +940,12 @@ name are refused. Every type name MUST resolve; an unknown type name MUST be ref
 [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner), with at most one hint, chosen by a fixed rule (the
 least edit distance, then the source order), and no further diagnostic follows from it.
 
+A function MAY have the name of a function of the [standard library](./stdlib.md). A call of that name in the program
+then calls the function of the program, and a call inside the standard library calls the function of the library:
+beside `fn max(a: i64, b: i64) -> i64 { return 7; }` the call `max(1, 2)` is 7. A function with a predeclared name, such
+as `fn Some(x: i64) -> i64`, or with the name of a number type, such as `fn i64(x: i64) -> i64`, MUST be refused with
+[`E2042`](./errors.md#e2042-predeclared-name-taken-by-a-declaration-or-a-binding).
+
 `.` follows a value or a module, and `::` follows a type: `q.f()` calls the member `f` of the module `q`, and
 `E::A` names a variant of the type `E`. `::` after a module MUST be refused with
 [`E2731`](./errors.md#e2731-path-separator-after-a-module), with the edit to the dot form: `m::f()` for a member of the
