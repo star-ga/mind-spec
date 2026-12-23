@@ -36,7 +36,8 @@ A Core v1 source writes a gradient with the function attribute `#[grad(g, p1, ..
   ([Module level](./language.md#module-level), [`E2720`](./errors.md#e2720-duplicate-name)), and a call `g(args)` takes the arguments of `f`.
 - The value of `g` is the reverse-mode gradient that this chapter defines over the Core IR of `f`. `g` is a function
   of the IR with a fixed signature, so its result is bit-identical on every backend by the same rule as every other
-  function.
+  function. This edition does not yet give the order in which three or more contributions to one gradient are added, nor
+  the order of the product in the gradient of [`prod`](#reductions).
 - A call of a user function in `f` is replaced by the body of that function, so the gradient goes through the call. An
   implementation that does not provide this MUST refuse the source at check time with
   [`E5001`](./errors.md#e5001-unsupported-operation). A call that leads back to a function that is being replaced MUST
@@ -178,8 +179,9 @@ provide complete mathematical formulations for each Core v1 operation.
 - **`Mean: y = Mean(x, axes, keepdims)`**
   - Forward: y = (Σ\_{i ∈ axes} x\_i) / N where N = ∏\_{axis ∈ axes} shape(x)\[axis\]
   - Local derivative: ∂y/∂x\_j = 1/N for all j
-  - Gradient: ∇\_x L = (1/N) · ExpandToOriginalShape(∇\_y L, shape(x), axes, keepdims)
-  - Same expansion as Sum, but scaled by reciprocal of reduced element count
+  - Gradient: ∇\_x L = ExpandToOriginalShape(∇\_y L / N, shape(x), axes, keepdims)
+  - Same expansion as Sum, after one division by N, the number of reduced elements converted to the dtype as in `Mean`;
+    a multiplication by 1/N can give other bits
 
 - **`prod: y = prod(x, axes, keepdims)`** (a library function, [Reductions](./stdlib.md#reductions))
   - Forward: y = ∏\_{i ∈ axes} x\_i
