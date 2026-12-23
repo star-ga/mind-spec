@@ -146,6 +146,7 @@ a `let` with no `;` it inserts the `;` (probe `e4_b_fix_semi`).
 | [`E3016`](#e3016-dotted-operator-with-no-expansion) | Dotted operator with no expansion | in force | TYPED |
 | [`E3017`](#e3017-slice-step-or-stride) | Slice step or stride | in force | NONE |
 | [`E3018`](#e3018-slice-bound-or-stride-that-is-not-constant) | Slice bound or stride that is not constant | in force | NONE |
+| [`E3019`](#e3019-size-with-no-value) | Size with no value | in force | NONE |
 | [`E4001`](#e4001-ssa-violation-use-before-definition) | SSA violation (use before definition) | in force | NONE |
 | [`E4002`](#e4002-ssa-violation-multiple-definitions) | SSA violation (multiple definitions) | in force | NONE |
 | [`E4003`](#e4003-undefined-output) | Undefined output | in force | NONE |
@@ -1127,6 +1128,16 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
   of a `const`
 - **Example**: ``E3018: the stop `i` of a slice is not a constant expression at line 3, column 17``
 - **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E3018`.
+
+### E3019: Size with no value
+- **Trigger**: a size in the list of a function that stands in the shape of no parameter of a tensor type and of no
+  tensor in a parameter of a tuple type, as in `fn linspace[N](a: f64, b: f64) -> Tensor<f64, [N]>`
+  ([Sizes of a function](./shapes.md#sizes-of-a-function)); the declaration is refused, also when no call of the
+  function stands in the program
+- **Required context**: the size and its location in the list, with the fix: a parameter of a tensor type that names the
+  size, such as `like: Tensor<f64, [N]>`
+- **Example**: `E3019: no tensor parameter gives the size 'N' a value at line 1, column 13`
+- **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E3019`.
 
 ## E4xxx: Verification errors
 

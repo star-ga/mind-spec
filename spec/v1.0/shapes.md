@@ -39,10 +39,11 @@ Shape = [d_0, d_1, ..., d_{n-1}]   where each d_i ∈ ℕ (0 included)
 Rank(Shape) = n
 ```
 
-Core v1 has no symbolic or unknown dimension: every dimension of a type is known at check time
+A dimension of a type is known at check time, or it is a size that the function declares
+([Sizes of a function](#sizes-of-a-function)); Core v1 has no other symbolic or unknown dimension
 ([The tensor type](#the-tensor-type)). A shape argument of a constructor function gives the shape of the result at
-check time when each item of its list is an integer literal, alone or after a unary `-`, or the name of a `const`:
-`zeros([2])` has the shape `[2]`.
+check time when each item of its list is an integer literal, alone or after a unary `-`, the name of a `const`, or a
+size of the function: `zeros([2])` has the shape `[2]`, and `zeros([N])` with a size `N` has the shape `[N]`.
 A dimension that a program computes at run time (for example `zeros([n])` with a parameter `n`) is a value, not a
 dimension of a type.
 
@@ -64,8 +65,9 @@ and a `TypeArgument` is a type or a `Shape`.
 - **Both arguments.** `Tensor<f32>` (no shape) MUST be refused at check time with
   [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner). `tensor<f32[2]>` is not a type, also behind `diff`:
   the message of [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way) gives `Tensor<f32, [2]>`.
-- **Dimensions.** A dimension is an integer literal or an identifier (`Dimension`). An identifier MUST name a `const`
-  of the type `i64` in scope; another name MUST be refused at check time with
+- **Dimensions.** A dimension is an integer literal or an identifier (`Dimension`), with no arithmetic: `[N + M]` has
+  no derivation. An identifier MUST name a `const` of the type `i64` in scope or a
+  [size of the function](#sizes-of-a-function); another name MUST be refused at check time with
   [`E3013`](./errors.md#e3013-unknown-dimension-name). `?` is not a dimension and MUST be refused with
   [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way). A negative dimension is refused with
   [`E3006`](./errors.md#e3006-negative-dimension).
@@ -89,6 +91,87 @@ fn first(t: Tensor<f32, []>) -> f32 {
 
 The parameter `x` has the shape `[3]`; `k` is a scalar and extends to that shape
 ([Elementwise binary](#elementwise-binary)); `t` has the type `f32`.
+
+## Sizes of a function
+
+A function that takes tensors of every size declares each size in square brackets behind its name (`SizeParameters` of
+[`grammar-syntax.ebnf`](./grammar-syntax.ebnf)). Square brackets hold sizes, in the head of a function and in a type;
+angle brackets hold types. A list of sizes in `<` `>`, as in `fn scale<N>(x: Tensor<f64, [N]>)`, and a list of sizes of
+a function in a `trait`, in an `impl` block or in an `extern` block MUST be refused with
+[`E1101`](./errors.md#e1101-unexpected-token). Where an implementation provides type parameters of a function as an
+extension, the sizes stand behind them, as in `fn f<T>[N](x: Tensor<T, [N]>)`; a type parameter is not a size, so
+`fn scale<N>(x: Tensor<f64, [N]>)` MUST be refused there with [`E3013`](./errors.md#e3013-unknown-dimension-name).
+
+```mind
+fn scale[N](x: Tensor<f64, [N]>, k: f64) -> Tensor<f64, [N]> {
+    return x * k;
+}
+
+fn mean_of[N](x: Tensor<f64, [N]>) -> f64 {
+    return sum(x) / (N as f64);
+}
+
+fn main() -> i64 {
+    let a: Tensor<f64, [3]> = [1.0, 2.0, 3.0];
+    let b: Tensor<f64, [4]> = [1.0, 2.0, 3.0, 4.0];
+    let p = mean_of(scale(a, 2.0));
+    let q = mean_of(scale(b, 2.0));
+    if p == 4.0 && q == 5.0 {
+        return 0;
+    }
+    return 1;
+}
+```
+
+In the first call of `mean_of`, `N` is 3: `scale(a, 2.0)` is `[2.0, 4.0, 6.0]`, its sum is `12.0`, and `p` is `4.0`.
+In the second, `N` is 4: `scale(b, 2.0)` is `[2.0, 4.0, 6.0, 8.0]`, its sum is `20.0`, and `q` is `5.0`. The program
+returns 0.
+
+- **Kind.** A size is a value of the type `i64` that never changes: `N = 5;` MUST be refused at check time with
+  [`E2402`](./errors.md#e2402-invalid-target-of-a-change). In the body it stands as a value (`N as f64`,
+  `while i < N { }`) and as a dimension (`let t: Tensor<f64, [N]> = x;`, `zeros([N])`, `reshape(x, [N, 8])`). It is not
+  a constant expression: it is no length of an array type (`[i64; N]`) and no value of a `const`, and the slice
+  `x[0:N]` MUST be refused with [`E3018`](./errors.md#e3018-slice-bound-or-stride-that-is-not-constant).
+- **Names.** A size MUST NOT have the name of a `const` of the module, of a parameter of the function, of another size
+  of the list or of a binding in the body; the second declaration of the name MUST be refused at check time with
+  [`E2720`](./errors.md#e2720-duplicate-name). So a size is never hidden.
+- **Value.** The value of a size comes from the tensors of the call. The parameters of a tensor type, and those of a
+  tuple type with a tensor in it, are read from left to right, and each shape from left to right; the first dimension
+  that names the size gives the value. A parameter of another type gives no value, also when it can hold a tensor: an
+  `Option` or a `Vec` can be empty. A size that no parameter gives a value MUST be refused at its declaration with
+  [`E3019`](./errors.md#e3019-size-with-no-value): `fn linspace[N](a: f64, b: f64) -> Tensor<f64, [N]>` is refused, and
+  with one more parameter `like: Tensor<f64, [N]>` it is valid.
+- **Comparison.** Every other dimension that names the size is compared with the value, and one inside an `Option` or a
+  `Vec` is compared when a tensor is there. When both numbers are known at check time and differ, the call MUST be
+  refused with [`E3003`](./errors.md#e3003-dimension-mismatch). Else the program compares them before the first step of
+  the body, and a difference makes the [defined stop](./memory.md#the-defined-stop) with the exit status 77, whose
+  diagnostic names `E3003`. An argument whose size is known only at run time is valid: `mean_of(zeros([n], f64))` with a
+  parameter `n` reads `N` from the tensor.
+- **Calls.** A call never writes a size: `scale[3](a, 2.0)` and `scale::<3>(a, 2.0)` have no derivation and MUST be
+  refused with `E1101`. In a call and in a body `name[N]` is an index. In the type of a call, the dimension that gave
+  the value stands for the size: `scale(a, 2.0)` has the type `Tensor<f64, [3]>`.
+- **Shapes in the body.** A body is checked once, for all values of its sizes, and the shapes in it are decided at check
+  time by name: two dimensions are equal when they are one number or one size. So `p .+ q` MUST be refused with
+  [`E3001`](./errors.md#e3001-broadcasting-failure) on the shapes `[N]` and `[M]`, and with
+  [`E3016`](./errors.md#e3016-dotted-operator-with-no-expansion) on two tensors of the shape `[N]`; on the shapes
+  `[N, 1]` and `[1, M]` it is valid and has the shape `[N, M]`. A plain operator on two dimensions that are two
+  different sizes, or a size and a number, compares their values when it runs, and a difference makes the defined stop
+  with the exit status 77.
+- **One body.** The module holds one body of the function for all values of its sizes, and the body reads each size from
+  its tensor at entry. The comparison and the stop are instructions of the module, so the hash of the module covers
+  them ([Compile-time evidence chain](./model-artifact.md#compile-time-evidence-chain-rfc-0016)). An implementation MAY
+  make a copy of the body for one value as an optimization. The copy MUST give the same result, and the evidence MUST
+  NOT name it.
+
+```mind
+fn project[M, K](w: Tensor<f64, [M, K]>, x: Tensor<f64, [K]>) -> Tensor<f64, [M]> {
+    return sum(w .* x, [1], false);
+}
+```
+
+With a `w` of the shape `[2, 3]` and an `x` of the shape `[3]`, `M` is 2, `K` is 3 and the result has the shape `[2]`.
+With an `x` of the shape `[4]` the value 3 of `K` from `w` differs from the 4 of `x`, and the call is refused with
+`E3003`.
 
 ## Tensor literals
 
@@ -311,7 +394,8 @@ A binary elementwise operation has two source forms, and the form says whether t
   need one dtype and one shape on two tensors; the output has that shape. A scalar operand extends to the shape of the
   tensor operand. A plain operator or such a function on two tensors of different shapes MUST be refused at check time
   with [`E3015`](./errors.md#e3015-plain-operator-on-two-shapes); where the two shapes broadcast together, the fix of
-  the operator is the dotted operator.
+  the operator is the dotted operator. [Sizes of a function](#sizes-of-a-function) gives the rule for a dimension that
+  is a size of the function.
 - **Dotted operators** `.+`, `.-`, `.*`, `./` and `.%` broadcast. The operands share a dtype, and the output shape is
   the broadcasted shape of the two inputs:
 
