@@ -373,8 +373,9 @@ with the narrower trigger holds.
   at every pattern site (`let (a, b, c) = (1, 2);`, DN-36); a block-like statement that is not the tail and whose type is not `unit`;
   a `const` initializer that is not a constant expression; an array repeat `[v; n]` whose `v` is a handle, a struct
   value included; a fixed-array literal with a wrong count of elements or with rows of different lengths; a record
-  literal that leaves out a field of its struct or names one field twice; a capture of a
-  [closure binding](./language.md#bindings-and-assignment) of another type than the ones that it allows
+  literal that leaves out a field of its struct or names one field twice; a record pattern that leaves out a field
+  of its struct; a capture of a [closure binding](./language.md#bindings-and-assignment) of another type than the
+  ones that it allows
 
 ### E2002: Unresolved name or qualified owner
 - **Trigger**: reference to an undeclared variable, or to a qualified type or

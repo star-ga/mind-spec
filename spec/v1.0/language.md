@@ -745,7 +745,9 @@ the name rule below comes first and refuses it with
 - **The wildcard** `_` (`WildcardPattern`): it matches every value and binds nothing. `_` is not a name: where an
   expression stands, it has no derivation (`return _;` MUST be refused with `E1101`).
 - **A tuple** `(p1, p2)` (`TuplePattern`), **a variant** `E::A`, `E::A(p)` or `Some(p)` (`VariantPattern`), and
-  **a record** `P { x, y: q }` (`RecordPattern`).
+  **a record** `P { x, y: q }` (`RecordPattern`). A record pattern names every field of the struct; `y: _`
+  names the field `y` and binds nothing. A field that is left out MUST be refused at check time with
+  [`E2001`](./errors.md#e2001-type-mismatch): on a struct with the fields `x` and `y`, `let P { x } = p;` is refused.
 - **A literal** (`LiteralPattern`): an integer literal with an optional `-`, `true`, `false` or a string literal.
 - **A range** `a..=b` (`RangePattern`): it matches every integer `v` with `a <= v` and `v <= b`; its bounds are integer
   literals, each with an optional `-`, or `const` names. A range pattern has only the closed form: `a..b` in a
