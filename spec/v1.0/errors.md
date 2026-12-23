@@ -321,7 +321,7 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 | `===` | `==` | Core v1 refuses | EXACT | refused with `E1001`, "unexpected `=`, expected an expression" (`e4_x_eqeqeq`) |
 | `@` between two operands | `matmul(a, b)` (DN-39) | Core v1 refuses | EXACT | accepted on `i64` operands; the native build refuses it with `lane.source.tensor` (`e4_x_at_infix`) |
 | `@name` before an item | `#[name]` (DN-39) | Core v1 refuses | EXACT | refused with `E1001`, "unexpected `@`" (`e4_x_at_name`) |
-| `diff` in a type position | the attribute `#[grad(g, p)]` before the function ([Source form](./autodiff.md#source-form-the-gradient-attribute)) | Core v1 refuses, unless the implementation documents the type `diff T` as an extension | NONE | refused with `E1001`, "expected 'tensor' after 'diff'" (`e4_x_diff`) |
+| `diff` in a type position | the attribute `#[grad(g, p)]` before the function ([Source form](./autodiff.md#source-form-the-gradient-attribute)) | Core v1 refuses, unless the implementation documents the type `diff T` as an extension; there `diff i64` is [`E5005`](#e5005-non-differentiable-input) | NONE | refused with `E1001`, "expected 'tensor' after 'diff'" (`e4_x_diff`) |
 | A function type `fn(T) -> U` | a function item `fn`; Core v1 has no function values ([Type formation](./types.md#type-formation), DN-59) | Core v1 refuses, unless the implementation documents function types as an extension | NONE | refused with `E1001`, "expected type annotation, found keyword `fn`" (`e3_dn59_fn_type`) |
 | `tensor<f32[2]>` | `Tensor<f32, [2]>` ([The tensor type](./shapes.md#the-tensor-type)) | Core v1 refuses | EXACT | accepted; the native build refuses it with `lane.type.tensor` (`e4_x_tensor_old`) |
 | `?` as a dimension | an integer literal or the name of a `const` of the type `i64` | Core v1 refuses | NONE | refused with `E1001`, "expected dimension (integer or symbol)" (`e4_x_qdim`) |
@@ -1148,7 +1148,9 @@ Autodiff errors occur during gradient computation.
 - **Example**: `E5004: Autodiff cannot compute gradient for broadcast [1, 5] → [3, 4, 5]`
 
 ### E5005: Non-differentiable input
-- **Trigger**: Attempted to differentiate with respect to non-differentiable type
+- **Trigger**: Attempted to differentiate with respect to non-differentiable type; where the implementation provides
+  [`diff T`](./types.md#differentiable-types), `diff` before a type that is neither a floating-point type nor a tensor
+  of one (`diff i64`)
 - **Required context**: ValueId, type
 - **Example**: `E5005: Cannot differentiate with respect to i32 tensor at %10`
 

@@ -587,7 +587,9 @@ refuse it with [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way), a
 attribute `#[grad(g, p)]`, which writes a gradient in Core v1 ([Attributes](./language.md#attributes)). The rest of
 this section is written for a later edition.
 
-The `diff T` wrapper marks values that participate in automatic differentiation. Implementations
+The `diff T` wrapper marks values that participate in automatic differentiation. `T` is a floating-point type or a
+tensor of one; `diff` before another type, as in `diff i64`, MUST be refused at check time with
+[`E5005`](./errors.md#e5005-non-differentiable-input). Implementations
 MUST track primal and tangent components as described in [Automatic differentiation](./autodiff.md).
 Values of type `diff T` MAY be passed where `T` is expected only when an implicit projection rule is
 available; otherwise an explicit conversion is required.

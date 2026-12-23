@@ -204,7 +204,8 @@ FunctionType = "fn" , "(" , [ TypeList ] , ")" , [ "->" , Type ] ;
 
 (* NOT IN CORE v1: DifferentiableType. It is refused with E1105 where   *)
 (* the implementation does not document it as an extension. Core v1     *)
-(* writes a gradient with the attribute `#[grad(g, p)]`.                *)
+(* writes a gradient with the attribute `#[grad(g, p)]`. The Type is a  *)
+(* floating-point type or a tensor of one.                              *)
 DifferentiableType = "diff" , Type ;
 
 (* There is no trait object type: `dyn T` has no derivation.          *)
