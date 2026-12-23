@@ -189,7 +189,9 @@ steps, whose length is not the rank, and a list of strides whose length is not 2
     - Divides by the number of elements reduced (product of reduced dimension extents)
     - NOT by the count of axes
     - Example: `Mean([2, 3, 4], axes=[1,2]) divides by 3*4=12`
-    - An integer `Mean` divides the sum as an integer `Div` does, toward zero
+    - An integer `Mean` divides the sum by the exact count of the elements, toward zero as an integer `Div` does, also
+      where the dtype cannot hold the count: over 4294967296 elements of the dtype `i32` it divides by 4294967296 and
+      makes no defined stop
   - **Order**: same as `Sum`, then one division ([Order of a sum](#order-of-a-sum))
   - **Verification**: same as `Sum`
   - **Empty axis**: no value ([Empty axes](#empty-axes))
