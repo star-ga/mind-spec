@@ -469,7 +469,8 @@ with the words "NOT IN CORE v1". Read without its marked parts, the grammar is t
 The marked forms are: function types (`fn(T) -> U`), function expressions (`fn(x: T) -> U { }`),
 the type `diff T`, module blocks (`module m { }`), the statement `defer { }`, the bounds of a
 `trait` (`trait T: U { }`), type parameters on `struct`, `enum`, `trait` and `type` declarations, type arguments on
-user-declared types, and the type arguments of a method call (`e.m::<A>(x)`). A marked form is not part of Core v1: a
+user-declared types, the type arguments of a method call (`e.m::<A>(x)`), and the slot of an enum variant
+(`A = "a"`). A marked form is not part of Core v1: a
 conforming implementation refuses it or documents it as an extension, but a function type MUST always be refused with
 [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way). The type `diff T` MUST be refused with the same code
 where the implementation does not document it as an extension. [Core v1 forms](./core-v1-forms.md) lists the status of
@@ -493,13 +494,40 @@ by its name, the kind of the item that it stands before, and its argument form. 
 | `grad` | a function declaration `f` | `(g, p1, ..., pk)`: identifiers, `p1` to `pk` parameters of `f` | declares the function `g` with the parameters of `f`; the result of `g` is the gradient of `f` with respect to `p1` to `pk` | Core v1 |
 | `repr` | a `struct` declaration | `(C)` | [Struct layout attribute](./ffi.md#struct-layout-attribute) | extension |
 | `requires` | the module line `module m;` | `(mind_spec: "M.N")` | [Versioning](./versioning.md) | extension |
+| `bimap` | an `enum` or a `const` declaration at the top level of a file | none | derives the functions of a two-way table, below | extension |
 
 An attribute whose name has one segment MUST be refused at check time with
 [`E2502`](./errors.md#e2502-invalid-attribute) when the table has no row for its name, the item kind and the argument
 form: `#[fast] struct S { a: i64, }`, `#[repr(packed)] struct S { a: i64, }`, `#[repr(C)] fn f() { }`,
-`#[test] fn t(x: i64) { }` and `#[test] fn t() -> i64 { return 0; }` are refused. A row marked "extension" holds for
-an implementation that provides the form; the module line is not derived by the Core v1 grammar. A `requires` whose
+`#[test] fn t(x: i64) { }` and `#[test] fn t() -> i64 { return 0; }` are refused. The one exception is
+`__bimap_generated`, below. A row marked "extension" holds for an implementation that provides the form;
+the module line is not derived by the Core v1 grammar. A `requires` whose
 version is newer than the version that the implementation supports MUST be refused at check time with `E2502`.
+
+**Two-way tables.** The attribute `bimap` reads a declaration as a table of pairs of a key and a string, and derives
+three `pub` functions from it:
+
+| Declaration | Key and string of a pair | Functions |
+|-------------|--------------------------|-----------|
+| `enum HttpStatus { Found = "found", NotFound, }` | the place of the variant, from 0; its slot `= "..."`, or its name where it has no slot | `http_status_count() -> i64`, `http_status_to_str(k: i64) -> String`, `http_status_from_str(s: String) -> i64` |
+| `const HTTP_STATUS = [(200, "OK"), (404, "Not Found")];` | an integer literal from 0 to 4294967295; a string literal | the same three |
+| `const COUNTRY = [("US", "United States"), ("JP", "Japan")];` | two string literals | `country_count() -> i64`, `country_value(s: String) -> String` from the key, `country_key(s: String) -> String` to the key |
+
+The function `_count` gives the number of pairs. For an argument that is in no pair, `_from_str` gives -1 and the other
+functions give `""`. The names start with the name of the declaration in small letters. For an `enum`, `_` stands before
+each capital letter that is not the first character; for a `const`, only between a small letter and a capital letter:
+`HTTPStatus` gives `h_t_t_p_status` for an `enum` and `httpstatus` for a `const`. A table of two strings derives two more
+functions, for the implementation only: `__bimap_country_key_idx` and `__bimap_country_value_idx`. A derived function is
+an item of the module ([Module level](#module-level)) in the place of its declaration.
+
+The `enum` stays a type. The `const` is only the table: it has no type, and its name is no value. These faults MUST be
+refused at check time: two equal keys ([`E2017`](./errors.md#e2017-bimap-duplicate-key)), two equal strings
+([`E2018`](./errors.md#e2018-bimap-duplicate-value)), an empty table and a variant with a payload
+([`E2019`](./errors.md#e2019-bimap-non-total-table)), another form of a pair or of the table
+([`E2020`](./errors.md#e2020-bimap-non-nice-pair-value)), a derived name that a function declaration
+or another derived function has ([`E2021`](./errors.md#e2021-bimap-generated-name-collision), not `E2720`), and the
+attribute `__bimap_generated` before a function of a module with a table
+([`E2022`](./errors.md#e2022-reserved-marker-attribute), not `E2502`).
 
 **Tool attributes.** An attribute whose name has two segments, `#[tool.name]` or `#[tool.name(arg, ...)]`, is a tool
 attribute. Its first segment MUST be listed in the project file `Mind.toml`

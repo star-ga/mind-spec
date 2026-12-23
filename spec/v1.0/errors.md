@@ -89,6 +89,12 @@ a `let` with no `;` it inserts the `;` (probe `e4_b_fix_semi`).
 | [`E2007`](#e2007-arity-mismatch) | Arity mismatch | in force | NONE |
 | [`E2008`](#e2008-operator-not-defined-for-tensor-operands) | Operator not defined for tensor operands | in force | NONE |
 | [`E2016`](#e2016-invalid-cast) | Invalid cast | in force | NONE |
+| [`E2017`](#e2017-bimap-duplicate-key) | Bimap duplicate key | in force | NONE |
+| [`E2018`](#e2018-bimap-duplicate-value) | Bimap duplicate value | in force | NONE |
+| [`E2019`](#e2019-bimap-non-total-table) | Bimap non-total table | in force | NONE |
+| [`E2020`](#e2020-bimap-non-nice-pair-value) | Bimap non-nice pair value | in force | NONE |
+| [`E2021`](#e2021-bimap-generated-name-collision) | Bimap generated-name collision | in force | NONE |
+| [`E2022`](#e2022-reserved-marker-attribute) | Reserved marker attribute | in force | NONE |
 | [`E2026`](#e2026-numeric-scalar-used-as-a-known-struct) | Numeric scalar used as a known struct | in force | NONE |
 | [`E2032`](#e2032-unsupported-slice-call-abi) | Unsupported slice call ABI | in force | NONE |
 | [`E2033`](#e2033-borrowed-slice-capability-violation) | Borrowed slice capability violation | in force | NONE |
@@ -511,6 +517,62 @@ with the narrower trigger holds.
 - **Example**: `E2016: no cast from 'i64' to 'bool'; write 'x != 0' at line 2, column 13`
 - **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E2016`.
 
+### E2017: Bimap duplicate key
+
+- **Trigger**: two rows of a `const` with the attribute `bimap` ([Attributes](./language.md#attributes)) have one key:
+  one number, or one string after its escapes are read
+- **Scope**: only an implementation that has the attribute `bimap` as an extension gives the codes `E2017` to `E2022`;
+  every other one refuses the attribute with [`E2502`](#e2502-invalid-attribute), or a slot with
+  [`E1101`](#e1101-unexpected-token). At one location the order is `E2020`, `E2019`, `E2017`, `E2018`, `E2021`
+- **Required context**: the key, the name of the `const` and the location of the later row
+- **Example**: ``E2017: bimap duplicate key: 404 appears more than once in const table `STATUS` at line 2, column 29``
+
+### E2018: Bimap duplicate value
+
+- **Trigger**: two variants of an `enum`, or two rows of a `const`, with the attribute `bimap` have one string after
+  their escapes are read; two variants of one name are [`E2720`](#e2720-duplicate-name)
+- **Scope**: as for E2017
+- **Required context**: the string, the name of the `enum` or the `const`, and the location of the later variant or row
+- **Example**: ``E2018: bimap duplicate value: "X" is paired by more than one variant of `E` at line 2, column 19``
+
+### E2019: Bimap non-total table
+
+- **Trigger**: an `enum` with the attribute `bimap` has no variant or a variant with a payload of one type or more, or a
+  `const` with the attribute has no row
+- **Scope**: as for E2017
+- **Required context**: the variant and its location, or, for an empty table, its name and the location of the word
+  `enum` or `const`
+- **Example**: ``E2019: bimap non-total table: variant `B` carries a payload at line 2, column 13``
+
+### E2020: Bimap non-nice pair value
+
+- **Trigger**: under the attribute `bimap`, the slot of a variant is not a string literal; a `const` has a type, or its
+  value is not an array literal of pairs `(key, "value")`; a key is neither a string literal nor an integer literal
+  from 0 to 4294967295; or one table has string keys and integer keys
+- **Scope**: as for E2017
+- **Required context**: the broken rule and its location: the variant, the key, the value, the row (for mixed keys, each
+  row whose kind of key is not that of the first), or the word `const` for a type
+- **Example**: ``E2020: bimap non-nice pair value: the value of `C` must be a string literal at line 2, column 18``
+
+### E2021: Bimap generated-name collision
+
+- **Trigger**: a function that the attribute `bimap` derives has the name of a function declaration of the module, or of
+  a function that an earlier declaration with the attribute derives. The name of an item of another kind, an external
+  function or an import qualifier is [`E2720`](#e2720-duplicate-name), and two declarations of one name with the
+  attribute are `E2720` only
+- **Scope**: as for E2017
+- **Required context**: the derived name and the location of the word `enum` or `const` of the (later) declaration
+- **Example**: ``E2021: bimap generated function `e_to_str` collides with a user-defined function at line 2, column 1``
+
+### E2022: Reserved marker attribute
+
+- **Trigger**: the attribute `__bimap_generated`, the mark of the implementation on a derived function, before a
+  function of a module that has a declaration with the attribute `bimap`; at every other place it is
+  [`E2502`](#e2502-invalid-attribute)
+- **Scope**: as for E2017
+- **Required context**: the name of the function and the location of the word `fn`
+- **Example**: ``E2022: reserved marker attribute `__bimap_generated` on `g` at line 4, column 1``
+
 ### E2026: Numeric scalar used as a known struct
 
 - **Implementation status**: released in v0.10.3 (compiler `24897697`) for
@@ -855,8 +917,9 @@ exclusivity analysis; those guarantees remain future work.
   specification defines, at a position and with an argument form that its definition gives.
 - **Also**: an attribute whose name has one segment and that the attribute table of
   [Attributes](./language.md#attributes) does not list for its item kind and argument form (`#[fast]`,
-  `#[repr(packed)]`, `#[test] fn t(x: i64) { }`); an `extern` block with an ABI string other than `"C"`; a tool attribute whose
-  first segment the project file does not list; a `grad` whose list holds a name that is no parameter or names a
+  `#[repr(packed)]`, `#[test] fn t(x: i64) { }`), but for [`E2022`](#e2022-reserved-marker-attribute); an `extern`
+  block with an ABI string other than `"C"`; a tool attribute whose first segment the project file does not list;
+  a `grad` whose list holds a name that is no parameter or names a
   parameter twice, or whose function has a result that is not a floating-point scalar.
 - **Example**: `E2502: 'raw_memory' stands only before a function declaration at line 1, column 1`
 - **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E2502`.

@@ -530,7 +530,7 @@ MIND's Core v1 focuses on tensor computation, but real-world deployment requires
 These primitives extend MIND from a tensor-only language into one capable of expressing complete, self-contained systems programs that compile alongside tensor workloads with the same safety guarantees.
 
 > **Status update (v0.10.x).** Items 1–3 below have since **shipped** in the reference
-> implementation: `enum` declarations (including payload variants and `match`), `const`
+> implementation: `enum` declarations (including payload variants and `match`, without explicit discriminants), `const`
 > declarations, and narrow integer types (`i32`/`u32`/`bool` lowering in every context, with
 > cross-substrate shift-count determinism). The prose below is retained as the original design
 > record. Item 4 (general byte-slice type) remains deferred. Byte-string literals

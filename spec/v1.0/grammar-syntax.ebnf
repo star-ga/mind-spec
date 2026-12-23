@@ -129,10 +129,13 @@ ImportPath = Identifier , { "." , Identifier } ;
 ConstDeclaration = "const" , Identifier , [ ":" , Type ] , "=" , Expression , ";" ;
 
 (* Algebraic enums (Core v1).                                        *)
-(* NOT IN CORE v1: the [ TypeParameters ] part of EnumDeclaration.   *)
+(* NOT IN CORE v1: the [ TypeParameters ] part of EnumDeclaration,   *)
+(* and the [ "=" , Expression ] part of EnumVariant, its slot, which *)
+(* stands only in an enum with the attribute bimap (language.md,     *)
+(* "Attributes").                                                    *)
 EnumDeclaration = "enum" , Identifier , [ TypeParameters ] , "{" , [ EnumVariantList ] , "}" ;
 EnumVariantList = EnumVariant , { "," , EnumVariant } , [ "," ] ;
-EnumVariant     = Identifier , [ "(" , [ EnumPayloadList ] , ")" ] ;
+EnumVariant     = Identifier , [ "(" , [ EnumPayloadList ] , ")" ] , [ "=" , Expression ] ;
 EnumPayloadList = Type , { "," , Type } , [ "," ] ;
 
 (* External functions (Core v1): one form, the block. *)
