@@ -130,7 +130,8 @@ and a `TypeArgument` is a type or a `Shape`.
   type MUST be refused at check time with [`E2005`](./errors.md#e2005-invalid-dtype-for-operation), and the message
   names the set: `Tensor<bool, [2]>` is refused. An implementation MAY provide more dtypes as an extension and MUST
   document each of them. The reference implementation provides `q16`, the fixed-point type Q16.16: `Tensor<q16, [2]>`.
-  An implementation that does not provide it MUST refuse this type with `E2005` too. Every other name that is no type,
+  An implementation that does not provide it MUST refuse this type with `E2005` too, unless the program declares the
+  name: `type q16 = f32;` is valid there, an alias like each other. Every other name that is no type,
   such as `f16`, is refused with [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner).
 - **Both arguments.** `Tensor<f32>` (no shape) MUST be refused at check time with
   [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner). `tensor<f32[2]>` is not a type, also behind `diff`:
