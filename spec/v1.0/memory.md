@@ -85,8 +85,8 @@ program, as a read or a write through an address that is not valid ([Address val
 
 An address is an `i64` value that a raw memory function gives or takes. A **raw memory function** is a function that
 the list of [raw memory functions](#raw-memory-functions) names, or a function declared with `#[raw_memory]`. An
-implementation that adds an external function as an extension treats one with a pointer type in its signature, or
-with the tag `unsafe fn`, as a raw memory function. A call of a raw memory function, and a
+implementation that adds pointer types or the tag `unsafe fn` to the `extern` block as an extension treats an external
+function with a pointer type in its signature, or with that tag, as a raw memory function. A call of a raw memory function, and a
 [region block](#region-blocks), is a **raw memory use**.
 
 A call of a raw memory function is allowed only in the body of a function declared with `#[raw_memory]` or
