@@ -224,7 +224,9 @@ evidence for programs with such a condition until it is fixed.
 Conformance is evaluated by executing the published **golden test corpus** distributed with the
 reference implementation in [`star-ga/mind`](https://github.com/star-ga/mind). The corpus encodes the
 behavioural contracts described in this specification across parsing, IR verification, autodiff,
-MLIR lowering, runtime execution, and GPU backend selection. Other implementations MAY re-use or
+MLIR lowering, runtime execution, and GPU backend selection. A program of the corpus has its Core v1
+answer. An implementation that documents an extension names the programs that it answers in another
+way. Other implementations MAY re-use or
 port the corpus to verify their claimed profile(s). No specific CI or tooling is mandated; the
 underlying behavioural contracts are normative, while the corpus is the public mechanism for
 verifying them.
@@ -242,10 +244,9 @@ The golden test corpus is organized into categories corresponding to specificati
    - Type inference, dtype compatibility, trait bounds
    - Function signatures, generic instantiation
    - Expected: type checker accepts valid programs, rejects with E2xxx errors
-   - Note: trait-bound and general generic-instantiation tests apply only to implementations that
-     ship those features; the reference implementation's executable subset (v0.10.x) implements a
-     bounded single-type-parameter scalar generics slice and static traits with no bounds (see
-     [Types](./types.md#traits-and-generics)), so such tests are skip-documented there
+   - Note: the Core v1 answer of a program with a trait bound or a type parameter is its refusal; the reference
+     implementation's executable subset (v0.10.x) implements a bounded single-type-parameter scalar generics slice and
+     static traits with no bounds (see [Types](./types.md#traits-and-generics))
 
 3. **Shape inference tests** (`tests/shapes/`)
    - Broadcasting examples (compatible and incompatible shapes)
@@ -378,8 +379,8 @@ Conformance test runners MUST:
    - For error cases: verify error code matches and message contains expected substring
 4. **Report**: produce pass/fail per test with diff for failures
 
-Implementations MAY skip tests for unimplemented optional features (e.g., MLIR lowering) but MUST
-clearly document skipped tests and rationale. Skipped tests do NOT count toward pass rate.
+Implementations MAY skip tests for unimplemented optional features (e.g., MLIR lowering) and the programs that they
+name for an extension, but MUST clearly document skipped tests and rationale. Skipped tests do NOT count toward pass rate.
 
 ### Pass criteria
 
