@@ -225,8 +225,10 @@ index.
    follow this step.
 
 The order is that of one call: `sum(t)` and `sum(sum(t, [1]), [0])` can differ in the last bits. The library function
-`prod` ([Reductions](./stdlib.md#reductions)) MUST give the value of the same four steps with a
-multiplication in place of each addition and 1.0 in place of the +0.0 at the start of a lane.
+`prod` ([Reductions](./stdlib.md#reductions)) MUST give the value of the same four steps with a multiplication in
+place of each addition and 1.0 in place of the +0.0 at the start of a lane. The float reductions of the module
+`std.blas` (`dot_f32`, `dot_f32_v`, `dot_l1_f32`, `dot_l1_f32_v`, and `matmul_rmajor_f32` and `matmul_rmajor_f32_v`,
+the product of a matrix and a vector, for each element of the result) follow the same order.
 
 The sum of no elements is +0.0, and the `prod` of no elements is 1.0. Each product and each addition is rounded to the
 dtype, to nearest, ties to even, with no wider type and no fused multiply-add. A floating-point `Mean` then divides once
