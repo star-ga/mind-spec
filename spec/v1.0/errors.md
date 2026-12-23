@@ -175,13 +175,14 @@ a `let` with no `;` it inserts the `;` (probe `e4_b_fix_semi`).
 ## Order of codes in an operator expression
 
 When more than one of these codes fits one arithmetic operator expression, plain (`+`, `-`, `*`, `/`, `%`) or dotted
-(`.+`, `.-`, `.*`, `./`, `.%`), the first code of this order holds:
+(`.+`, `.-`, `.*`, `./`, `.%`), one comparison `==` or `!=`, or one elementwise function of two arguments, the first
+code of this order holds:
 
 1. [`E2001`](#e2001-type-mismatch), an operand of the type `unit` ([The unit value](./types.md#the-unit-value));
 2. [`E2005`](#e2005-invalid-dtype-for-operation), the operand kind: an operand of the type `bool`, a tuple type or a
    struct type;
 3. [`E2004`](#e2004-dtype-mismatch-in-binary-operation), the element type: two operands of different dtypes;
-4. [`E3015`](#e3015-plain-operator-on-two-shapes), a plain operator on two different shapes;
+4. [`E3015`](#e3015-plain-operator-on-two-shapes), two different shapes with no dotted operator;
 5. [`E3001`](#e3001-broadcasting-failure), a dotted operator on two shapes that do not broadcast together;
 6. [`E3016`](#e3016-dotted-operator-with-no-expansion), a dotted operator where no operand is expanded; its fix is the
    plain operator.
