@@ -471,8 +471,11 @@ with the narrower trigger holds.
 
 ### E2006: Trait bound not satisfied
 - **Trigger**: Type does not implement the trait that the bound of a type parameter in a declaration of the program
-  requires; an argument of a library function whose type the function does not take is
-  [`E2005`](#e2005-invalid-dtype-for-operation)
+  requires. An argument of a function of the `math` or the `tensor` module whose dtype the function does not take is
+  [`E2005`](#e2005-invalid-dtype-for-operation), and one of another library function is
+  [`E2001`](#e2001-type-mismatch) (`vec_push(v, true)`)
+- **Scope**: type parameters with bounds on a function are an extension; an implementation that does not provide them
+  refuses the form with [`E1101`](#e1101-unexpected-token)
 - **Required context**: type, required trait, source location
 - **Example**: `E2006: Type 'MyStruct' does not implement 'Differentiable' at line 25, column 5`
 
@@ -516,8 +519,9 @@ with the narrower trigger holds.
 - **Implementation status**: implemented in the reference compiler v0.10.3; see the
   [slice call boundary](./types.md#slice-call-implementation-boundary).
 - **Trigger**: a slice of an element type that the implementation does not
-  support (the language allows each element type), a call argument without proven
-  compatible dynamic-array provenance (a slice with too few rights is
+  support (the language allows each element type), a call argument for a slice
+  parameter without proven compatible dynamic-array provenance (`f(6)` for a parameter `Vec<i64>` is
+  [`E2001`](#e2001-type-mismatch), and a slice with too few rights is
   [`E2033`](#e2033-borrowed-slice-capability-violation)), or a slice/array result that is not
   proven on every required path, or the scalar result of `set` assigned back
   to an owned array (`xs = xs.set(index, value)`, see the
@@ -972,7 +976,8 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 - **Example**: `E3010: Tensor literal shape mismatch: declared [2, 3], inferred [2, 2] at line 8, column 10`
 
 ### E3011: Index outside its axis
-- **Trigger**: an index, an item of the list of a call of `index` (`index(t, [5])`), or a slice bound, outside its axis
+- **Trigger**: an index, the index of the method `get` or `set` (`xs.get(-1)`), an item of the list of a call of `index`
+  (`index(t, [5])`), or a slice bound, outside its axis
   that is an integer literal alone or after a unary `-`, with or
   without parentheses around it (one pair or more), or a slice bound that is any constant expression (`a[0:2 + 3]` on
   the extent 4), where it is negative or the type gives the extent of the axis
@@ -1162,9 +1167,8 @@ E6xxx errors occur during backend execution or while producing a runnable artifa
 - **Required context**: operation, operands (summary), result
 
 ### E6006: Invalid numeric value
-- **Trigger**: no operation of Core v1: a floating-point operation gives a value for every operand, NaN and the
-  infinities included ([Exponential and logarithmic](./stdlib.md#exponential-and-logarithmic),
-  [Canonical NaN](./types.md#canonical-nan))
+- **Trigger**: no operation of Core v1: a floating-point operation gives the value of IEEE 754 for every operand, NaN
+  and the infinities included, with the exceptions of [Numeric precision](./stdlib.md#numeric-precision)
 - **Required context**: operation, operands (summary)
 
 ### E6007: Execution timeout

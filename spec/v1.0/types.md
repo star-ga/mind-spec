@@ -490,7 +490,7 @@ read-only parameter also accepts a mutable slice value. An argument is compatibl
 proven when its static type is `Vec<T>` or a slice type with the element type `T` of the
 parameter, whatever expression made the value, or when it is an array literal whose elements
 have the type `T`. Read-only slices
-permit indexing, the method `s.get(i)`, which gives the element `i` with the same
+permit indexing, the method `s.get(i)`, which gives the element `i` with the same refusal and the same
 [defined stop](./memory.md#the-defined-stop) as `s[i]`, the method `s.len()`, which
 gives the length, and a `for` loop over the elements (`for x in xs { }`). Mutable slices add indexed
 assignment and `set`; ownership operations such as `push`, `free`, and

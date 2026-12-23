@@ -248,7 +248,7 @@ These rules hold for the functions of this module and of the [`tensor` module](#
 
 - **`atan2<T: Float>(y: T, x: T) -> T`**
   - Two-argument arctangent: `atan2(y, x) = atan(y/x)` with correct quadrant
-  - Range: (-π, π]
+  - Range: [-π, π]
   - Differentiable: ∂atan2/∂y = x/(x²+y²), ∂atan2/∂x = -y/(x²+y²)
 
 ### Hyperbolic
@@ -632,7 +632,8 @@ The table gives each public function of the four modules. A function that change
 returns the handle that it received, and an index `i` outside the container makes the defined stop
 ([Library functions that check](./memory.md#library-functions-that-check)). A function that takes or gives an address is
 a [raw memory function](./memory.md#raw-memory-functions). A method of a `Vec` in the table takes a `Vec<T>` and
-values of its element type `T` ([Records and containers](./memory.md#records-and-containers)). `map_new`, `map_len`, `map_cap`,
+values of its element type `T`; `v.get(-1)` and `v.set(-1, 1)` are refused as `v[-1]` is
+([Records and containers](./memory.md#records-and-containers)). `map_new`, `map_len`, `map_cap`,
 `map_value_at` and `map_insert` serve a `Map<String, i64>` with `String` keys too, as in
 `let m: Map<String, i64> = map_new();`, with the equality of keys of `map_get_str`. An entry "as above" stands in
 [Four pure-MIND modules](#four-pure-mind-modules).
@@ -644,8 +645,8 @@ values of its element type `T` ([Records and containers](./memory.md#records-and
 | `vec_len(v: Vec<i64>)` | `i64` | the number of elements; also the method `v.len()` |
 | `vec_cap(v: Vec<i64>)` | `i64` | the capacity in elements |
 | `vec_addr(v: Vec<i64>)` | `i64` | the address of the element 0; 0 when the capacity is 0 |
-| `vec_get(v: Vec<i64>, i: i64)` | `i64` | the element `i`; also `v[i]` and the method `v.get(i)`, with the same stop |
-| `vec_set(v: Vec<i64>, i: i64, value: i64)` | `i64` | 0; replaces the element `i` with `value`; also the method `v.set(i, value)` |
+| `vec_get(v: Vec<i64>, i: i64)` | `i64` | the element `i`; also `v[i]` and the method `v.get(i)`, with the same stop ([Index bounds](./ir.md#index-bounds)) |
+| `vec_set(v: Vec<i64>, i: i64, value: i64)` | `i64` | 0; replaces the element `i` with `value`; also the method `v.set(i, value)`, whose `i` is an index as in `v[i]` |
 | `vec_push(v: Vec<i64>, value: i64)` | `Vec<i64>` | `v`; appends `value` to the record of `v` in place; also the method `v.push(value)` |
 | `vec_zeroed(n: i64)` | `i64` | the address of `n` new slots of 8 bytes that hold 0; 0 when `n` is 0 or below |
 | `vec_free(v: Vec<i64>)` | `i64` | 0; releases the storage of `v` |
@@ -924,6 +925,10 @@ run-to-run bit-identical and verified byte-identical across x86_64 + ARM64 on re
 - **Scalar + − × ÷ √ (`f32`/`f64`)**: bit-exact (0 tolerance) on the strict path
 - **f32 transcendental / vector-reduction operations**: Error MUST be within 1e-6 relative tolerance or 1e-9 absolute
 - **f64 transcendental / vector-reduction operations**: Error MUST be within 1e-12 relative tolerance or 1e-15 absolute
+- **Value of a floating-point operation**: within these tolerances, each operation gives the value of IEEE 754, NaN and
+  the infinities included: `1.0 / abs(-0.0)` is infinity, and `atan2(-0.0, -1.0)` is -π. The exceptions are the order
+  of [`min` and `max`](#basic-arithmetic), the bits of a NaN ([Canonical NaN](./types.md#canonical-nan)), and what this
+  specification says for an operation itself: `relu` of a NaN is 0
 - **Integer operations**: Exact (no approximation)
   - Overflow wraps in two's complement, as section 1 of [`determinism.md`](../../determinism.md) says, so at every width
     the smallest value divided by -1 is that value, and the remainder is 0

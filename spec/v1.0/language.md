@@ -594,8 +594,8 @@ and a `loop` that no `break` ends diverges, so `fn f() -> i64 { loop { return 1;
 statement is a [block-like statement](#block-like-statements) and takes no `;`.
 
 **Counting loops.** `for p in a..b B` counts from `a` up to `b`, `b` not included, and `for p in a..=b B` counts from
-`a` up to `b`, `b` included. `a` and `b` MUST have one integer type: two types are refused with `E2004`, and another
-type with `E2005`. A literal bound takes the type of the other bound
+`a` up to `b`, `b` included. `a` and `b` MUST have one integer type: two integer types are refused with `E2004`, and a
+bound of any other type with `E2005`. A literal bound takes the type of the other bound
 ([Type of a literal](./types.md#type-of-a-literal)). They are evaluated once, `a` first, before the first iteration.
 The loop `a..b` is empty when `b <= a`, and the loop `a..=b` is empty when `b < a`. The counter never overflows: a loop
 `a..=b` whose `b` is the largest value of the type runs its last iteration with `b` and ends. `..` and `..=` stand only

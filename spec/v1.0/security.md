@@ -88,8 +88,9 @@ negative dimension that is known only at run time makes the defined stop, whose 
 **Numeric overflow**:
 - Integer overflow wraps in two's complement, and an integer division or remainder by zero makes the
   [defined stop](./memory.md#the-defined-stop) ([Numeric precision](./stdlib.md#numeric-precision))
-- Floating-point arithmetic and comparisons follow IEEE 754 semantics (an arithmetic operator gives a NaN for a NaN
-  operand, and an overflow gives an infinity); the bits of a NaN are the rule of
+- Floating-point operations and comparisons follow IEEE 754 semantics (an arithmetic operator gives a NaN for a NaN
+  operand, and an overflow gives an infinity), with the exceptions of
+  [Numeric precision](./stdlib.md#numeric-precision); the bits of a NaN are the rule of
   [Canonical NaN](./types.md#canonical-nan)
 - Implementations SHOULD warn on potential overflow in constant folding
 
