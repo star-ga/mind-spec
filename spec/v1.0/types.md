@@ -304,9 +304,9 @@ messages when inference requires additional annotations.
 
 A context expects a type in each place that [Implicit change of a number type](#implicit-change-of-a-number-type)
 lists, and in these: every other argument whose parameter type is known, the other operand of a binary operator, the
-other bound of a `for` range, another value of the same `if` or `match`, another element of the same array literal, and
-the operand of a cast when the operand is a floating-point literal and the target type is a floating-point type
-(rule 5).
+other bound of a `for` range, another value of the same `if` or `match` and another element of the same array literal,
+also at one place inside them, and the operand of a cast when the operand is a floating-point literal and the target
+type is a floating-point type (rule 5).
 
 1. An integer literal takes the integer type that its context expects. With no expected type, it has the type
    `i64`: in `let a = 5;` the type of `a` is `i64`.
