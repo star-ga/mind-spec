@@ -913,7 +913,8 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 
 ### E3002: Rank mismatch
 - **Trigger**: Operation requires specific rank(s), or the list of a call of `index`, or a list of bounds or steps of a
-  call of `slice`, has another length than the rank of the tensor
+  call of `slice`, has another length than the rank of the tensor, or the list of strides of a call of `conv2d` has
+  another length than 2
 - **Required context**: operation name, expected rank(s), actual rank, source location
 - **Example**: `E3002: MatMul requires rank ≥ 2, found rank 1 at line 30, column 8`
 
@@ -1016,8 +1017,9 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 
 ### E3017: Invalid slice step
 - **Trigger**: a slice in a source whose step is a constant expression with a value of zero or below (`v[::-1]`,
-  `v[0:4:0]`); a slice takes its elements in rising order ([Indexing and slicing](./ir.md#indexing-and-slicing)). The
-  step of a `Slice` in an IR text is [`E4008`](#e4008-invalid-slice-step)
+  `v[0:4:0]`); a slice takes its elements in rising order ([Indexing and slicing](./ir.md#indexing-and-slicing)); or a
+  stride of zero or below in a call of `conv2d`. In an IR text the step of a `Slice` is
+  [`E4008`](#e4008-invalid-slice-step), and a stride of a `Conv2d` is [`E4010`](#e4010-conv2d-invalid-strides)
 - **Required context**: the step, its value and the source location, with the fix: a step of 1 or more
 - **Example**: `E3017: the step -1 of a slice is not positive at line 3, column 15`
 - **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E3017`.

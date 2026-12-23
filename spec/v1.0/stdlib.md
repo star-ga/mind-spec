@@ -287,6 +287,8 @@ The signatures of this module use a short notation: `Tensor<T>` is a tensor of t
 signature does not name, and `[i64]` is a list of dimensions. A tensor type in a source writes both arguments, the
 dtype and the shape: `Tensor<f32, [2, 3]>` ([The tensor type](./shapes.md#the-tensor-type)). A call gives each argument
 by its position and with no name; a parameter with a default after `=` may be left out together with all that follow it.
+The names `Valid` and `Same` at the padding argument of `conv2d`, and the names of the dtypes at a dtype argument, are
+read before any binding of the same name.
 
 ### Construction
 
@@ -413,7 +415,8 @@ These functions map directly to IR operations from ir.md#shape-manipulation:
   - Semantics: ir.md#linear-and-tensor-algebra Conv2d; the filter is not flipped
   - Input format: NHWC
   - Filter format: HWCF
-  - Padding: one of the bare names `Valid` and `Same`, or `Custom`; an odd pad of `Same` goes to the end (bottom, right)
+  - Padding: one of the bare names `Valid` and `Same`; an odd pad of `Same` goes to the end (bottom, right). `Custom` is
+    a padding of an IR text only
 
 ### Activation functions
 

@@ -115,8 +115,10 @@ The [`E4xxx` codes](./errors.md#e4xxx-verification-errors) are for IR text only.
 breaks one of these rules MUST be refused at check time with the `E2xxx` or `E3xxx` code of the fault: two operands of
 different dtypes with [`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation), a dtype that the operation does
 not take with [`E2005`](./errors.md#e2005-invalid-dtype-for-operation), an index list, or a list of slice bounds or
-steps, whose length is not the rank with [`E3002`](./errors.md#e3002-rank-mismatch), two channel counts that differ
-with [`E3003`](./errors.md#e3003-dimension-mismatch), and an axis that a reduction or `squeeze` names twice with
+steps, whose length is not the rank, and a list of strides whose length is not 2, with
+[`E3002`](./errors.md#e3002-rank-mismatch), a stride that is not positive with
+[`E3017`](./errors.md#e3017-invalid-slice-step), two channel counts that differ with
+[`E3003`](./errors.md#e3003-dimension-mismatch), and an axis that a reduction or `squeeze` names twice with
 [`E3005`](./errors.md#e3005-duplicate-axis).
 
 ### Constants
