@@ -398,7 +398,7 @@ with the narrower trigger holds.
   place inside them, where no type is written ([Implicit change of a number type](./types.md#implicit-change-of-a-number-type));
   a `const` initializer that is not a constant expression, and a constant expression that divides an integer by zero
   where one is needed ([Module level](./language.md#module-level)); a length of an array type, or the count of an array
-  repeat, that is the name of no `const`; an array repeat `[v; n]` whose `v` is or holds a
+  repeat, that is the name of no `const` of the type `i64`; an array repeat `[v; n]` whose `v` is or holds a
   container or a struct value; a fixed-array literal with a wrong count of elements or with rows of different lengths; a
   record literal that leaves out a field of its struct or names one field twice; a record pattern that leaves out a field
   of its struct or names one twice; a capture of a [closure binding](./language.md#bindings-and-assignment) of another

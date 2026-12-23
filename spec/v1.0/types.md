@@ -156,8 +156,9 @@ MUST identify the literal and report both the required and actual element
 counts; execution failure at a later call site is not an adequate substitute.
 
 The length `n` of a fixed array type `[T; n]` is the extent of its one axis; it is an integer literal or the name of a
-`const` (`ArrayLength`). Another name, such as a parameter or a size of the function, MUST be refused at check time with
-[`E2001`](./errors.md#e2001-type-mismatch), here and as the count of a repeat form.
+`const` of the type `i64` (`ArrayLength`). Another name, such as a parameter, a size of the function or a `const` of
+another type, MUST be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch), here and as the count of a
+repeat form: with `const N: i32 = 3;`, `[i64; N]` and `[4; N]` are refused.
 A length of 0 is valid. A literal has no sign ([Literals](./lexical.md#literals)), so
 `[i64; -1]` has no derivation and MUST be refused with `E1101`, and a `const`
 length whose value is negative MUST be refused at check time with
