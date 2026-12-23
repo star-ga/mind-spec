@@ -72,8 +72,8 @@ shipped by the reference implementation.
   - Aborts execution if `condition` is `false` (the [defined stop](./memory.md#the-defined-stop)), and the
     diagnostic SHOULD surface `message`
   - In the parenthesised spelling, a pair whose second element is a string
-    literal is the condition and the message, not a tuple. A tuple is not a
-    `bool`, so a tuple-typed condition is ill-typed under the signatures above.
+    literal, with no message after it, is the condition and the message, not a
+    tuple. A tuple is not a `bool`, so a tuple-typed condition is ill-typed under the signatures above.
 
   > **Compiler integration update, released in v0.10.3.** In the reference
   > implementation (compiler commit `487dd5c7`) the parser splits
@@ -162,8 +162,8 @@ These rules hold for the functions of this module and of the [`tensor` module](#
   - Supported dtypes: i32, i64, f32, f64
 
 - **`min<T: Ord>(a: T, b: T) -> T`**
-  - Minimum of two values in the total order of [`determinism.md`](../../determinism.md): -0.0 is below 0.0, and NaN
-    comes last. `min(NaN, 1.0)` is 1.0, in both orders of the arguments
+  - Minimum of two values in the total order of the numbers, where -0.0 is below 0.0 and NaN comes last.
+    `min(NaN, 1.0)` is 1.0, in both orders of the arguments
   - For tensors: elementwise minimum, with no broadcasting; two shapes MUST be refused at check time with
     [`E3015`](./errors.md#e3015-plain-operator-on-two-shapes) ([Elementwise binary](./shapes.md#elementwise-binary))
   - The second argument decides which `min` a call means: with a list of axes, as in `min(t, [0])`, it is the
@@ -623,8 +623,8 @@ so this resolution is the default behaviour of a shipped `mindc`; building with
 
 ### Functions of the four pure-MIND modules
 
-The table gives each public function of the four modules. A function that changes a container returns the handle that it
-received, and an index `i` outside the container makes the defined stop
+The table gives each public function of the four modules. A function that changes a container and returns a container
+returns the handle that it received, and an index `i` outside the container makes the defined stop
 ([Library functions that check](./memory.md#library-functions-that-check)). A function that takes or gives an address is
 a [raw memory function](./memory.md#raw-memory-functions). A method of the table takes a `Vec<T>` and values of its
 element type `T` ([Records and containers](./memory.md#records-and-containers)). An entry "as above" stands in

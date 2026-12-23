@@ -677,9 +677,9 @@ slice bound outside its axis is the case of [Index bounds](./ir.md#index-bounds)
 an integer type, used exactly; another type MUST be refused at check time with
 [`E2005`](./errors.md#e2005-invalid-dtype-for-operation), and the message names `as i64`: `a[1.5]` is refused.
 
-The start, the end and the step of a slice are constant expressions, and the step is above 0
-([Indexing a tensor](./shapes.md#indexing-a-tensor)): `a[0:n]` with a parameter `n` is refused with
-[`E3018`](./errors.md#e3018-slice-bound-that-is-not-constant), and `a[::-1]` with
+The start, the end and the step that a slice writes are constant expressions, and the step is above 0
+([Indexing a tensor](./shapes.md#indexing-a-tensor)); an omitted part is always valid. `a[0:n]` with a parameter `n` is
+refused with [`E3018`](./errors.md#e3018-slice-bound-that-is-not-constant), and `a[::-1]` with
 [`E3017`](./errors.md#e3017-invalid-slice-step).
 
 Inside the brackets of an index and outside any nested pair of `(` and `)`, `[` and `]`, or `{` and `}`, the text `::`
@@ -697,17 +697,18 @@ value, and the name rule refuses the source at check time. The grammar has no ra
 token after the name decides between the two: a `(` makes the method call. When `x` is an import qualifier, `x.m(a)` is
 the call of the member `m` of that module ([Module-qualified references](#module-qualified-references)). `a.b`
 resolves to a member of a module when `a` is an import qualifier, else to a method or to a field of the type of `a`.
-The methods of a type are the ones that the tables of the [Standard Library](./stdlib.md) list for it, such as
-`5.abs()`, and the functions of its `impl` blocks. `impl T for S { fn get(p: S) -> i64 { ... } }` (`ImplDeclaration`)
-implements the trait `T` for the type `S` ([Traits and generics](./types.md#traits-and-generics)). The first parameter
-is the receiver: for a value `p` of the type `S`, `p.get()` calls `get` with `p`. A free function is no method of the
-type of its first parameter. A method call whose `m` is not a method of the type of `x` MUST be refused at check time
-with `E2410` ("no such method"): `5.nosuchmethod()` is refused. A field access `x.f` whose `f` is not a field of the
-type of `x` MUST be refused at check time with `E2002`, unless `x` is an import qualifier. A wrong number of arguments
-of a function, a method or a variant is [`E2007`](./errors.md#e2007-arity-mismatch). A generic method takes its type
-arguments as `e.m::<A>(x)` (`MemberOperator`); this form is not in Core v1 ([Core v1 scope](#core-v1-scope)). A call of
-a function has no type-argument list: `id::<i64>(5)` has no derivation and MUST be refused with `E1101`; a later
-decision on generics can give it a form.
+The methods of a type are the ones that the [Standard Library](./stdlib.md) or, for a slice, its
+[section](./types.md#slice-call-implementation-boundary) gives for it, such as `5.abs()`, and the functions of its
+`impl` blocks. `impl T for S { fn get(p: S) -> i64 { ... } }` (`ImplDeclaration`) implements the trait `T` for the type
+`S` ([Traits and generics](./types.md#traits-and-generics)). The first parameter is the receiver: for a value `p` of the
+type `S`, `p.get()` calls `get` with `p`. A free function is no method of the type of its first parameter. A method call
+whose `m` is not a method of the type of `x` MUST be refused at check time with `E2410` ("no such method"):
+`5.nosuchmethod()` is refused. A field access `x.f` whose `f` is not a field of the type of `x` MUST be refused at check
+time with `E2002`, unless `x` is an import qualifier. A wrong number of arguments of a function, a method or a variant
+is [`E2007`](./errors.md#e2007-arity-mismatch). A generic method takes its type arguments as `e.m::<A>(x)`
+(`MemberOperator`); this form is not in Core v1 ([Core v1 scope](#core-v1-scope)). A call of a function has no
+type-argument list: `id::<i64>(5)` has no derivation and MUST be refused with `E1101`; a later decision on generics can
+give it a form.
 
 A call follows only a function name, the name of a [closure binding](#bindings-and-assignment), a variant path
 (`E::A(x)`) or a method name (`NamePath` and `MemberOperator` of the grammar). Core v1 has no function values, so a call
@@ -802,17 +803,17 @@ signature in a `trait` has its `;`, and a formatter writes it; an implementation
 without its `;`. For every other separator, checking and building MUST
 refuse a source in which one of these separators is missing, with `E1103` at the point where the separator belongs:
 `let x = 1` followed by a line `return x;`, `return x }`, `break }`, `import std.vec` with no `;` and `const K = 1` with
-no `;` are refused. `E1103` is given only when one inserted `;` or `,` repairs the place; else the code is `E1101`, as
-for `return 1, 2;`. A missing separator has no meaning in the language. A `;` that stands where no statement and no
-item needs it, such as `fn f() { };` or a lone `;` in a block, MUST be refused, and the message says "remove the
-`;`". `mindc check` runs the check of the syntax before the check of the format, so a missing separator is reported as
-a syntax fault and not as a difference of format.
+no `;` are refused. `E1103` is given only when one inserted `;` or `,` repairs the place; else, and for a form that a
+chapter names with `E1101`, such as `5(3)`, the code is `E1101`, as for `return 1, 2;`. A missing separator has no
+meaning in the language. A `;` that stands where no statement and no item needs it, such as `fn f() { };` or a lone `;`
+in a block, MUST be refused, and the message says "remove the `;`". `mindc check` runs the check of the syntax before
+the check of the format, so a missing separator is reported as a syntax fault and not as a difference of format.
 
 `assert` is a keyword, and an assertion is `assert c;` or `assert c, "message";` (`AssertStatement`). `c` has the type
 `bool`; a false `c` makes the [defined stop](./memory.md#the-defined-stop). `assert(c, "message");`, a parenthesised
 pair whose second element is a string literal, is valid too and means `assert c, "message";`, which is the form that a
-source formatter writes. Every other tuple, such as in `assert(c, 9);`, is not a `bool` and MUST be refused at check
-time with `E2001`.
+source formatter writes. Every other tuple, such as in `assert(c, 9);` and, with a message after it, in
+`assert (c, "a"), "b";`, is not a `bool` and MUST be refused at check time with `E2001`.
 
 A source formatter MAY read a source in which one of these other separators is missing and write it with the
 separator. That reading is a repair of the text that the formatter does before it writes the strict form;

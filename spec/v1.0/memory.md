@@ -118,7 +118,7 @@ An address that a function gives for the storage of a buffer (`vec_addr`, `strin
 address from `__mind_alloc` or `__mind_realloc` is valid until it is passed to `__mind_free` or `__mind_realloc`. A
 read or a write through an address that is not valid, and a read of memory that the program did not write after the
 allocation, is an error of the program. `__mind_realloc` keeps the old bytes up to the smaller of the two sizes, and
-they count as written. An implementation does not have to detect it, and this specification gives
+a byte that the program wrote stays written. An implementation does not have to detect it, and this specification gives
 the value of such a read no meaning.
 
 Determinism rule: an implementation MAY return different concrete addresses across runs, but a program that keeps

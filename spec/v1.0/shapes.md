@@ -41,7 +41,8 @@ Rank(Shape) = n
 
 Core v1 has no symbolic or unknown dimension: every dimension of a type is known at check time
 ([The tensor type](#the-tensor-type)). A shape argument of a constructor function gives the shape of the result at
-check time when each item of its list is an integer literal or the name of a `const`: `zeros([2])` has the shape `[2]`.
+check time when each item of its list is an integer literal, alone or after a unary `-`, or the name of a `const`:
+`zeros([2])` has the shape `[2]`.
 A dimension that a program computes at run time (for example `zeros([n])` with a parameter `n`) is a value, not a
 dimension of a type.
 
@@ -114,7 +115,7 @@ refused at check time with [`E3014`](./errors.md#e3014-too-many-index-items). Th
 whole. An item that is a scalar index drops its axis, and an item that is a slice (`s:e:k` and its forms with omitted
 parts, [Tuple index](./language.md#tuple-index)) keeps it. An index of an array `[T; n]` holds one item.
 
-The start, the stop and the step of a slice MUST be constant expressions, as the initializer of a `const` is
+The start, the stop and the step that a slice writes MUST be constant expressions, as the initializer of a `const` is
 ([Module level](./language.md#module-level)), because they give a dimension of the type of the result: `t[0:i]` with a
 parameter `i` is refused at check time with [`E3018`](./errors.md#e3018-slice-bound-that-is-not-constant), and
 `t[::-1]`, whose step is not positive, with [`E3017`](./errors.md#e3017-invalid-slice-step)

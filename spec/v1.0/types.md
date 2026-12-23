@@ -142,8 +142,8 @@ The repeat form `[v; n]` (`ArrayExpression`) is an array of `n` elements: `v` is
 its value. `n` is an integer literal or the name of a `const` of the type `i64`. A `v` that is a handle, a
 value of a container type or of a struct type, MUST be refused with [`E2001`](./errors.md#e2001-type-mismatch).
 
-An array literal initializing an explicitly annotated `let` or `const` binding
-of type `[T; n]` MUST contain exactly `n` elements. This rule applies at every
+An array literal whose expected type ([Type of a literal](#type-of-a-literal))
+is `[T; n]` MUST contain exactly `n` elements. This rule applies at every
 lexical depth, including function, branch, and loop bodies. Parentheses around
 the literal do not change its cardinality. When `T` is itself a fixed-array
 type, each nested array literal MUST satisfy its corresponding extent.
@@ -163,9 +163,8 @@ length whose value is negative MUST be refused at check time with
 This rule concerns literal cardinality; nonliteral initializers remain subject
 to the ordinary type compatibility rules.
 
-**Implementation coverage (informative, released in v0.10.3).** The normative rule
-above is limited to annotated `let` and `const` bindings. Compiler commit
-`c4c7b034` additionally applies the cardinality check, and an element-type
+**Implementation coverage (informative, released in v0.10.3).** Compiler commit
+`c4c7b034` applies the cardinality check, and an element-type
 check, to the value supplied for a struct-literal field whose declared type is
 exactly `[i64; N]` (an array literal, or a non-literal value of known type;
 module-local type aliases resolved). The checker reports `E2001` during checking
@@ -192,9 +191,7 @@ for example) is deferred rather than rejected. The refusal of an element that
 `std-surface` feature, which the reference compiler enables by default. The
 compiler controls are its `fixed_array_return_lengths` tests.
 
-This coverage does not extend the normative rule to struct-literal fields;
-whether it should become a rule is a decision pending for 1.7.0. The published
-v0.10.2 artifact does not have this coverage.
+The published v0.10.2 artifact does not have this coverage.
 
 A comprehensive derivation catalogue is maintained in the implementation notes
 ([informative](https://github.com/star-ga/mind/blob/main/docs/type-system.md)).

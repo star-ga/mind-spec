@@ -12,7 +12,7 @@ The MIND package manager provides:
 - **Sparse Registry Protocol**: HTTP-based package index with efficient caching
 - **Supply Chain Security**: SLSA provenance, SBOM generation, and vulnerability audit
 
-## Manifest Format (mind.toml)
+## Manifest Format (Mind.toml)
 
 The manifest of a project is the file `Mind.toml` in the root folder of the project.
 

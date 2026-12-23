@@ -189,7 +189,7 @@ performance.
 **Automatic**:
 - Constant folding: Evaluate compile-time-known tensors
 - Dead code elimination: Remove unused operations that cannot make the [defined stop](./memory.md#the-defined-stop)
-- Algebraic simplification: `x * 1 → x`, `x + 0 → x`
+- Algebraic simplification: `x * 1 → x`, and for integers `x + 0 → x`
 - Common subexpression elimination: Deduplicate identical computations
 
 **MLIR-specific**:

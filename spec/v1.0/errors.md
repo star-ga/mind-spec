@@ -187,8 +187,9 @@ Lexical errors (E10xx) occur during tokenization, before syntactic or semantic a
 when the token sequence has no derivation in [`grammar-syntax.ebnf`](./grammar-syntax.ebnf). Each top-level item gets
 at most one lexical or syntax diagnostic, at its first fault; the parser continues at the next token in column 1 that
 can start an item, and no type diagnostic follows from the fault ([Diagnostics](./lexical.md#diagnostics)).
-`E1101` is given only when no other E11xx code fits the fault, and `E1103` only when no other E11xx code but `E1101`
-fits it: `a = b = 7;` and `f(x = 1)` are `E1107`, and `x := 5;` is `E1105`. A syntax fault never has the code `E1001`.
+`E1101` is given for each example of its entry and each form that a chapter names with it, and else only when no other
+E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fits it: `a = b = 7;` and `f(x = 1)` are
+`E1107`, and `x := 5;` is `E1105`. A syntax fault never has the code `E1001`.
 
 ### E1001: Invalid UTF-8 sequence
 - **Trigger**: Source file contains ill-formed UTF-8 byte sequences. This is the only trigger of `E1001`: a fault
@@ -280,7 +281,9 @@ fits it: `a = b = 7;` and `f(x = 1)` are `E1107`, and `x := 5;` is `E1105`. A sy
   expression statement, after a match arm, between fields, arguments or items, but not after a method signature in a
   `trait`
   ([Statement separators](./language.md#statement-separators)); and one inserted `;` or `,` repairs the place: the
-  grammar derives the found token directly after it. Else the code is `E1101`, as for `return 1, 2;`
+  grammar derives the found token directly after it. Else, and for each example of the entry of
+  [`E1101`](#e1101-unexpected-token) and each form that a chapter names with it, the code is `E1101`: `return 1, 2;`,
+  `5(3)`
 - **Required context**: the insertion point (the end of the previous token), the separator and the found token
 - **Example**: ``E1103: insert `;` after `1` at line 2, column 14``
 
@@ -598,7 +601,8 @@ exclusivity analysis; those guarantees remain future work.
 - **Trigger**: a bare identifier in value position whose only meaning is a
   function of the current module or a function-only standard-surface export.
   Function values are not part of the executable subset. A function type
-  `fn(T) -> U` is [`E1105`](#e1105-form-that-mind-writes-another-way). Member-access
+  `fn(T) -> U` is [`E1105`](#e1105-form-that-mind-writes-another-way) where the implementation
+  does not document function types as an extension. Member-access
   receivers such as `sha256.hash(...)` are not affected.
 - **Required context**: the function name and the source location of the
   reference.
@@ -714,8 +718,9 @@ exclusivity analysis; those guarantees remain future work.
   operand or receiver is not a place, or is a place whose root name is not declared with `let mut`: a name that a
   `let` without `mut`, a parameter, the pattern of a `for` or the pattern of a `match` arm binds
   ([Bindings and assignment](./language.md#bindings-and-assignment),
-  [Changing a container](./memory.md#changing-a-container)). A slice parameter is not such a name: `&mut [T]` gives the
-  right to store, and a store through `&[T]` is [`E2033`](#e2033-borrowed-slice-capability-violation).
+  [Changing a container](./memory.md#changing-a-container)). A store in an element of a slice parameter
+  (`s[i] = v;`, `s.set(i, v);`) is no such fault: `&mut [T]` gives the right to it, and through `&[T]` it is
+  [`E2033`](#e2033-borrowed-slice-capability-violation).
 - **Required context**: the left operand or the receiver, the location of the assignment or of the call and, for
   a place, the location of the binding of its root, with the fix: declare the root with `let mut`, or change a
   place.
@@ -1018,9 +1023,9 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 - **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E3017`.
 
 ### E3018: Slice bound that is not constant
-- **Trigger**: a slice in a source whose start, stop or step is not a constant expression, such as a parameter or a
-  binding `i` in `v[0:i]`: the three give a dimension of the result, and every dimension of a type is known at check time
-  ([Tensor ranks and shapes](./shapes.md#tensor-ranks-and-shapes))
+- **Trigger**: a slice in a source that writes a start, a stop or a step that is not a constant expression, such as a
+  parameter or a binding `i` in `v[0:i]`: the three give a dimension of the result, and every dimension of a type is
+  known at check time ([Tensor ranks and shapes](./shapes.md#tensor-ranks-and-shapes))
 - **Required context**: the bound or the step and its source location, with the fix: a literal or the name of a `const`
 - **Example**: ``E3018: the stop `i` of a slice is not a constant expression at line 3, column 17``
 - **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E3018`.

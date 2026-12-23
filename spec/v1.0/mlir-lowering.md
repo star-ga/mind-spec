@@ -149,7 +149,8 @@ reason word of a refusal is `key * 4294967296 + site`, where the site is the byt
 from the start of the composed image. The capability mark of the named refusals is `nblxk001`.
 
 A second declaration of an extern with equal types, in one block or in several, is accepted. A declaration with
-other types is refused.
+other types is refused. This acceptance, and the refusal of a declaration that no call uses, are reference gaps
+([Scope and stability](./ffi.md#scope-and-stability)).
 
 The extern table of the native compiler has the rows 89 to 98: `readlink`, `bind`, `getsockname`, `sendto`,
 `recvfrom`, `getenv`, `creat`, `poll`, `listen` and `getsockopt`. Each is bound through `libc.so.6` at

@@ -426,8 +426,8 @@ ArgumentList = Expression , { "," , Expression } , [ "," ] ;
 
 (* Index. `t[i, j]` indexes a tensor by several axes; an array takes   *)
 (* one item. `a[s:e:k]` is a slice. An omitted s is 0, an omitted e is *)
-(* the length of the axis, and an omitted k is 1; all three are        *)
-(* constant expressions (language.md, "Tuple index"). The grammar has  *)
+(* the length of the axis, and an omitted k is 1; each written one is  *)
+(* a constant expression (language.md, "Tuple index"). The grammar has  *)
 (* no range index: `a[1..3]` is not derived.                           *)
 IndexOperator = "[" , IndexItem , { "," , IndexItem } , [ "," ] , "]" ;
 IndexItem = Expression , [ SliceTail ]

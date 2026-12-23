@@ -116,7 +116,7 @@ breaks one of these rules MUST be refused at check time with the `E2xxx` or `E3x
 different dtypes with [`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation), a dtype that the operation does
 not take with [`E2005`](./errors.md#e2005-invalid-dtype-for-operation), an index list, or a list of slice bounds or
 steps, whose length is not the rank with [`E3002`](./errors.md#e3002-rank-mismatch), two channel counts that differ
-with [`E3003`](./errors.md#e3003-dimension-mismatch), and an axis that is named twice, also by `squeeze`, with
+with [`E3003`](./errors.md#e3003-dimension-mismatch), and an axis that a reduction or `squeeze` names twice with
 [`E3005`](./errors.md#e3005-duplicate-axis).
 
 ### Constants
