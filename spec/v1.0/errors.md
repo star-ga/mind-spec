@@ -374,8 +374,8 @@ with the narrower trigger holds.
 - **Also**: a condition, or an operand of `&&`, `||` or `!`, that is not a `bool` (`if 5 { }`, `true && 5`, `!5`); an
   operand of the type `unit` where the operator takes another type (`1 + ()`); a pattern that does not fit its value,
   at every pattern site (`let (a, b, c) = (1, 2);`, DN-36); a block-like statement that is not the tail and whose type is not `unit`;
-  a `const` initializer that is not a constant expression; an array repeat `[v; n]` whose `v` is a handle, a struct
-  value included; a fixed-array literal with a wrong count of elements or with rows of different lengths; a record
+  a `const` initializer that is not a constant expression; an array repeat `[v; n]` whose `v` is a container or a struct
+  value; a fixed-array literal with a wrong count of elements or with rows of different lengths; a record
   literal that leaves out a field of its struct or names one field twice; a record pattern that leaves out a field
   of its struct or names one twice; a capture of a [closure binding](./language.md#bindings-and-assignment) of another
   type than the ones that it allows

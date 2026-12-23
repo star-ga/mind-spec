@@ -480,7 +480,7 @@ ExpressionList = Expression , { "," , Expression } , [ "," ] ;
 
 (* `[a, b]` lists the elements; `[v; n]` holds n copies of one         *)
 (* evaluation of v, with n an integer literal or a const name; v is no  *)
-(* handle, and a struct value is one (types.md, "Fixed-array literal    *)
+(* container and no struct value (types.md, "Fixed-array literal        *)
 (* cardinality").                                                       *)
 ArrayExpression = "[" , [ Expression , ( ";" , ArrayLength | { "," , Expression } , [ "," ] ) ] , "]" ;
 
