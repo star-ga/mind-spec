@@ -1201,7 +1201,8 @@ All error messages MUST include:
 A message shows source text in backticks, writes "end of file" at the end of the input, and names a character
 that does not print as `U+XXXX` with its Unicode name; it never shows an internal form of an implementation, such as
 `Some('x')` or `Ident("A")`. A form that a later edition specifies gets one message that names its status. An item
-form inside a block is refused at its first word, and a fault at module level says "expected an item".
+form inside a block is refused at its first word with [`E1101`](#e1101-unexpected-token), and a fault at
+module level says "expected an item".
 
 Implementations SHOULD provide:
 
