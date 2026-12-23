@@ -128,7 +128,10 @@ and a `TypeArgument` is a type or a `Shape`.
 
 - **Dtype.** The dtype MUST be a dtype of the profile; in Core v1 the dtypes are `i32`, `i64`, `f32` and `f64`. Another
   type MUST be refused at check time with [`E2005`](./errors.md#e2005-invalid-dtype-for-operation), and the message
-  names the set: `Tensor<bool, [2]>` is refused.
+  names the set: `Tensor<bool, [2]>` is refused. An implementation MAY provide more dtypes as an extension and MUST
+  document each of them. The reference implementation provides `q16`, the fixed-point type Q16.16: `Tensor<q16, [2]>`.
+  An implementation that does not provide it MUST refuse this type with `E2005` too. Every other name that is no type,
+  such as `f16`, is refused with [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner).
 - **Both arguments.** `Tensor<f32>` (no shape) MUST be refused at check time with
   [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner). `tensor<f32[2]>` is not a type, also behind `diff`:
   the message of [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way) gives `Tensor<f32, [2]>`.

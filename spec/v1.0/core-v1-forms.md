@@ -132,6 +132,7 @@ does not change the status. A row without a mark makes no claim about the refere
 | `fn linspace[N](a: f64, b: f64) -> Tensor<f64, [N]>`: a size that no tensor parameter gives a value ([Sizes of a function](./shapes.md#sizes-of-a-function)) | Core v1 refuses; the code is `E3019`; not in the reference yet |
 | `fn scale<N>(x: Tensor<f64, [N]>)`, `fn scale[N: i64](x: Tensor<f64, [N]>)`, `scale[3](a, 2.0)`, `impl G for S { fn get[N](p: S) { } }`, `Tensor<f64, [N + M]>` ([Sizes of a function](./shapes.md#sizes-of-a-function)) | Core v1 refuses; the code is `E1101`; not in the reference yet |
 | A size `N` of a function beside `const N: i64 = 3;`, a parameter `N`, a second `N` in the list, or `let N = 7;` in the body ([Sizes of a function](./shapes.md#sizes-of-a-function)) | Core v1 refuses; the code is `E2720`; not in the reference yet |
+| `Tensor<q16, [2]>`: a tensor of the fixed-point type Q16.16 ([The tensor type](./shapes.md#the-tensor-type)) | Extension; the code where the implementation does not provide it is `E2005` |
 | `import a.b as c;` | Extension |
 | `module m;`, `impl S { }` | Extension |
 | `module m { }`: a module block; one file is one module ([Module level](./language.md#module-level)) | Not in Core v1 |
