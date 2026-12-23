@@ -41,7 +41,10 @@ A Core v1 source writes a gradient with the function attribute `#[grad(g, p1, ..
   implementation that does not provide this MUST refuse the source at check time with
   [`E5001`](./errors.md#e5001-unsupported-operation).
 
-An attribute that breaks one of these rules MUST be refused at check time.
+An attribute that breaks one of these rules MUST be refused at check time: a named parameter whose type has no
+gradient with [`E5005`](./errors.md#e5005-non-differentiable-input), and a name that is no parameter of `f`, a
+parameter that is named twice, or a function `f` whose result is not a floating-point scalar with
+[`E2502`](./errors.md#e2502-invalid-attribute).
 
 ```mind
 #[grad(dsq, x)]

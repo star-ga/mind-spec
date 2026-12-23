@@ -114,9 +114,9 @@ as implementation-defined.
 The [`E4xxx` codes](./errors.md#e4xxx-verification-errors) are for IR text only. A source whose call or operator
 breaks one of these rules MUST be refused at check time with the `E2xxx` or `E3xxx` code of the fault: two operands of
 different dtypes with [`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation), a dtype that the operation does
-not take with [`E2005`](./errors.md#e2005-invalid-dtype-for-operation), an index list whose length is not the rank with
-[`E3002`](./errors.md#e3002-rank-mismatch), two channel counts that differ with
-[`E3003`](./errors.md#e3003-dimension-mismatch), and an axis that is named twice, also by `squeeze`, with
+not take with [`E2005`](./errors.md#e2005-invalid-dtype-for-operation), an index list, or a list of slice bounds or
+steps, whose length is not the rank with [`E3002`](./errors.md#e3002-rank-mismatch), two channel counts that differ
+with [`E3003`](./errors.md#e3003-dimension-mismatch), and an axis that is named twice, also by `squeeze`, with
 [`E3005`](./errors.md#e3005-duplicate-axis).
 
 ### Constants
@@ -193,8 +193,8 @@ not take with [`E2005`](./errors.md#e2005-invalid-dtype-for-operation), an index
 An axis of extent 0 that a reduction reduces is an **empty axis**. Over an empty axis `Sum` and the library function
 `sum` give 0, and the library function `prod` gives 1, at each position of the result. `Mean` and the library
 functions `mean`, `max` and `min` ([Reductions](./stdlib.md#reductions)) have no value over an empty axis: such a
-reduction MUST be refused at check time when the type gives the shape of the input, and makes the
-[defined stop](./memory.md#the-defined-stop) at run time otherwise.
+reduction MUST be refused at check time with [`E3004`](./errors.md#e3004-invalid-axis) when the type gives the shape of
+the input, and makes the [defined stop](./memory.md#the-defined-stop) at run time otherwise.
 
 ### Shape manipulation
 
@@ -209,7 +209,8 @@ reduction MUST be refused at check time when the type gives the shape of the inp
     - Exactly one entry MAY be the marker `-1`, which is not a dimension: the dimension at its position is computed as
       `product(input.shape) / product(other_dimensions)`; when another entry is 0, the dimension at the marker cannot be
       computed, and the reshape MUST be refused with [`E3007`](./errors.md#e3007-element-count-mismatch)
-    - More than one `-1` in `new_shape` is a verification failure
+    - More than one `-1` in `new_shape` is a verification failure; no marker can be computed then, and a source MUST be
+      refused with `E3007`
     - Element count mismatch is a verification failure
 - **`Transpose(input, permutation: [i64]) -> ValueId`**
   - Permutes the dimensions of a tensor according to the given permutation.

@@ -60,7 +60,8 @@ and a `TypeArgument` is a type or a `Shape`.
 - **Dtype.** The dtype MUST be a dtype of the profile; in Core v1 the dtypes are `i32`, `i64`, `f32` and `f64`. Another
   type MUST be refused at check time with [`E2005`](./errors.md#e2005-invalid-dtype-for-operation), and the message
   names the set: `Tensor<bool, [2]>` is refused.
-- **Both arguments.** `Tensor<f32>` (no shape) MUST be refused at check time. `tensor<f32[2]>` is not a type: the
+- **Both arguments.** `Tensor<f32>` (no shape) MUST be refused at check time with
+  [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner). `tensor<f32[2]>` is not a type: the
   message of [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way) gives `Tensor<f32, [2]>`.
 - **Dimensions.** A dimension is an integer literal or an identifier (`Dimension`). An identifier MUST name a `const`
   of the type `i64` in scope; another name MUST be refused at check time with
@@ -305,8 +306,8 @@ A binary elementwise operation has two source forms, and the form says whether t
 - **Plain operators** `+`, `-`, `*`, `/` and `%`, and the elementwise functions of two operands such as `max(a, b)`,
   need one dtype and one shape on two tensors; the output has that shape. A scalar operand extends to the shape of the
   tensor operand. A plain operator or such a function on two tensors of different shapes MUST be refused at check time
-  with [`E3015`](./errors.md#e3015-plain-operator-on-two-shapes); where the two shapes broadcast together, the fix of the
-  operator is the dotted operator.
+  with [`E3015`](./errors.md#e3015-plain-operator-on-two-shapes); where the two shapes broadcast together, the fix of
+  the operator is the dotted operator.
 - **Dotted operators** `.+`, `.-`, `.*`, `./` and `.%` broadcast. The operands share a dtype, and the output shape is
   the broadcasted shape of the two inputs:
 
