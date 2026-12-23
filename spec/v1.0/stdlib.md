@@ -580,11 +580,12 @@ so this resolution is the default behaviour of a shipped `mindc`; building with
   library it is available without an import, and a string literal has this type
   ([Type formation](./types.md#type-formation)). The container stores raw bytes; UTF-8 well-formedness is a documented
   invariant the producer MUST uphold. Signatures:
-  `string_push_byte(s: String, b: i64) -> String` (appends the byte `b` to the record of `s` in place and returns `s`),
-  `string_slice_from(s: String, start: i64) -> String` (a new record with a copy of the bytes from `start`). A string
-  from `string_new`, from a literal or from a slice function has the capacity 0. A push whose bytes do not fit sets a
-  capacity of 0 to 16 and then doubles the capacity until they fit. Note `string_validate_utf8` is an **explicit** opt-in
-  check — there is no implicit in-band validation on push.
+  `string_push_byte(s: String, b: i64) -> String` (appends the low 8 bits of `b` as one byte to the record of `s` in
+  place and returns `s`), `string_slice_from(s: String, start: i64) -> String` (a new record with a copy of the bytes
+  from `start`; a `start` below 0 is taken as 0, and a `start` that is not below the length gives an empty string). A
+  string from `string_new`, from a literal or from a slice function has the capacity 0. A push whose bytes do not fit
+  sets a capacity of 0 to 16 and then doubles the capacity until they fit. Note `string_validate_utf8` is an
+  **explicit** opt-in check — there is no implicit in-band validation on push.
 
   > **Native backend (informative).** In the native backend since v0.10.4, the handle
   > `{addr, len, cap = 0}` of a string literal is written at compile time into the
@@ -654,7 +655,7 @@ element type `T` ([Records and containers](./memory.md#records-and-containers)).
 | `string_eq(a: String, b: String)` | `i64` | 1 when `a` and `b` hold the same bytes, else 0 |
 | `string_starts_with(haystack: String, needle: String)` | `i64` | 1 when the first bytes of `haystack` are the bytes of `needle`, else 0; 1 for an empty `needle` |
 | `string_contains(haystack: String, needle: String)` | `i64` | 1 when the bytes of `needle` stand in `haystack` one after the other, else 0; 1 for an empty `needle` |
-| `string_slice(s: String, start: i64, end: i64)` | `String` | as `string_slice_from`, with the bytes before `end` only |
+| `string_slice(s: String, start: i64, end: i64)` | `String` | as `string_slice_from`, with the bytes before `end` only; an `end` above the length is taken as the length, and an `end` that is not above `start` gives an empty string |
 | `string_slice_from(s: String, start: i64)` | `String` | as above |
 | `string_validate_utf8(s: String)` | `i64` | 0 when the bytes are well-formed UTF-8, else a value below 0 |
 | **`std.map`** | | |

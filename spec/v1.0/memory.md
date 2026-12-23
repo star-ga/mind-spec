@@ -168,11 +168,19 @@ not less than the length of the container or is negative, with
 [`E6001`](./errors.md#e6001-out-of-bounds-index). A form of an index function that does not check the index has its
 own name and is declared with `#[raw_memory]`; this specification names no such form.
 
+For an argument outside its range, a function of the standard library that is not a raw memory function gives the
+result that its description states: `string_slice_from` takes a `start` below 0 as 0, and `string_push_byte` appends
+the low 8 bits of `b`. The description is the entry in [Standard Library](./stdlib.md) or, for a function that has no
+entry there, the comment before its declaration in the source of the standard library. Where the description states no
+result, the function MUST make the defined stop; it MUST NOT clamp the argument or cut it to its low bits.
+
 ## The defined stop
 
 The defined stop is how a program ends when it calls `panic` or `unreachable`, and when a check of the language or of
-the standard library fails at run time: an index function outside its container, an index or a slice bound outside its
-axis ([Index bounds](./ir.md#index-bounds)), a `for` loop that reaches an element that is no longer there
+the standard library fails at run time: an index function outside its container, an argument outside the range of a
+library function whose description states no result for it
+([Library functions that check](#library-functions-that-check)), an index or a slice bound outside its axis
+([Index bounds](./ir.md#index-bounds)), a `for` loop that reaches an element that is no longer there
 ([Loops](./language.md#loops)), a negative dimension that is known only at run time
 ([Index bounds](./ir.md#index-bounds)), a slice step of zero or below that is an operand of an IR text and is known
 only at run time ([Indexing and slicing](./ir.md#indexing-and-slicing)), a reduction with no value over an empty axis
