@@ -199,16 +199,21 @@ There is no truth value of a value that is not a `bool`. The condition of `if`, 
 `match` arm, and the operands of `!`, `&&` and `||` MUST have the type `bool`; an expression of another type there MUST
 be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch): `if 5 { }`, `!5` and `true && 5` are refused.
 
-The arithmetic operators (`+`, `-`, `*`, `/`, `%` and the dotted operators) take numbers and tensors; an operand of the
-type `bool`, a tuple type or a struct type MUST be refused at check time with
+The arithmetic operators (`+`, `-`, `*`, `/`, `%` and the dotted operators) take numbers and tensors; an operand of
+the type `bool`, a tuple type or a struct type MUST be refused at check time with
 [`E2005`](./errors.md#e2005-invalid-dtype-for-operation) (`true + 1`). `==` and `!=` compare two values of one type;
-two tuples or two arrays compare element by element from index 0, up to the first two elements that differ. `<`, `<=`,
-`>` and `>=` take numbers only; an operand of another type, such as a `bool` or a struct, MUST be refused with `E2005`,
-and a tensor with [`E2008`](./errors.md#e2008-operator-not-defined-for-tensor-operands). An operand of the type `unit`
-where an operator needs another type MUST be refused with `E2001` ([The unit value](./types.md#the-unit-value)). Two
-dtypes under an arithmetic operator and two types under a comparison MUST be refused with
-[`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation), also when one of two number types holds every value of
-the other (`a + b` and `a < b` for an `i32` and an `i64`), and two tensors of two shapes under `==` or `!=` with
+two tuples or two arrays compare element by element from index 0, up to the first two elements that differ. A struct
+has no equality in this edition: a field can hold an address, so equal fields and equal values are two things, and no
+form lets a type say what equal means. `==` and `!=` on two structs MUST be refused at check time with `E2005`, and so
+MUST they on two values of a type that has a struct inside at any depth, as an element of a tuple or an array, as the
+payload of a variant or as an element of a container: `p == q`, `(p, 1) == (q, 1)` and `Some(p) == Some(q)` are
+refused; `p.x == q.x` is valid for a number `x`. `<`, `<=`, `>` and `>=` take numbers only; an operand of another
+type, such as a `bool` or a struct, MUST be refused with `E2005`, and a tensor with
+[`E2008`](./errors.md#e2008-operator-not-defined-for-tensor-operands). An operand of the type `unit` where an operator
+needs another type MUST be refused with `E2001` ([The unit value](./types.md#the-unit-value)). Two dtypes under an
+arithmetic operator and two types under a comparison MUST be refused with
+[`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation), also when one of two number types holds every value
+of the other (`a + b` and `a < b` for an `i32` and an `i64`), and two tensors of two shapes under `==` or `!=` with
 [`E3015`](./errors.md#e3015-plain-operator-on-two-shapes). A bare literal gets its type and its code by [Type of a
 literal](./types.md#type-of-a-literal): `x + 300` for a `u8` is [`E2408`](./errors.md#e2408-literal-out-of-range), and
 `y * 2` for an `f64` is `E2001`.
@@ -792,9 +797,9 @@ struct once: a missing field and a field named twice MUST be refused at check ti
 is ([Field access and method calls](#field-access-and-method-calls)). The type of a field is also the type of a literal
 there ([Type of a literal](./types.md#type-of-a-literal)). The fields are evaluated in source order
 ([Evaluation order](#evaluation-order)). In the head of `if`, `while`, `for ... in` and `match`, an identifier
-followed by `{` starts the block, and a record literal there is written in parentheses: `if p == (P { x: 1 }) { }` is
-valid, and `if p == P { x: 1 } { }` has no derivation and MUST be refused with `E1101`, with the form in parentheses in
-the message. So `if b { }` reads the same as every other head.
+followed by `{` starts the block, and a record literal there is written in parentheses: `if (P { x: 1 }).x == 1 { }` is
+valid, and `if P { x: 1 }.x == 1 { }` has no derivation and MUST be refused with `E1101`, with the form in parentheses
+in the message. So `if b { }` reads the same as every other head.
 
 ## Patterns and match
 

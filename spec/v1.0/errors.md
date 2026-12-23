@@ -184,7 +184,7 @@ code of this order holds:
 
 1. [`E2001`](#e2001-type-mismatch), an operand of the type `unit` ([The unit value](./types.md#the-unit-value));
 2. [`E2005`](#e2005-invalid-dtype-for-operation), the operand kind: an operand of the type `bool`, a tuple type or a
-   struct type;
+   struct type; under `==` and `!=` only an operand of a struct type, or of a type that has a struct inside;
 3. [`E2004`](#e2004-dtype-mismatch-in-binary-operation), the element type: two operands of different dtypes;
 4. [`E3015`](#e3015-plain-operator-on-two-shapes), two different shapes with no dotted operator;
 5. [`E3001`](#e3001-broadcasting-failure), a dotted operator on two shapes that do not broadcast together;
@@ -484,16 +484,16 @@ with the narrower trigger holds.
   constructor `tensor(e)` without a dtype argument when the type of `e` gives no dtype
   ([Tensor operations](./language.md#tensor-operations))
 - **Required context**: operation name, actual dtype, supported dtypes
-- **Also**: an operand of `~`, `+`, `-`, `*`, `/`, `%`, `<`, `<=`, `>`, `>=` or of a dotted operator of a type that the
-  operator does not take (`true + 1`, `~true`, `p < q` on two structs, `false < true`, `t.-1` on a tuple; [Order of
-  codes in an operator expression](#order-of-codes-in-an-operator-expression)), where an operand of the type `unit` and
-  a value that is not a `bool` in the place of one are [`E2001`](#e2001-type-mismatch), and a tensor under `<`, `<=`,
-  `>` or `>=` is [`E2008`](#e2008-operator-not-defined-for-tensor-operands); a prefix `-` on an operand of an
-  unsigned integer type that is not a literal (for a literal see [`E2408`](#e2408-literal-out-of-range)); a dtype of a
-  tensor type outside the set of the profile (`Tensor<bool, [2]>`,
-  [The tensor type](./shapes.md#the-tensor-type)); an index (also the `i` of
-  `xs.get(i)` and `xs.set(i, v)`), a slice bound or a bound of a `for` range that is not of an integer type (`a[1.5]`,
-  hint `as i64`)
+- **Also**: an operand of `~`, `+`, `-`, `*`, `/`, `%`, `<`, `<=`, `>`, `>=` or of a dotted operator of a type that
+  the operator does not take (`true + 1`, `~true`, `p < q` on two structs, `false < true`, `t.-1` on a tuple; [Order
+  of codes in an operator expression](#order-of-codes-in-an-operator-expression)), where an operand of the type `unit`
+  and a value that is not a `bool` in the place of one are [`E2001`](#e2001-type-mismatch), and a tensor under `<`,
+  `<=`, `>` or `>=` is [`E2008`](#e2008-operator-not-defined-for-tensor-operands); an operand of `==` or `!=` that is
+  a struct or has one inside ([Operand and condition types](./language.md#operand-and-condition-types)); a prefix `-`
+  on an operand of an unsigned integer type that is not a literal (for a literal see
+  [`E2408`](#e2408-literal-out-of-range)); a dtype of a tensor type outside the set of the profile
+  (`Tensor<bool, [2]>`, [The tensor type](./shapes.md#the-tensor-type)); an index (also the `i` of `xs.get(i)` and
+  `xs.set(i, v)`), a slice bound or a bound of a `for` range that is not of an integer type (`a[1.5]`, hint `as i64`)
 - **Example**: `E2005: Log requires floating-point dtype, found i32 at line 20, column 10`
 
 ### E2006: Trait bound not satisfied
