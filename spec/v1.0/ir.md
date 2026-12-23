@@ -300,12 +300,12 @@ its axis makes the [defined stop](./memory.md#the-defined-stop) at run time with
 time for its value. On `a: [i64; 4]`, `a[4]`, `a[-1]` and `a[(4)]` are refused at check time, and `a[2 + 2]` and `a[i]`
 with `i = 4` pass the check and make the defined stop. On `xs: Vec<i64>`, whose type gives no extent, `xs[-1]` is
 refused at check time too. An item of the list of `index(t, [i, j])` is an index, so `index(t, [5])` on the extent 2 is
-refused at check time. A bound of a tensor slice in a source MUST be a constant expression
-([Indexing a tensor](./shapes.md#indexing-a-tensor)). An index is
-outside its axis when it is negative or not less than the extent of the axis, and a slice bound when it is negative or
-greater than the extent. No bound is clamped, and no index counts from the end. A dimension of size 0 is valid (an empty
-slice gives one); a negative dimension MUST be refused with [`E3006`](./errors.md#e3006-negative-dimension), and a
-negative dimension that is known only at run time makes the defined stop, whose diagnostic names `E3006`.
+refused at check time. A bound of a tensor slice in a source MUST be a constant expression ([Indexing a
+tensor](./shapes.md#indexing-a-tensor)). An index is outside its axis when it is negative or not less than the extent
+of the axis, and a slice bound when it is negative or greater than the extent. No bound is clamped, and no index counts
+from the end. A dimension of size 0 is valid (an empty slice gives one); a negative dimension MUST be refused with
+[`E3006`](./errors.md#e3006-negative-dimension), and a negative dimension that is known only at run time makes the
+defined stop, whose diagnostic names `E3006`.
 
 ### Linear and tensor algebra
 
