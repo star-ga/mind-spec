@@ -11,4 +11,6 @@ exclude = [
   # Intel VTune Profiler page returns HTTP 403 to non-browser user agents
   # (bot protection). The URL is correct and loads fine in a real browser.
   "^https?://(www\\.)?intel\\.com/",
+  # Same case: Medium returns HTTP 403 to automated clients for this article.
+  "^https://nex3\\.medium\\.com/pubgrub-2fb6470504f$",
 ]
