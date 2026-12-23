@@ -201,22 +201,31 @@ be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch): `if 5 
 
 The arithmetic operators (`+`, `-`, `*`, `/`, `%` and the dotted operators) take numbers and tensors; an operand of
 the type `bool`, a tuple type or a struct type MUST be refused at check time with
-[`E2005`](./errors.md#e2005-invalid-dtype-for-operation) (`true + 1`). `==` and `!=` compare two values of one type;
-two tuples or two arrays compare element by element from index 0, up to the first two elements that differ. A struct
-has no equality in this edition: a field can hold an address, so equal fields and equal values are two things, and no
-form lets a type say what equal means. `==` and `!=` on two structs MUST be refused at check time with `E2005`, and so
-MUST they on two values of a type that has a struct inside at any depth, as an element of a tuple or an array, as the
-payload of a variant or as an element of a container: `p == q`, `(p, 1) == (q, 1)` and `Some(p) == Some(q)` are
-refused; `p.x == q.x` is valid for a number `x`. `<`, `<=`, `>` and `>=` take numbers only; an operand of another
-type, such as a `bool` or a struct, MUST be refused with `E2005`, and a tensor with
-[`E2008`](./errors.md#e2008-operator-not-defined-for-tensor-operands). An operand of the type `unit` where an operator
-needs another type MUST be refused with `E2001` ([The unit value](./types.md#the-unit-value)). Two dtypes under an
-arithmetic operator and two types under a comparison MUST be refused with
-[`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation), also when one of two number types holds every value
-of the other (`a + b` and `a < b` for an `i32` and an `i64`), and two tensors of two shapes under `==` or `!=` with
-[`E3015`](./errors.md#e3015-plain-operator-on-two-shapes). A bare literal gets its type and its code by [Type of a
-literal](./types.md#type-of-a-literal): `x + 300` for a `u8` is [`E2408`](./errors.md#e2408-literal-out-of-range), and
-`y * 2` for an `f64` is `E2001`.
+[`E2005`](./errors.md#e2005-invalid-dtype-for-operation) (`true + 1`).
+
+`==` and `!=` compare two values of one type, and `a != b` is `!(a == b)`:
+
+- Numbers, `bool` and strings compare by value, a string by its bytes, and an `enum` with no payload in any variant
+  compares by its variant. Two tensors compare as [Comparison of tensors](./shapes.md#comparison-of-tensors) says.
+- The predeclared compound types compare by their parts: two tuples or two arrays element by element from index 0, up
+  to the first two elements that differ, and two values of `Option` or `Result` first by the variant and then by the
+  payload. `(1, 2) == (1, 2)` is true, and `o == Some(4)` is true when `o` holds a 4. Each part MUST have `==` itself.
+- No other type has `==` in this edition: a struct, an `enum` with a payload in some variant, `Vec`, `Map` and a slice
+  have none. Such a type can hold an address, so equal fields and equal values are two things, and no form lets a type
+  say what equal means. An operand of such a type, or of a compound type with such a part at any depth, MUST be
+  refused at check time with `E2005` at the operator: `p == q`, `(p, 1) == (q, 1)` and `Some(p) == Some(q)` on two
+  structs, and `xs == ys` on two `Vec<i64>`. A `match` or a function does the work, and `p.x == q.x` is valid for a
+  number `x`.
+
+`<`, `<=`, `>` and `>=` take numbers only; an operand of another type, such as a `bool` or a struct, MUST be refused
+with `E2005`, and a tensor with [`E2008`](./errors.md#e2008-operator-not-defined-for-tensor-operands). An operand of
+the type `unit` where an operator needs another type MUST be refused with `E2001` ([The unit
+value](./types.md#the-unit-value)). Two dtypes under an arithmetic operator and two types under a comparison MUST be
+refused with [`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation), also when one of two number types holds
+every value of the other (`a + b` and `a < b` for an `i32` and an `i64`), and two tensors of two shapes under `==` or
+`!=` with [`E3015`](./errors.md#e3015-plain-operator-on-two-shapes). A bare literal gets its type and its code by
+[Type of a literal](./types.md#type-of-a-literal): `x + 300` for a `u8` is
+[`E2408`](./errors.md#e2408-literal-out-of-range), and `y * 2` for an `f64` is `E2001`.
 
 A prefix `-` takes a number, or a tensor element by element. On an operand of an unsigned integer type it MUST be
 refused at check time with `E2005`; `0 - x` writes the wrapping subtraction. A `-` before a literal makes one negative
