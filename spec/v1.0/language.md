@@ -271,9 +271,10 @@ adds no operator.
 For two operands of one integer type and a `b` that is not zero, `a / b` is the quotient truncated toward zero, and
 `a % b` is `a - (a / b) * b`, so a result other than 0 has the sign of `a`: `(0 - 7) / 2` is -3, and `(0 - 7) % 2` is
 -1. A `b` that is zero makes the [defined stop](./memory.md#the-defined-stop) with the exit status 79. The smallest
-value of a type divided by -1 is that value, and the remainder is 0
-([Numeric precision](./stdlib.md#numeric-precision)). The `mean` of an integer tensor divides in the same way, but a
-`mean` over an [empty axis](./ir.md#empty-axes) has no value and is no division by zero.
+value of a type divided by -1 is that value, and the remainder is 0 ([Numeric
+precision](./stdlib.md#numeric-precision)). The `mean` of an integer tensor rounds in the same way and divides by the
+exact count of the elements ([Reductions](./ir.md#reductions)). A `mean` over an [empty axis](./ir.md#empty-axes) has
+no value and is no division by zero.
 
 ### Floating-point remainder
 

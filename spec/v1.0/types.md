@@ -50,12 +50,13 @@ The following forms are part of the core language:
   available without an import. A string literal has the type `String`, so `let s: String = "a";` is valid and
   `let n: i64 = "a";` MUST be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch).
 
-**Type names.** A scalar primitive type name is lower case, and every other type name is UpperCamel. A generic type
-always writes all its type arguments: the bare names `Vec` and `Map`, and the names `array<T>`, `string` and `str`,
-MUST be refused at check time with [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner), and the message
-gives the rewrite (`Vec<T>`, `Map<K, V>`, `String`). Until the reference implementation follows, it reads `array<T>`
-as `Vec<T>`. In Core v1 the type arguments belong to the predeclared generic types `Option<T>`, `Result<T, E>`,
-`Vec<T>`, `Map<K, V>` and `Tensor<D, S>`.
+**Type names.** A scalar primitive type name is lower case, and every other predeclared type name is UpperCamel; a
+type that the program declares has the name that the program gives it. A generic type always writes all its type
+arguments: the bare names `Vec` and `Map`, and the names `array<T>`, `string` and `str` where the program declares no
+such type, MUST be refused at check time with [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner), and the
+message gives the rewrite (`Vec<T>`, `Map<K, V>`, `String`). Until the reference implementation follows, it reads
+`array<T>` as `Vec<T>`. In Core v1 the type arguments belong to the predeclared generic types `Option<T>`,
+`Result<T, E>`, `Vec<T>`, `Map<K, V>` and `Tensor<D, S>`.
 
 **Type aliases.** `type A = B;` makes `A` another name of the type `B`: the two names are one type at every place
 where a type is written or compared. This holds through a chain of aliases (`type C = A;`), for a struct (`A { x: 1 }`),
