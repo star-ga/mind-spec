@@ -495,8 +495,8 @@ with the narrower trigger holds.
 - **Example**: `E2006: Type 'MyStruct' does not implement 'Differentiable' at line 25, column 5`
 
 ### E2007: Arity mismatch
-- **Trigger**: Function, method or enum variant called with wrong number of arguments (`o.unwrap_or()`)
-- **Required context**: name of the function, method or variant, expected arity, actual arity, call location
+- **Trigger**: Function, closure, method or enum variant called with wrong number of arguments (`o.unwrap_or()`)
+- **Required context**: name of the function, closure, method or variant, expected arity, actual arity, call location
 - **Example**: `E2007: Function 'matmul' expects 2 arguments, found 3 at line 18, column 12`
 
 ### E2008: Operator not defined for tensor operands

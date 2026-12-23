@@ -760,8 +760,8 @@ The methods of a type are the ones that the [Standard Library](./stdlib.md) or, 
 type `S`, `p.get()` calls `get` with `p`. A free function is no method of the type of its first parameter. A method call
 whose `m` is not a method of the type of `x` MUST be refused at check time with `E2410` ("no such method"):
 `5.nosuchmethod()` is refused. A field access `x.f` whose `f` is not a field of the type of `x` MUST be refused at check
-time with `E2002`, unless `x` is an import qualifier. A wrong number of arguments of a function, a method or a variant
-is [`E2007`](./errors.md#e2007-arity-mismatch). A generic method takes its type arguments as `e.m::<A>(x)`
+time with `E2002`, unless `x` is an import qualifier. A wrong number of arguments of a function, a closure, a method or
+a variant is [`E2007`](./errors.md#e2007-arity-mismatch). A generic method takes its type arguments as `e.m::<A>(x)`
 (`MemberOperator`); this form is not in Core v1 ([Core v1 scope](#core-v1-scope)). A call of a function has no
 type-argument list: `id::<i64>(5)` has no derivation and MUST be refused with `E1101`; a later decision on generics can
 give it a form.
