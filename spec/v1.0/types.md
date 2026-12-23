@@ -138,9 +138,10 @@ applicable rule. Selected core rules include:
 ### Fixed-array literal cardinality
 
 The repeat form `[v; n]` (`ArrayExpression`) is an array of `n` elements: `v` is evaluated once, and each element is
-its value. `n` is an integer literal or the name of a `const` of the type `i64`. A `v` of a container
-type or of a struct type MUST be refused with [`E2001`](./errors.md#e2001-type-mismatch); every other `v`, a fixed array
-or a tuple too, is valid.
+its value. `n` is an integer literal or the name of a `const` of the type `i64`. A `v` whose type
+is or holds, at any depth, a container type or a struct type, such as a fixed array of structs, MUST be refused with
+[`E2001`](./errors.md#e2001-type-mismatch), because the copies would share a record; every other `v`, such as a fixed
+array or a tuple of numbers, is valid.
 
 An array literal whose expected type ([Type of a literal](#type-of-a-literal))
 is `[T; n]` MUST contain exactly `n` elements. This rule applies at every
