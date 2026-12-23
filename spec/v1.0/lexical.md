@@ -26,15 +26,15 @@ commentary that links to the reference compiler is marked accordingly. The lexic
 - Source files MUST be encoded as UTF-8. Implementations MAY accept other encodings as an extension
   but MUST reject ill-formed byte sequences.
 - A line terminator is LF (`\n`) or CRLF (`\r\n`). For the purpose of layout, all line terminators are
-  normalised to LF. A CR that LF does not follow MUST be refused.
+  normalised to LF. A CR that LF does not follow is a forbidden code point (below).
 - The Unicode byte order mark (BOM) MAY appear at the start of a source file. If present it is
   ignored during tokenisation.
 - **Forbidden code points.** These code points MUST NOT appear anywhere in a source file, comments and strings
   included: U+0000 to U+0008, U+000B, U+000C, U+000E to U+001F, U+007F, U+0080 to U+009F, U+200E, U+200F,
-  U+202A to U+202E, U+2066 to U+2069, U+2028, U+2029, and U+FEFF other than at offset 0 (`ForbiddenCodePoint`).
-  A source with one of them MUST be refused with `E1008`; the message names the code point as `U+XXXX` with its
-  Unicode name. In a string, such a value is written with an escape (`\u{202E}`). So no two texts that look the same
-  are read differently.
+  U+202A to U+202E, U+2066 to U+2069, U+2028, U+2029, U+FEFF other than at offset 0, and U+000D (CR) that U+000A (LF)
+  does not follow (`ForbiddenCodePoint`). A source with one of them MUST be refused with `E1008`; the message names the
+  code point as `U+XXXX` with its Unicode name. In a string, such a value is written with an escape (`\u{202E}`). So no
+  two texts that look the same are read differently.
 - **Shebang.** A first line that starts with `#!` at offset 0 (after a BOM, if there is one), and in which `[` does
   not follow `#!`, is skipped by the lexer (`Shebang`). Anywhere else `#!` has no meaning of its own.
 
@@ -80,8 +80,8 @@ to `=` is `>=`, and `>>` joined to `=` is `>>=`; the same holds for `<<`, `<=` a
 (`CloseAngle` of [`grammar-syntax.ebnf`](./grammar-syntax.ebnf)), each `>` closes one list. So
 `let o: Option<Option<i64>>= p;` is derived: the first `>` closes the inner list, the second `>` closes the outer
 list, and `=` is left. A `>` closes only a list that is open: in `let o: Option<i64>>= p;` the first `>` closes the
-list, `>=` is left where the `let` needs `=`, and the source MUST be refused. `type X<T>= T;` is derived: the `>`
-closes the type parameters and `=` is left.
+list, `>=` is left where the `let` needs `=`, and the source MUST be refused. In `type X<T>= T;`, a form that is
+not in Core v1 ([Core v1 scope](./language.md#core-v1-scope)), the `>` closes the type parameters and `=` is left.
 
 **Colon of a slice.** Inside the brackets of an index and outside any nested pair of `(` and `)`, `[` and `]`, or `{`
 and `}`, the text `::` is two `:` of a
@@ -97,7 +97,8 @@ token `.`, so such a run never gets `E1005`; a run there that holds a letter, as
 [`E1005`](./errors.md#e1005-invalid-numeric-literal).
 
 MIND has no operator `:=`. The text `:=` is the two tokens `:` and `=`, no rule of the syntactic grammar
-puts `=` directly after `:`, and an implementation MUST refuse a source such as `x := 1;`.
+puts `=` directly after `:`, and an implementation MUST refuse a source such as `x := 1;` with
+[`E1105`](./errors.md#e1105-form-that-mind-writes-another-way).
 
 Whitespace and comments separate tokens but are otherwise discarded.
 
@@ -164,7 +165,8 @@ be refused with `E1007`; `tensor` stays a valid name of a value.
   MUST be refused with [`E1003`](./errors.md#e1003-unterminated-string-literal) at the opening `"`, and a raw TAB
   inside it with `E1008` (the escape `\t` writes a tab). A string literal has no prefix and no suffix: a string
   literal directly followed by a letter, a digit, `_` or `"`, and an identifier directly followed by `"`, MUST be
-  refused with [`E1009`](./errors.md#e1009-reserved-literal-prefix-or-suffix) (`"a"b`, `b"a"`). The escape
+  refused with [`E1009`](./errors.md#e1009-reserved-literal-prefix-or-suffix) (`"a"b`, `b"a"`). A keyword or a number
+  ends before the quote: `return"a"` is the tokens `return` and `"a"`. The escape
   sequences are listed in [String escapes](./language.md#string-escapes); any other escape sequence MUST be
   diagnosed with
   [`E1004`](./errors.md#e1004-invalid-escape-sequence). The escape `\u{...}` holds one to six hexadecimal digits,
@@ -183,8 +185,9 @@ be refused with `E1007`; `tensor` stays a valid name of a value.
   comment: `return 8 // 2;` is `return 8` followed by a comment, and `"a//b"` is a string that holds two slashes.
 - There is no block comment: `/*` MUST be refused with `E1010`, whose message names line comments `//`.
 - A comment that begins with `///` is a doc comment: it documents the item or the field that follows it, and in any
-  other place it MUST be refused. A comment that begins with `//!` documents the module and stands only before the
-  first item of the file.
+  other place it MUST be refused with [`E1101`](./errors.md#e1101-unexpected-token). A comment that begins with `//!`
+  documents the module and stands only before the first item of the file; in any other place it MUST be refused with
+  `E1101`.
 - Whitespace consists of spaces, tabs, and line terminators. Implementations MAY treat adjacent line
   terminators as a single blank line for layout purposes.
 

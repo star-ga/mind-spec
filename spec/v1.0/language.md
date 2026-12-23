@@ -24,7 +24,7 @@ Detailed lexical and type rules continue to live in the legacy chapters ([`lexic
 ## Syntax overview
 
 - **Modules and items**: a module holds items only: functions, type declarations, structs, enums, constants,
-  module blocks, imports and extern blocks ([Items and modules](#items-and-modules)). Functions
+  traits, impl blocks, imports and extern blocks ([Items and modules](#items-and-modules)). Functions
   declare named parameters and a result type and compile to IR module inputs and outputs.
 - **Statements**: `let`, assignment, expression statements, `return`, `defer`, loop exits, `assert` and the
   block-like forms ([Bindings and assignment](#bindings-and-assignment), [Block-like statements](#block-like-statements),
@@ -143,16 +143,19 @@ let low_set = x & 3 == 2;
 ### Tensor operators and broadcasting
 
 A plain arithmetic operator (`+`, `-`, `*`, `/`, `%`) on two tensors needs one dtype and one shape; a scalar operand
-extends to the shape of the tensor operand. A plain operator on two tensors of different shapes that broadcast
-together MUST be refused at check time with [`E3015`](./errors.md#e3015-plain-operator-on-two-shapes), and the fix is
-the dotted operator. The dotted operators `.+`, `.-`, `.*`, `./` and `.%` broadcast the shapes of their operands by the
-[broadcasting rules](./shapes.md#broadcasting); they have the precedence of their plain operators. A dotted operator on
-two numbers or tensors MUST be refused at check time with
+extends to the shape of the tensor operand. A plain operator on two tensors of different shapes MUST be refused at
+check time with [`E3015`](./errors.md#e3015-plain-operator-on-two-shapes); where the shapes broadcast together, the fix
+is the dotted operator. The dotted operators `.+`, `.-`, `.*`, `./` and `.%` broadcast the shapes of their operands by
+the [broadcasting rules](./shapes.md#broadcasting); they have the precedence of their plain operators. A dotted
+operator on two numbers or tensors MUST be refused at check time with
 [`E3016`](./errors.md#e3016-dotted-operator-with-no-expansion) when it expands no operand: on two tensors of one shape,
-with a scalar operand, or on two scalars; the fix is the plain operator. Two shapes that do not broadcast together
-MUST be refused with [`E3001`](./errors.md#e3001-broadcasting-failure) in both operator forms. When more than one code
-fits one operator expression, the [order of the catalog](./errors.md#order-of-codes-in-an-operator-expression) holds: the operand
-kind comes first (`E2005`, as for `t.-1` on a tuple), then the dtype (`E2004`). So every expansion of a shape is written in the text, and a text with no expansion has one spelling.
+with a scalar operand, or on two scalars; the fix is the plain operator. Two shapes that do not broadcast together MUST
+be refused with [`E3001`](./errors.md#e3001-broadcasting-failure) under a dotted operator. When more than one code fits
+one operator expression, the [order of the catalog](./errors.md#order-of-codes-in-an-operator-expression) holds: the
+operand kind comes first (`E2001` for `unit`, else `E2005`, as for `t.-1` on a tuple), then the dtype (`E2004`). So
+every expansion of a shape is written in the text, and a text with no expansion has one spelling. An elementwise
+function of two tensors, such as `max(a, b)`, expands no operand: two shapes MUST be refused with
+[`E3015`](./errors.md#e3015-plain-operator-on-two-shapes).
 
 The matrix product is the function `matmul(a, b)` ([Tensor operations](#tensor-operations)); as a call it binds
 tighter than every operator: `matmul(A, B) + C` performs the product first. `@` is a reserved token with no production
@@ -191,25 +194,29 @@ Type errors are caught AFTER parsing, during type checking phase.
 
 ### Operand and condition types
 
-There is no truth value of a value that is not a `bool`. The condition of `if` and `while`, the guard of a `match` arm,
-and the operands of `!`, `&&` and `||` MUST have the type `bool`. A condition of another type MUST be refused at check
-time with [`E2001`](./errors.md#e2001-type-mismatch) (`if 5 { }`), an operand of `!` of another type with
-[`E2005`](./errors.md#e2005-invalid-dtype-for-operation) (`!5`), and an operand of `&&` or `||` of another type MUST be
-refused at check time.
+There is no truth value of a value that is not a `bool`. The condition of `if`, `while` and `assert`, the guard of a
+`match` arm, and the operands of `!`, `&&` and `||` MUST have the type `bool`; an expression of another type there MUST
+be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch): `if 5 { }`, `!5` and `true && 5` are refused.
 
 The arithmetic operators (`+`, `-`, `*`, `/`, `%` and the dotted operators) take numbers and tensors; an operand of the
-type `bool`, `unit`, a tuple type or a struct type MUST be refused at check time with
-[`E2005`](./errors.md#e2005-invalid-dtype-for-operation) (`true + 1`). The two operands of an arithmetic operator or of
-a comparison have one type when they are numbers: two different number types MUST be refused at check time with
-[`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation), also when one of them holds every value of the other
-(`a + b` and `a < b` for an `i32` and an `i64`). A bare literal there gets its type and its code by
+type `bool`, a tuple type or a struct type MUST be refused at check time with
+[`E2005`](./errors.md#e2005-invalid-dtype-for-operation) (`true + 1`). `==` and `!=` compare two values of one type;
+two tuples or two arrays compare element by element from index 0. `<`, `<=`, `>` and `>=` take numbers only; an operand
+of another type, such as a `bool` or a struct, MUST be refused with `E2005`, and a tensor with
+[`E2008`](./errors.md#e2008-operator-not-defined-for-tensor-operands). An operand of the type `unit` where an
+operator needs another type MUST be refused with `E2001` ([The unit value](./types.md#the-unit-value)). Two dtypes
+under an arithmetic operator and two types under a comparison MUST be refused with
+[`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation), also when one of two number types holds every value of
+the other (`a + b` and `a < b` for an `i32` and an `i64`), and two tensors of two shapes under `==` or `!=` with
+[`E3015`](./errors.md#e3015-plain-operator-on-two-shapes). A bare literal gets its type and its code by
 [Type of a literal](./types.md#type-of-a-literal): `x + 300` for a `u8` is
-[`E2408`](./errors.md#e2408-literal-out-of-range), and `y * 2` for an `f64` is `E2001`. `==` and `!=` compare two values
-of one type; two tuples or two arrays compare element by element from index 0. `<`, `<=`, `>` and `>=` take numbers
-only. A prefix `-` on an operand of an unsigned integer type MUST be refused at check time; `0 - x` writes the wrapping
-subtraction. `~e` is the bitwise complement of an integer `e` and has its type; `!` takes a `bool` only. The unary
-operators are `-`, `!` and `~`: there is no unary `+`, and Core v1 has no references, so `+x` and `&x` have no
-derivation and MUST be refused with `E1101`.
+[`E2408`](./errors.md#e2408-literal-out-of-range), and `y * 2` for an `f64` is `E2001`.
+
+A prefix `-` takes a number, or a tensor element by element. On an operand of an unsigned integer type it MUST be
+refused at check time with `E2005`; `0 - x` writes the wrapping subtraction. A `-` before a literal makes one negative
+value, so `let a: u8 = -1;` is `E2408`. `~e` is the bitwise complement of an integer `e` and has its type;
+`!` takes a `bool` only. The unary operators are `-`, `!` and `~`: there is no unary `+`, and Core v1 has no
+references, so `+x` and `&x` have no derivation and MUST be refused with `E1101`.
 
 ### Floating-point comparisons
 
@@ -240,6 +247,13 @@ adds no operator.
   independence audit, finding 15, `docs/independence-audit-plan-20260925.md` in `star-ga/mind`). Its
   verdicts are therefore not evidence for this rule.
 
+### Integer division and remainder
+
+For two operands of one integer type and a `b` that is not zero, `a / b` is the quotient truncated toward zero, and
+`a % b` is `a - (a / b) * b`, so a result other than 0 has the sign of `a`: `(0 - 7) / 2` is -3, and `(0 - 7) % 2` is
+-1. The `mean` of an integer tensor divides in the same way. [Numeric precision](./stdlib.md#numeric-precision) gives
+the result of a division by zero and of an overflow.
+
 ### Floating-point remainder
 
 For two operands of the same type `f32` or `f64`, `a % b` is the truncated remainder and has that type. Its
@@ -249,14 +263,14 @@ less than the magnitude of `b`. Operands of two different float types are a dtyp
 refused at check time with [`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation).
 
 The special cases below are normative and complete for `f32` and `f64`. The first row that matches decides
-the result. "Canonical NaN" is the bit pattern of [Canonical NaN](./types.md#canonical-nan) for the type.
+the result. [Canonical NaN](./types.md#canonical-nan) gives the bits of a NaN wherever they can be seen.
 
 | Row | Left operand `a` | Right operand `b` | `a % b` |
 |-----|------------------|-------------------|---------|
-| 1 | NaN | any value | canonical NaN |
-| 2 | any value | NaN | canonical NaN |
-| 3 | infinite | any value | canonical NaN |
-| 4 | finite | zero (`+0.0` or `-0.0`) | canonical NaN |
+| 1 | NaN | any value | NaN |
+| 2 | any value | NaN | NaN |
+| 3 | infinite | any value | NaN |
+| 4 | finite | zero (`+0.0` or `-0.0`) | NaN |
 | 5 | finite | infinite | `a` |
 | 6 | zero (`+0.0` or `-0.0`) | finite and not zero | `a` (the zero keeps its sign) |
 | 7 | finite and not zero | finite and not zero | the truncated remainder; a zero result has the sign of `a` |
@@ -284,8 +298,8 @@ bit-identical on every substrate. `0 - 17 >> 2` has no derivation and MUST be re
 gives -4.
 
 Operands of two different integer types for `&`, `|` or `^` MUST be refused at check time with
-[`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation). An operand of this group whose type is not an
-integer type, for example a `bool`, an `f32` or an `f64`, MUST be refused at check time with
+[`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation). An operand of this group whose type is neither an
+integer type nor `unit`, for example a `bool`, an `f32` or an `f64`, MUST be refused at check time with
 [`E2005`](./errors.md#e2005-invalid-dtype-for-operation); `~true` is refused so. The compound assignments `&=`, `|=`, `^=`, `<<=` and
 `>>=` ([Bindings and assignment](#bindings-and-assignment)) use these rules.
 
@@ -305,17 +319,18 @@ substrate. An integer type is one of the primitive integer types: `i8`, `i16`, `
 | 4 | `f32` | `f64` | The same value, exact. NaN gives the canonical NaN. |
 | 5 | `f64` | `f32` | The value rounded to the nearest `f32`, ties to even. A value whose rounded magnitude is greater than the largest finite `f32` (an overflow) gives the infinity of its sign. NaN gives the canonical NaN. |
 | 6 | `bool` | integer type | `false` gives 0, and `true` gives 1. |
-| 7 | any type | the same type | The identity: the value of `e`, bit for bit, except that a NaN gives the canonical NaN. |
+| 7 | any type, a tensor type too | the same type | The identity: the value of `e`. |
 
-**The type of a cast.** The type after `as` is a primitive type name or a name with no type-argument list
-(`CastType`). A `<` after a cast is therefore always a comparison: `x as i64 < y` and `x as T < y` compare the cast
-with `y`. A cast to a type with type arguments, such as `x as Option<i64>`, and a cast to a parenthesised type, such as
-`3 as (i64)`, have no derivation and MUST be refused with `E1101`.
+**The type of a cast.** The type after `as` is a primitive type name or a name, also a qualified one, with no
+type-argument list (`CastType`). A `<` after a cast is therefore always a comparison: `x as i64 < y` and `x as T < y`
+compare the cast with `y`. A cast to a type with type arguments, such as `x as Option<i64>`, and a cast to a
+parenthesised type, such as `3 as (i64)`, have no derivation and MUST be refused with `E1101`.
 
 A cast that the table does not list MUST be refused at check time with
 [`E2016`](./errors.md#e2016-invalid-cast). An integer or a float has no cast to `bool`: the program writes a
-comparison, such as `x != 0`. Rows 1 and 7 give the same value for an integer type cast to itself. Every cast
-whose value is a floating-point NaN gives the canonical NaN of `T`: rows 4 and 5, and row 7 for `f32` and `f64`.
+comparison, such as `x != 0`. Rows 1 and 7 give the same value for an integer type cast to itself. A cast
+between `f32` and `f64` (rows 4 and 5) is a place where the bits of a NaN are seen, and row 7 is none
+([Canonical NaN](./types.md#canonical-nan)).
 
 ### Grammar reference
 
@@ -355,13 +370,15 @@ A program is evaluated in one written order, from left to right, for every form:
    when the left operand does not decide the result: in `false && e` and in `true || e`, `e` is not evaluated.
 2. A call evaluates its arguments from left to right. A method call evaluates the receiver, then the arguments from left
    to right.
-3. An index evaluates the base, then the index items and the bounds of a slice in the order in which they are written.
+3. An index evaluates the base, then the index items in the order in which they are written; the bounds and the step of
+   a slice are constant expressions ([Tuple index](#tuple-index)).
 4. A record literal evaluates its fields in source order.
 5. For `p = e;` and `p op= e;`, the parts of the place `p` are evaluated from left to right (the base before the
    index), then `e`, then the value is stored. `p op= e` reads `p` once, before `e`: in `a[f()] += g();` the call `f()`
    runs, then the element is read, then `g()` runs, then the sum is stored.
 6. A trap, such as the [defined stop](./memory.md#the-defined-stop), happens at its point in this order: every
-   evaluation before that point has happened, and none after it.
+   evaluation before that point has happened, and none after it. It happens also when the program does not use the
+   value: `let v = xs[5]; return 5;` with two elements in `xs` makes the stop.
 
 The bounds of a counting `for` loop are evaluated once, the first bound first, before the first iteration
 ([Loops](#loops)). This order is part of the bit-identity of a build: a program with effects has one result.
@@ -410,7 +427,8 @@ Surface syntax maps to the Core IR instruction set:
   higher operands and validates contracting dimensions before emission.
 
 Implementations MUST reject programs that request unsupported operations or incompatible shapes
-according to the verification rules in [Core IR](./ir.md).
+according to the verification rules in [Core IR](./ir.md). The code is never an E4xxx code: those codes are for IR text
+only ([E4xxx](./errors.md#e4xxx-verification-errors)).
 
 ## Relationship to Core IR
 
@@ -448,10 +466,12 @@ specification but are not required for Core v1 conformance.
 [`grammar-syntax.ebnf`](./grammar-syntax.ebnf) marks every form that is written for a later edition
 with the words "NOT IN CORE v1". Read without its marked parts, the grammar is the Core v1 grammar.
 The marked forms are: function types (`fn(T) -> U`), function expressions (`fn(x: T) -> U { }`), the
-[closure binding](#bindings-and-assignment), the type `diff T`, the bounds of a `trait` (`trait T: U { }`), type
-parameters on `struct`, `enum`, `trait` and `type` declarations, type arguments on user-declared types, and the type
-arguments of a method call (`e.m::<A>(x)`). A marked form is not part of Core v1: a conforming
-implementation refuses it or documents it as an extension. [Core v1 forms](./core-v1-forms.md) lists the
+[closure binding](#bindings-and-assignment), the type `diff T`, module blocks (`module m { }`), the bounds of a
+`trait` (`trait T: U { }`), type parameters on `struct`, `enum`, `trait` and `type` declarations, type arguments on
+user-declared types, and the type arguments of a method call (`e.m::<A>(x)`). A marked form is not part of Core v1: a
+conforming implementation refuses it or documents it as an extension. The type `diff T` is never an extension: it MUST be
+refused with [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way). A function type MUST be refused with
+`E1105` where the implementation does not document it as an extension. [Core v1 forms](./core-v1-forms.md) lists the
 status of each form.
 
 ## Attributes
@@ -477,10 +497,12 @@ An attribute whose name has one segment MUST be refused at check time with
 [`E2502`](./errors.md#e2502-invalid-attribute) when the table has no row for its name, the item kind and the argument
 form: `#[fast] struct S { a: i64, }`, `#[repr(packed)] struct S { a: i64, }`, `#[repr(C)] fn f() { }`,
 `#[test] fn t(x: i64) { }` and `#[test] fn t() -> i64 { return 0; }` are refused. A row marked "extension" holds for
-an implementation that provides the form; the module line is not derived by the Core v1 grammar.
+an implementation that provides the form; the module line is not derived by the Core v1 grammar. A `requires` whose
+version is newer than the version that the implementation supports MUST be refused at check time with `E2502`.
 
 **Tool attributes.** An attribute whose name has two segments, `#[tool.name]` or `#[tool.name(arg, ...)]`, is a tool
-attribute. Its first segment MUST be listed in the project file; otherwise the attribute MUST be refused at check time.
+attribute. Its first segment MUST be listed in the project file `Mind.toml`
+([Manifest Format](./package.md#manifest-format-mindtoml)); otherwise the attribute MUST be refused at check time.
 The compiler checks its form and gives it no meaning. A tool attribute MUST NOT change a byte of the artifact: the IR
 bytes and the native image of a program are the same with and without it. This proof is a gate of the reference
 compiler repository: it compares the IR bytes and the native image with and without the attribute, and a mutant that
@@ -494,17 +516,16 @@ Raw memory, the attribute `raw_memory` and its refusals are defined in
 
 ## Entry function
 
-The entry function of a program is the function named `main`. An executable build needs one `main` at the top
-level of the program; a build with none MUST be refused with
+The entry function of a program is the function named `main`. The check accepts a source with no `main`. An
+executable build needs one `main` at the top level of the program; a build with none MUST be refused with
 [`E2403`](./errors.md#e2403-invalid-entry-function). `main` MUST have no parameter, and its
 result type MUST be `i64` or `unit`; an alias of one of them is that type.
 As for every function, the result type `unit` may be omitted or written:
 `fn main() -> i64 { ... }`, `fn main() { ... }` and `fn main() -> unit { ... }` are the forms. A `main` with a
-parameter or with another result type MUST be refused at check time with
-[`E2403`](./errors.md#e2403-invalid-entry-function). When `main` returns the `i64` value `v`, the process
-status is the low 8 bits of `v` in two's complement, read as an unsigned number from 0 to 255, on every
-substrate: the result 300 gives the status 44, and the result -1 gives the status 255. When the result type
-of `main` is `unit`, the process status is 0.
+parameter or with another result type MUST be refused with `E2403` by the check and by the build. When `main` returns
+the `i64` value `v`, the process status is the low 8 bits of `v` in two's complement, read as an unsigned number from 0
+to 255, on every substrate: the result 300 gives the status 44, and the result -1 gives the status 255. When the result
+type of `main` is `unit`, the process status is 0.
 
 ## Bindings and assignment
 
@@ -514,18 +535,31 @@ nested, such as `let ((a, b), c) = ((1, 2), 3);`. `let mut p = e;` binds every n
 `mut`, a parameter of a function, the pattern of a `for` or the pattern of a `match` arm binds is not mutable. A later
 `let` of the same name is a new binding and not an assignment, so `let x = 1; let x = 2;` is valid.
 
+**Scope.** A binding of a `let` holds from the end of the statement to the end of its block, a binding of a `match` arm
+in the guard and the body of the arm, and a binding of a `for` in one pass of the loop. After that the outer name is
+seen again: `let x = 4; if c { let x = 90; } return x;` returns 4.
+
 Assignment is a statement and has no value: `p = e;` and `p op= e;` (`ExpressionStatement` with an
 `AssignmentOperator`). A chain `a = b = c;` and an assignment inside an expression, such as `if x = 1 { }` or
 `f(x = 1)`, have no derivation and MUST be refused with `E1107`. The left operand of an assignment or of a compound
 assignment is a place: a name, or a chain of index, field and tuple-index accesses on a name (`x`, `a[i]`, `p.f`,
 `t.0`, `a[i].f.1`). The name at the start of the chain is the root of the place. An assignment or a compound assignment
-to a place needs the root name to be declared with `let mut`; a `const` is never the root of a place. A left operand
+to a place needs the root name to be declared with `let mut`; a `const` is never the root of a place. The one exception
+is a parameter of the type `&mut [T]`, which gives the right to store in its elements
+([Slice call implementation boundary](./types.md#slice-call-implementation-boundary)). A method call that changes a
+container needs `let mut` too, and a library function that takes a container and gives it back, such as
+`vec_push(p, 1)`, does not ([Changing a container](./memory.md#changing-a-container)). A left operand
 that is not a place, a place whose root is not mutable, and a place whose root is a `const` MUST be refused at check
 time with [`E2402`](./errors.md#e2402-invalid-target-of-a-change): after `let a = [1, 2];`, the statement `a[0] = 5;`
-is refused. The right operand of `=` MUST have the type of the place, or a number type that changes to it without a cast
+is refused. The right operand of `=` MUST have the type of the place, which is also the type of a literal there
+([Type of a literal](./types.md#type-of-a-literal)), or a number type that changes to it without a cast
 ([Implicit change of a number type](./types.md#implicit-change-of-a-number-type)); otherwise the statement MUST be
-refused at check
-time with [`E2001`](./errors.md#e2001-type-mismatch): after `let mut x = 1;`, the statement `x = true;` is refused.
+refused at check time with
+[`E2001`](./errors.md#e2001-type-mismatch): after `let mut x = 1;`, the statement `x = true;` is refused. Where the
+trigger of a narrower code fits, that code is given
+([`E2026`](./errors.md#e2026-numeric-scalar-used-as-a-known-struct),
+[`E2032`](./errors.md#e2032-unsupported-slice-call-abi),
+[`E2036`](./errors.md#e2036-non-integer-value-stored-into-a-narrow-integer-element)).
 
 The compound assignment operators are `+=`, `-=`, `*=`, `/=`, `%=`, `<<=`, `>>=`, `&=`, `|=` and `^=`; each is
 written with no space in it (`<<=` and `>>=` are formed from joined tokens, the others are one token each,
@@ -543,11 +577,15 @@ values all fit `i64`; a capture of another type MUST be refused at check time wi
 [`E2001`](./errors.md#e2001-type-mismatch).
 
 **Statement types.** `e;` evaluates `e` and discards its value; only the tail expression of a block gives the block its
-value. The body of a function has the result type of the function: `fn f() -> i64 { 2; }` and
-`fn f() -> i64 { let x = 1; }` MUST be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch). An `if`
-without `else` has the type `unit`. Divergence is a property of the text alone: `return`, `break`, `continue`, a `loop`
-that no `break` ends, and an `if` or a `match` all of whose branches diverge, diverge; `while` and `for` never diverge.
-A body or a branch that diverges satisfies every expected type.
+value. A `push` as the tail of a block of the type `unit` is a statement
+([Changing a container](./memory.md#changing-a-container)). The body of a function has the result type of the function:
+`fn f() -> i64 { 2; }` and `fn f() -> i64 { let x = 1; }` MUST be refused at check time with
+[`E2001`](./errors.md#e2001-type-mismatch). An `if` without `else` has the type `unit`. Divergence is a property of the
+text alone: `return`, `break`, `continue`, a `loop` that no `break` ends, a call of `panic` or `unreachable` as a
+statement, and an `if` or a `match` all of whose branches diverge, diverge; `while` and `for` never diverge. No
+declaration and no binding can take the names `panic` and `unreachable`
+([`E2042`](./errors.md#e2042-predeclared-name-taken-by-a-declaration-or-a-binding)). A body or a branch that diverges
+satisfies every expected type.
 
 ## Loops
 
@@ -559,13 +597,14 @@ and a `loop` that no `break` ends diverges, so `fn f() -> i64 { loop { return 1;
 statement is a [block-like statement](#block-like-statements) and takes no `;`.
 
 **Counting loops.** `for p in a..b B` counts from `a` up to `b`, `b` not included, and `for p in a..=b B` counts from
-`a` up to `b`, `b` included. `a` and `b` MUST have one integer type. They are evaluated once, `a` first, before the
-first iteration. The loop `a..b` is empty when `b <= a`, and the loop `a..=b` is empty when `b < a`. The counter
-never overflows: a loop `a..=b` whose `b` is the largest value of the type runs its last iteration with `b` and ends.
-`..` and `..=` stand only in the header of a `for` loop and, for `..=`, in a [range pattern](#patterns-and-match): a
-range is not a value, so `let r = 0..4;` and `a[1..3]` have no derivation and MUST be refused with `E1101`; the message
-for an index names the slice form `a[1:3]`.
-Without `..` or `..=`, the expression after `in` is an ordinary expression.
+`a` up to `b`, `b` included. `a` and `b` MUST have one integer type; a literal bound takes
+the type of the other bound ([Type of a literal](./types.md#type-of-a-literal)). They are evaluated once, `a` first,
+before the first iteration. The loop `a..b` is empty when `b <= a`, and the loop `a..=b` is empty when `b < a`. The
+counter never overflows: a loop `a..=b` whose `b` is the largest value of the type runs its last iteration with `b` and
+ends. `..` and `..=` stand only in the header of a `for` loop and, for `..=`, in a [range
+pattern](#patterns-and-match): a range is not a value, so `let r = 0..4;` and `a[1..3]` have no derivation and MUST be
+refused with `E1101`; the message for an index names the slice form `a[1:3]`. Without `..` or `..=`, the expression
+after `in` is an ordinary expression.
 
 A `for` loop over a container ([Records and containers](./memory.md#records-and-containers)) or a slice reads its
 length one time, at the start of the loop. For each index from 0 to that length minus 1, in order, one
@@ -609,12 +648,13 @@ of a `while`, a `for` or a `loop` MUST be refused at check time with
 [`E2401`](./errors.md#e2401-loop-exit-outside-a-loop). A loop exit takes no value and no label, and its
 `;` is required ([Statement separators](#statement-separators)): no token of the
 [lexical grammar](./grammar-lexical.ebnf) starts with `'`, so `break 'a;` contains an invalid token and
-MUST be diagnosed, and `break 7;` has no derivation and MUST be refused. In a `match` arm, `break` and `continue` are
-an arm body and take the `,` of the arm ([Patterns and match](#patterns-and-match)).
+MUST be diagnosed, and `break 7;` has no derivation and MUST be refused with `E1103`. In a `match` arm, `break` and
+`continue` are an arm body and take the `,` of the arm ([Patterns and match](#patterns-and-match)).
 
 `break`, `continue` and `loop` are keywords ([Lexical Structure](./lexical.md#keywords)). A source in which one of
-them stands where the grammar needs a name or an expression has no derivation and MUST be refused: `let break = 4;`,
-`break - 1;`, `break = 5;` and `let loop = 1;` are refused, a keyword in a name position with `E1007`.
+them stands where the grammar needs a name or an expression has no derivation and MUST be refused: `let break = 4;` and
+`let loop = 1;` with `E1007`, `break - 1;` with `E1103` and `break = 5;` with `E1101`
+([Statement separators](#statement-separators)).
 `while c { break }` is refused because the `;` of the loop exit is missing.
 
 ## Tuple index
@@ -638,6 +678,11 @@ slice bound outside its axis is the case of [Index bounds](./ir.md#index-bounds)
 an integer type, used exactly; another type MUST be refused at check time with
 [`E2005`](./errors.md#e2005-invalid-dtype-for-operation), and the message names `as i64`: `a[1.5]` is refused.
 
+The start, the end and the step of a slice are constant expressions, and the step is above 0
+([Indexing a tensor](./shapes.md#indexing-a-tensor)): `a[0:n]` with a parameter `n` is refused with
+[`E3018`](./errors.md#e3018-slice-bound-that-is-not-constant), and `a[::-1]` with
+[`E3017`](./errors.md#e3017-invalid-slice-step).
+
 Inside the brackets of an index and outside any nested pair of `(` and `)`, `[` and `]`, or `{` and `}`, the text `::`
 is two slice colons
 ([Tokens](./lexical.md#tokens)): `a[::2]` is `a[0:n:2]`, and `a[s::k]` is the slice from `s` with the step `k`. A path
@@ -653,12 +698,17 @@ value, and the name rule refuses the source at check time. The grammar has no ra
 token after the name decides between the two: a `(` makes the method call. When `x` is an import qualifier, `x.m(a)` is
 the call of the member `m` of that module ([Module-qualified references](#module-qualified-references)). `a.b`
 resolves to a member of a module when `a` is an import qualifier, else to a method or to a field of the type of `a`.
-A method call whose `m` is not a method of the type of `x` MUST be refused at check time with `E2410` ("no such
-method"): `5.nosuchmethod()` is refused. A field access `x.f` whose `f` is not a field of the type of `x` MUST be
-refused at check time, unless `x` is an import qualifier. A generic method takes its type arguments as
-`e.m::<A>(x)` (`MemberOperator`); this form is not in Core v1 ([Core v1 scope](#core-v1-scope)). A call of a function
-has no type-argument list: `id::<i64>(5)` has no derivation and MUST be refused with `E1101`; a later decision on
-generics can give it a form.
+The methods of a type are the ones that the tables of the [Standard Library](./stdlib.md) list for it, such as
+`5.abs()`, and the functions of its `impl` blocks. `impl T for S { fn get(p: S) -> i64 { ... } }` (`ImplDeclaration`)
+implements the trait `T` for the type `S` ([Traits and generics](./types.md#traits-and-generics)). The first parameter
+is the receiver: for a value `p` of the type `S`, `p.get()` calls `get` with `p`. A free function is no method of the
+type of its first parameter. A method call whose `m` is not a method of the type of `x` MUST be refused at check time
+with `E2410` ("no such method"): `5.nosuchmethod()` is refused. A field access `x.f` whose `f` is not a field of the
+type of `x` MUST be refused at check time, unless `x` is an import qualifier. A wrong number of arguments of a
+function, a method or a variant is [`E2007`](./errors.md#e2007-arity-mismatch). A generic method takes its type
+arguments as `e.m::<A>(x)` (`MemberOperator`); this form is not in Core v1 ([Core v1 scope](#core-v1-scope)). A call of
+a function has no type-argument list: `id::<i64>(5)` has no derivation and MUST be refused with `E1101`; a later
+decision on generics can give it a form.
 
 A call follows only a function name, the name of a [closure binding](#bindings-and-assignment), a variant path
 (`E::A(x)`) or a method name (`NamePath` and `MemberOperator` of the grammar). Core v1 has no function values, so a call
@@ -668,7 +718,10 @@ this edition": `5(3)`, `f(1)(2)`, `(f)(2)` and `(x.m)(a)` are refused.
 ## Record literals
 
 `Name { f: e, ... }` (`NamePath` with a `RecordBody`) builds a value of the struct `Name`. It names each field of the
-struct once; a field named twice MUST be refused at check time. The fields are evaluated in source order
+struct once: a missing field and a field named twice MUST be refused at check time with
+[`E2001`](./errors.md#e2001-type-mismatch), and a name that is not a field of the struct as the access of such a field
+is ([Field access and method calls](#field-access-and-method-calls)). The type of a field is also the type of a literal
+there ([Type of a literal](./types.md#type-of-a-literal)). The fields are evaluated in source order
 ([Evaluation order](#evaluation-order)). In the head of `if`, `while`, `for ... in` and `match`, an identifier
 followed by `{` starts the block, and a record literal there is written in parentheses: `if p == (P { x: 1 }) { }` is
 valid, and `if p == P { x: 1 } { }` has no derivation and MUST be refused with `E1101`, with the form in parentheses in
@@ -726,12 +779,14 @@ let r = match x {
 
 A bare unguarded name arm matches every value. When its name is the name of an enum variant or of a `const` item in
 scope, the arm MUST be refused, with `E2301` when it is not the last arm and with `E2314` when it is the last arm; the
-message gives the fix `n if n == K`. Any other bare unguarded name arm that is not the last arm MUST be refused with
-`E2312`, because no later arm can run. A dead arm, which no value can reach because the arms before it match every
-value it matches, MUST be
-refused with `E2312`. A `match` that does not cover every value of its operand MUST be refused with `E2311`, and the
-message names one missing case, chosen by a fixed order: the variants in declaration order, `false` before `true`, and
-the least integer that no arm covers. `match b { true => 1, }` is refused, and the message names `false`.
+message gives the fix `n if n == K`. That is the one report: no arm behind it gets `E2312`
+([Error recovery](./errors.md#error-recovery)). Any other bare unguarded name arm that is not the last arm MUST be
+refused with `E2312`, because no later arm can run. A dead arm, which no value can reach because the arms before it
+together match every value it matches, MUST be refused with `E2312`: `_` after `true` and `false` is refused. The same
+holds for an alternative that no value can reach, and for a pattern that matches no value, such as `5..=1`. A `match`
+that does not cover every value of its operand MUST be refused with `E2311`, and the message names one missing case,
+chosen by a fixed order: the variants in declaration order, `false` before `true`, and the least integer that no arm
+covers. `match b { true => 1, }` is refused, and the message names `false`.
 
 ## Statement separators
 
@@ -744,14 +799,17 @@ signature in a `trait` has its `;`, and a formatter writes it; an implementation
 without its `;`. For every other separator, checking and building MUST
 refuse a source in which one of these separators is missing, with `E1103` at the point where the separator belongs:
 `let x = 1` followed by a line `return x;`, `return x }`, `break }`, `import std.vec` with no `;` and `const K = 1` with
-no `;` are refused. A missing separator has no meaning in the language. A `;` that stands where no statement and no
+no `;` are refused. `E1103` is given only when one inserted `;` or `,` repairs the place; else the code is `E1101`, as
+for `return 1, 2;`. A missing separator has no meaning in the language. A `;` that stands where no statement and no
 item needs it, such as `fn f() { };` or a lone `;` in a block, MUST be refused, and the message says "remove the
 `;`". `mindc check` runs the check of the syntax before the check of the format, so a missing separator is reported as
 a syntax fault and not as a difference of format.
 
-`assert` is a keyword, and an assertion has one form, `assert c;` or `assert c, "message";` (`AssertStatement`). `c`
-has the type `bool`. A second form such as `assert(c, "m");` is not an assertion with a message; the grammar reads it
-as an `assert` of one parenthesised tuple, which is not a `bool`, and it MUST be refused at check time.
+`assert` is a keyword, and an assertion is `assert c;` or `assert c, "message";` (`AssertStatement`). `c` has the type
+`bool`; a false `c` makes the [defined stop](./memory.md#the-defined-stop). `assert(c, "message");`, a parenthesised
+pair whose second element is a string literal, is valid too and means `assert c, "message";`, which is the form that a
+source formatter writes. Every other tuple, such as in `assert(c, 9);`, is not a `bool` and MUST be refused at check
+time with `E2001`.
 
 A source formatter MAY read a source in which one of these other separators is missing and write it with the
 separator. That reading is a repair of the text that the formatter does before it writes the strict form;
@@ -800,27 +858,33 @@ call and is not part of the language. Use the function form, for example the
 
 A module holds items only (`Module` and `ModuleItem` of [`grammar-syntax.ebnf`](./grammar-syntax.ebnf)): a statement
 at module level, such as `let x = 1;`, MUST be refused. An import has one form, `import a.b;`: `use a.b;` is a habit
-form of [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way), and its fix is `import a.b;`. Every item form is reached from `Module`. The attributes of an
-item come first, then `pub`, then the word that starts the item ([Attributes](#attributes)). The external functions of
-a program are written in one form, the block `extern "C" { fn f(x: i64) -> i64; }` (`ExternDeclaration`): `extern "C"
-fn f();` has no derivation, and an ABI string other than `"C"` MUST be refused with
-[`E2502`](./errors.md#e2502-invalid-attribute). An enum payload list may end with `,`.
+form of [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way), and its fix is `import a.b;`. Every item form
+is reached from `Module`. One file is one module. A module block `module m { ... }` (`ModuleBlock`) is an extension
+([Core v1 scope](#core-v1-scope)). Where an implementation provides it, the block has a namespace and a visibility of
+its own, as a file has: beside `module m { pub fn f() -> i64 { return 3; } }` the item `fn f() -> i64 { return 4; }` is
+valid, and `m.f()` is 3. The attributes of an item come first, then `pub`, then the word that starts the item
+([Attributes](#attributes)). The external functions of a program are written in one form, the block
+`extern "C" { fn f(x: i64) -> i64; }` (`ExternDeclaration`): `extern "C" fn f();` has no derivation, and an ABI string
+other than `"C"` MUST be refused with [`E2502`](./errors.md#e2502-invalid-attribute). The block builds with no flag and
+no symbol; a call of `f` needs the symbol at the link ([Scope and stability](./ffi.md#scope-and-stability)). An enum
+payload list may end with `,`.
 
 The initializer of a `const` is a constant expression with no call: `const K: i64 = f();` MUST be refused at check
 time with [`E2001`](./errors.md#e2001-type-mismatch).
 
-A module has one namespace for its items of every kind; the parameters of a function, the fields of a struct, the
-variants of an enum and the functions of a `trait` or an `impl` block each have their own list. A second declaration of
-a name in one of them MUST be refused with `E2720` at the second declaration, and the message names the first: two
-functions `f`, a struct and a function with one name, two parameters with one name and two variants with one name are
-refused. Every type name MUST resolve; an unknown type name MUST be refused with
+A module has one namespace for its items of every kind, its external functions and its import qualifiers; the
+parameters of a function, the fields of a struct, the variants of an enum and the functions of a `trait` or an `impl`
+block each have their own list. A second declaration of a name in one of them MUST be refused with
+`E2720` at the second declaration, and the message names the first: two functions `f`, a struct and a function with
+one name, an external function and a function with one name, two parameters with one name and two variants with one
+name are refused. Every type name MUST resolve; an unknown type name MUST be refused with
 [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner), with at most one hint, chosen by a fixed rule (the
 least edit distance, then the source order), and no further diagnostic follows from it.
 
 `.` follows a value or a module, and `::` follows a type: `q.f()` calls the member `f` of the module `q`, and
 `E::A` names a variant of the type `E`. `::` after a module MUST be refused with
 [`E2731`](./errors.md#e2731-path-separator-after-a-module), with the edit to the dot form: `m::f()` for a member of the
-module block `m` is refused, and the fix is `m.f()`. `.` after a type MUST be refused with
+module `m` is refused, and the fix is `m.f()`. `.` after a type MUST be refused with
 [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner), and the message gives the fix.
 
 There is no glob import (DN-89): an import names one module, and its members are reached through the import qualifier.
@@ -844,15 +908,19 @@ refused. `pub` stands only before a named item: `pub import a.b;` has no derivat
 > compiler accepted for `import`, and left the meaning of a qualifier unspecified. The separator and
 > the qualifier rule below were decided by the specification owner on 2026-10-07.
 
-Import paths separate their segments with `.` (`import a.b;`). An import binds a qualifier in the
+Import paths separate their segments with `.` (`import a.b;`); the project gives the file of a path
+([Manifest Format](./package.md#manifest-format-mindtoml)). An import binds a qualifier in the
 module that declares it: the last segment of its path (`b` for `import a.b;`). In that module, a
 reference `q.m`, or a call `q.m(args)`, whose head `q` is an import qualifier denotes the `pub` member `m`
 of the module that import names. It MUST resolve to that module's member even when another
 imported module, or the current module, declares a member named `m`, and it MUST be refused with
 `E2002` during checking and artifact-producing builds when that module has no `pub` member `m`; a
-refused build MUST leave no artifact. A qualified type or enum variant follows the same rule (see
-[Types](./types.md)). A local binding never hides an import qualifier: a binding with the name of an
-import qualifier in scope is refused with `E2730` ([Module level](#module-level)).
+refused build MUST leave no artifact. A qualified type `q.T`, a variant path `q.E::A` and a record
+`q.S { ... }`, as a value and as a pattern, are Core v1 and follow the same rule; a `q` that is
+not an import qualifier is an unknown owner
+([Module-qualified type ownership](./types.md#module-qualified-type-ownership)). A local binding never hides an import
+qualifier: a binding with the name of an import qualifier in scope is refused with `E2730` ([Module
+level](#module-level)).
 
 **Implementation status (informative).** The reference resolves qualified types and enum variants by
 owner as described in [Types](./types.md) (manifest projects, `cross-module-imports`). It does not
@@ -908,9 +976,9 @@ documentation MUST NOT present these as complete:
   executable that did not terminate; the behaviour of v0.10.2 for this shape is not established
   here. Known gap: an end bound that reads memory the body mutates through an index or field store is
   not detected, so compiled output can re-evaluate it on each iteration.
-- **Assertions**: the form of the language is `assert cond;` or `assert cond, "message";`
-  ([Statement separators](#statement-separators)). The reference also accepts `assert cond` with no `;` and the
-  parenthesised `assert(cond, "message")`, and each asserts `cond` (parenthesised form: `487dd5c7`, v0.10.3);
+- **Assertions**: the forms of the language are in [Statement separators](#statement-separators). The reference also
+  accepts `assert cond` with no `;`. That form and the parenthesised `assert(cond, "message")` each assert `cond`
+  (parenthesised form: `487dd5c7`, v0.10.3);
   the message is kept as written between the quotes. A false condition aborts an executable built
   with the MLIR backend (`--backend mlir`; SIGABRT; the message text is not printed) and fails the test under
   `mindc test`; the native backend is not covered here. Any other parenthesised tuple condition,

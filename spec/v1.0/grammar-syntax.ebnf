@@ -49,7 +49,7 @@ NamedItem = FunctionDeclaration
           | EnumDeclaration
           | ConstDeclaration
           | TraitDeclaration
-          | ModuleBlock
+          | ModuleBlock               (* NOT IN CORE v1 *)
           ;
 
 (* Function declarations. Only the attributes that the specification *)
@@ -79,7 +79,8 @@ Parameter = ( Identifier | "_" ) , ":" , Type ;
 
 (* Type declarations *)
 (* NOT IN CORE v1: the [ TypeParameters ] part of TypeDeclaration,      *)
-(* StructDeclaration, TraitDeclaration and EnumDeclaration, with        *)
+(* StructDeclaration, TraitDeclaration and EnumDeclaration, and the     *)
+(* [ ":" , TraitBounds ] part of TraitDeclaration, with                 *)
 (* TypeParameters, TypeParameter, TraitBounds and TraitBound below.     *)
 (* A bound is written in the type-parameter list only. "where" is a     *)
 (* reserved word that no rule spells.                                   *)
@@ -106,9 +107,11 @@ TraitDeclaration = "trait" , Identifier , [ TypeParameters ] , [ ":" , TraitBoun
 TraitItem = "fn" , Identifier , "(" , [ ParameterList ] , ")" , [ "->" , Type ] , [ ";" ] ;
 FunctionSignature = "fn" , Identifier , "(" , [ ParameterList ] , ")" , [ "->" , Type ] , ";" ;
 
-(* Trait implementation: the bodies of the methods of one trait for one *)
-(* type. It takes no "pub".                                             *)
-ImplDeclaration = "impl" , Identifier , "for" , Type , "{" , { FunctionDeclaration } , "}" ;
+(* Trait implementation. `impl T for S { ... }` implements the trait T  *)
+(* for the type S and takes no "pub". The first parameter of a function *)
+(* in it is the receiver, and `p.get()` calls it (language.md, "Field   *)
+(* access and method calls").                                           *)
+ImplDeclaration = "impl" , QualifiedName , "for" , Type , "{" , { FunctionDeclaration } , "}" ;
 
 (* Import *)
 ImportDeclaration = "import" , ImportPath , ";" ;
@@ -136,22 +139,13 @@ EnumPayloadList = Type , { "," , Type } , [ "," ] ;
 (* External functions (Core v1): one form, the block. *)
 ExternDeclaration = "extern" , StringLiteral , "{" , { FunctionSignature } , "}" ;
 
-(* ============================================================ *)
-(* v1.1 candidate additions (Phase 10.5 — Systems Programming   *)
-(* Foundation). Implemented in mindc 0.2.5+. Status: evolving — *)
-(* implementations claiming v1.0 conformance MAY parse these,   *)
-(* implementations claiming v1.1 MUST.                          *)
-(* ============================================================ *)
-
-(* Module block (compile-time grouping).                        *)
+(* NOT IN CORE v1: ModuleBlock. One file is one module. Where an  *)
+(* implementation provides the block, it has a namespace and a    *)
+(* visibility of its own (language.md, "Module level").            *)
 ModuleBlock     = "module" , Identifier , "{" , { ModuleItem } , "}" ;
 
 (* There is no use-clause: `use a.b;` is a habit form of E1105,   *)
 (* and its fix is `import a.b;`.                                *)
-
-(* ============================================================ *)
-(* End of the v1.1 candidate items.                             *)
-(* ============================================================ *)
 
 (* Types *)
 Type = PrimitiveType
@@ -172,7 +166,8 @@ PrimitiveType = "i8" | "i16" | "i32" | "i64" | "u8" | "u16" | "u32" | "u64"
 (* (TypeParameters). Where a list is open, each ">" closes one list,    *)
 (* also the first ">" of the joined characters ">>", ">=" and ">>="     *)
 (* (lexical.md, "Tokens"). So `Option<Option<i64>>= p` closes both      *)
-(* lists before the "=", and `type X<T>= T;` is derived.                *)
+(* lists before the "=", and so does the ">" of `type X<T>= T;`, a form *)
+(* that is not in Core v1.                                              *)
 CloseAngle = ">" ;
 
 (* Type arguments. A generic type always writes all its arguments: the  *)
@@ -204,16 +199,21 @@ TypeList = Type , { "," , Type } , [ "," ] ;
 ArrayType = "[" , Type , ";" , ArrayLength , "]" ;
 ArrayLength = IntegerLiteral | Identifier ;
 
-(* NOT IN CORE v1: FunctionType. *)
+(* NOT IN CORE v1: FunctionType. It is refused with E1105 where the   *)
+(* implementation does not document it as an extension.               *)
 FunctionType = "fn" , "(" , [ TypeList ] , ")" , [ "->" , Type ] ;
 
-(* NOT IN CORE v1: DifferentiableType. Core v1 refuses `diff T` and      *)
-(* writes a gradient with the attribute `#[grad(g, p)]`.               *)
+(* NOT IN CORE v1: DifferentiableType. `diff T` is never an extension:  *)
+(* it is refused with E1105, and a gradient is written with the         *)
+(* attribute `#[grad(g, p)]`.                                           *)
 DifferentiableType = "diff" , Type ;
 
 (* There is no trait object type: `dyn T` has no derivation.          *)
 
-IdentifierType = Identifier , [ TypeArguments ] ;
+(* A type of an imported module is written with its import qualifier:   *)
+(* `defs.Color` after `import nested.defs;`.                            *)
+IdentifierType = QualifiedName , [ TypeArguments ] ;
+QualifiedName = Identifier , [ "." , Identifier ] ;
 
 (* Statements and blocks. Block tail: where a Statement and the tail    *)
 (* Expression of the Block can both start, the parser reads the common  *)
@@ -263,6 +263,7 @@ PatternAtom = IdentifierPattern
             | RangePattern
             | VariantPattern
             | RecordPattern
+            | QualifiedPattern
             ;
 
 IdentifierPattern = Identifier ;
@@ -272,10 +273,15 @@ WildcardPattern = "_" ;
 LiteralPattern = [ "-" ] , IntegerLiteral | BooleanLiteral | StringLiteral ;
 RangePattern = RangeBound , "..=" , RangeBound ;
 RangeBound = [ "-" ] , IntegerLiteral | Identifier ;
-VariantPattern = Identifier , "::" , Identifier , [ "(" , [ PatternList ] , ")" ]
+VariantPattern = Identifier , VariantTail
                | Identifier , "(" , [ PatternList ] , ")"
                ;
-RecordPattern = Identifier , "{" , [ FieldPattern , { "," , FieldPattern } , [ "," ] ] , "}" ;
+VariantTail = "::" , Identifier , [ "(" , [ PatternList ] , ")" ] ;
+RecordPattern = Identifier , RecordPatternBody ;
+RecordPatternBody = "{" , [ FieldPattern , { "," , FieldPattern } , [ "," ] ] , "}" ;
+
+(* `q.E::A(p)` and `q.S { x }`, where q is an import qualifier. *)
+QualifiedPattern = Identifier , "." , Identifier , ( VariantTail | RecordPatternBody ) ;
 FieldPattern = Identifier , [ ":" , Pattern ] ;
 
 (* Assignment is a statement and has no value: `p = e;` and `p op= e;`. *)
@@ -320,8 +326,10 @@ BlockLikeStatement = IfExpression
 (* `while c { break }` are not derived.                                *)
 LoopExitStatement = ( "break" | "continue" ) , ";" ;
 
-(* Runtime assertion (no return value). One form: `assert c;` or       *)
-(* `assert c, "message";`. "assert" is a keyword.                      *)
+(* Runtime assertion (no return value): `assert c;` or                 *)
+(* `assert c, "message";`. The Expression may be the pair              *)
+(* `(c, "message")`, which means the second form (language.md,         *)
+(* "Statement separators"). "assert" is a keyword.                     *)
 AssertStatement = "assert" , Expression , [ "," , StringLiteral ] , ";" ;
 
 (* Expressions. Operator precedence of the binary operators and the     *)
@@ -361,9 +369,9 @@ ArithmeticTail = MultiplicativeOperator , CastExpression , { MultiplicativeOpera
 (* scalar operand extends. A dotted operator broadcasts by the rules   *)
 (* of shapes.md; a dotted operator on numbers or tensors that expands  *)
 (* no operand (one shape, a scalar operand, two scalars) is E3016, and *)
-(* a plain operator on two different shapes that broadcast together    *)
-(* is E3015. When more codes fit, the order of errors.md holds (E2005, *)
-(* E2004, E3001, E3015, E3016). The dotted operators have the          *)
+(* a plain operator on two different shapes is E3015. When more codes  *)
+(* fit, the order of errors.md holds (E2001, E2005, E2004, E3015,      *)
+(* E3001, E3016). The dotted operators have the                        *)
 (* precedence of their plain operators. The matrix product is          *)
 (* `matmul(a, b)`.                                                     *)
 AdditiveOperator = "+" | "-" | ".+" | ".-" ;
@@ -387,7 +395,7 @@ BitwiseTail = "&" , CastExpression , { "&" , CastExpression }
 (* so a "<" after a cast is always a ComparisonOperator: `x as T < y`  *)
 (* compares the cast with y.                                           *)
 CastExpression = UnaryExpression , { "as" , CastType } ;
-CastType = PrimitiveType | Identifier ;
+CastType = PrimitiveType | QualifiedName ;
 
 (* Unary operators are right-to-left: `- -x` is `-(-x)`. "~" is the    *)
 (* bitwise complement of an integer; "!" takes a bool. There is no     *)
@@ -407,17 +415,20 @@ PostfixOperator = IndexOperator
                 | MemberOperator
                 ;
 
-(* NOT IN CORE v1: the [ "::" , TypeArguments ] part of MemberOperator  *)
-(* (the type arguments of a generic method, `e.m::<A>(x)`).             *)
-MemberOperator = "." , Identifier , [ [ "::" , TypeArguments ] , CallOperator ] ;
+(* NOT IN CORE v1: the alternative of MemberOperator with               *)
+(* TypeArguments (a generic method, `e.m::<A>(x)`). A "::" or a         *)
+(* RecordBody in the PathTail of a MemberOperator needs an import       *)
+(* qualifier before the ".": `q.E::A(x)`, `q.S { f: e }`.               *)
+MemberOperator = "." , Identifier , ( PathTail | "::" , TypeArguments , CallOperator ) ;
 
 CallOperator = "(" , [ ArgumentList ] , ")" ;
 ArgumentList = Expression , { "," , Expression } , [ "," ] ;
 
 (* Index. `t[i, j]` indexes a tensor by several axes; an array takes   *)
 (* one item. `a[s:e:k]` is a slice. An omitted s is 0, an omitted e is *)
-(* the length of the axis, and an omitted k is 1 (language.md, "Tuple  *)
-(* index"). The grammar has no range index: `a[1..3]` is not derived.  *)
+(* the length of the axis, and an omitted k is 1; all three are        *)
+(* constant expressions (language.md, "Tuple index"). The grammar has  *)
+(* no range index: `a[1..3]` is not derived.                           *)
 IndexOperator = "[" , IndexItem , { "," , IndexItem } , [ "," ] , "]" ;
 IndexItem = Expression , [ SliceTail ]
           | SliceTail
@@ -457,7 +468,8 @@ PrimaryExpression = Literal
 (* head of if, while, for and match, an identifier followed by "{"      *)
 (* starts the Block, and a record literal there is written in           *)
 (* parentheses.                                                         *)
-NamePath = Identifier , [ "::" , Identifier ] , [ CallOperator | RecordBody ] ;
+NamePath = Identifier , PathTail ;
+PathTail = [ "::" , Identifier ] , [ CallOperator | RecordBody ] ;
 RecordBody = "{" , [ FieldInit , { "," , FieldInit } , [ "," ] ] , "}" ;
 FieldInit = Identifier , ":" , Expression ;
 
@@ -467,7 +479,9 @@ ParenExpression = "(" , [ Expression , [ "," , [ ExpressionList ] ] ] , ")" ;
 ExpressionList = Expression , { "," , Expression } , [ "," ] ;
 
 (* `[a, b]` lists the elements; `[v; n]` holds n copies of one         *)
-(* evaluation of v, with n an integer literal or a const name.          *)
+(* evaluation of v, with n an integer literal or a const name; v is no  *)
+(* handle, and a struct value is one (types.md, "Fixed-array literal    *)
+(* cardinality").                                                       *)
 ArrayExpression = "[" , [ Expression , ( ";" , ArrayLength | { "," , Expression } , [ "," ] ) ] , "]" ;
 
 (* "tensor" directly followed by "(" is always the constructor. *)
