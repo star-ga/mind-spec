@@ -68,7 +68,8 @@ for an enum (`A::V`), and for the result type of `main`. An alias that leads bac
 Implementations MAY extend the set of primitive types but MUST document the extensions.
 
 A struct holds itself when the type of one of its fields is the struct itself, or a type that holds a value of it:
-an array type `[S; n]` of it, a tuple type with an element of it, `Option` or `Result` with it as a type
+an array type `[S; n]` of it (also of the length 0),
+a tuple type with an element of it, `Option` or `Result` with it as a type
 argument, or another struct whose fields hold it (`struct N { next: N, }`, or
 `struct A { b: B, }` with `struct B { a: A, }`). A field of the type `Vec<S>` or `Map<K, S>` does not hold a value of
 `S`, because a container is a reference ([Records and containers](./memory.md#records-and-containers)):
@@ -296,7 +297,8 @@ Implementations MUST support bidirectional type inference:
 - Expressions without annotations are checked by propagating expected types from their context.
 - When inference fails, diagnostics MUST include the expression span and the conflicting types.
 - Generic functions MUST infer type parameters when sufficient information is available. Otherwise
-  the caller MUST provide explicit type arguments.
+  the call MUST be refused with [`E2003`](./errors.md#e2003-cannot-infer-type), because a call of a function has no
+  type-argument list ([Field access and method calls](./language.md#field-access-and-method-calls)).
 
 Inference relies on unification with occurs checks. Implementations SHOULD emit informative error
 messages when inference requires additional annotations.
@@ -487,14 +489,20 @@ A compatible `Vec<T>` value or array literal MAY be passed to `&[T]` or
 `&mut [T]` parameters. Both use the existing `std.vec` Option-C vector
 handle layout, an opaque handle to the `[addr, len, cap]` record. A mutable
 slice parameter accepts a `Vec<T>` value or a mutable slice value; a
-read-only parameter also accepts a mutable slice value. Read-only slices
+read-only parameter also accepts a mutable slice value. An argument is compatible and
+proven when its static type is `Vec<T>` or a slice type with the element type `T` of the
+parameter, whatever expression made the value, or when it is an array literal whose elements
+have the type `T`. Read-only slices
 permit indexing, the method `s.get(i)`, which gives the element `i` with the same
 [defined stop](./memory.md#the-defined-stop) as `s[i]`, the method `s.len()`, which
 gives the length, and a `for` loop over the elements (`for x in xs { }`). Mutable slices add indexed
 assignment and `set`; ownership operations such as `push`, `free`, and
 capacity access are unavailable through either slice form. A parameter of the
 type `&mut [T]` gives the right to store through it with no `let mut`. The place that the
-caller passes to it MUST have a root that is declared with `let mut`, or be a mutable slice. Inferred aliases
+caller passes to it MUST have a root that is declared with `let mut`, or be a mutable slice.
+A container whose root is not declared with `let mut` MUST be refused as this argument with
+[`E2402`](./errors.md#e2402-invalid-target-of-a-change); an array literal makes a new container and needs no
+`let mut`. Inferred aliases
 retain their slice capabilities across branches, loop iterations, and loop
 transfers, including `break` and `continue` paths.
 
