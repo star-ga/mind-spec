@@ -99,12 +99,11 @@ Field = Identifier , ":" , Type ;
 
 (* Trait declarations *)
 (* NOT IN CORE v1: the [ TypeParameters ] and [ ":" , TraitBounds ]     *)
-(* parts of TraitDeclaration. The written form of a TraitItem has its   *)
-(* ";"; a parser also reads it without the ";" (language.md,            *)
-(* "Statement separators").                                             *)
+(* parts of TraitDeclaration. The ";" of a TraitItem may be missing; a  *)
+(* formatter writes it (language.md, "Statement separators").           *)
 TraitDeclaration = "trait" , Identifier , [ TypeParameters ] , [ ":" , TraitBounds ] , "{" , { TraitItem } , "}" ;
 
-TraitItem = FunctionSignature ;
+TraitItem = "fn" , Identifier , "(" , [ ParameterList ] , ")" , [ "->" , Type ] , [ ";" ] ;
 FunctionSignature = "fn" , Identifier , "(" , [ ParameterList ] , ")" , [ "->" , Type ] , ";" ;
 
 (* Trait implementation: the bodies of the methods of one trait for one *)
@@ -239,7 +238,12 @@ Statement = LetStatement
 
 (* "mut" makes every name of the pattern a mutable binding         *)
 (* (language.md, "Bindings and assignment").                       *)
-LetStatement = "let" , [ "mut" ] , Pattern , [ ":" , Type ] , "=" , Expression , ";" ;
+LetStatement = "let" , [ "mut" ] , Pattern , [ ":" , Type ] , "=" , ( Expression | ClosureExpression ) , ";" ;
+
+(* NOT IN CORE v1: ClosureExpression, one capture and one parameter. It *)
+(* stands only behind `let f =`, with a name for the pattern, no "mut"  *)
+(* and no type (language.md, "Bindings and assignment").                *)
+ClosureExpression = "|" , Identifier , ";" , Identifier , ":" , Type , "|" , "->" , Type , Block ;
 
 (* Patterns. `p | q` tries the alternatives from left to right, and    *)
 (* each alternative binds the same names with the same types; there is *)
@@ -501,7 +505,7 @@ ForExpression = "for" , Pattern , "in" , Expression , [ ( ".." | "..=" ) , Expre
 (* else its type is unit.                                              *)
 LoopExpression = "loop" , Block ;
 
-(* NOT IN CORE v1: FunctionExpression (closures, function values).     *)
+(* NOT IN CORE v1: FunctionExpression (function values).               *)
 FunctionExpression = "fn" , "(" , [ ParameterList ] , ")" , [ "->" , Type ] , Block ;
 
 (* The postfix cast `e as T` is CastExpression above.          *)

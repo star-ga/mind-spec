@@ -38,7 +38,7 @@ part of the reference implementation's executable subset (v0.10.x)**. They are f
 document may present them as shipped:
 
 - **Closures and first-class function values** — no closure beyond the
-  [one form](./language.md#executable-subset-status-informative) of the reference, no
+  [one form](./language.md#bindings-and-assignment) of the language, no
   higher-order functions. The compiler rejects fn-as-value use fail-loud rather than miscompiling.
   Since v0.10.3 a bare name of a function of the current module, or of a function-only
   standard-surface export, used as a value is refused with
@@ -317,7 +317,7 @@ fn load_training_data(query: String) -> Dataset {
 // Spark integration for large-scale data processing
 @spark(cluster = "analytics")
 fn batch_inference(data: SparkDataFrame) -> SparkDataFrame {
-    // Note: Closure syntax |row| is a proposed extension (not in Core v1)
+    // Note: a closure as an argument is a proposal; the language refuses it (E1105)
     data.map(|row| model.predict(row.features))
 }
 ```

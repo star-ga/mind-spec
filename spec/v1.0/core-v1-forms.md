@@ -112,7 +112,7 @@ does not change the status. A row without a mark makes no claim about the refere
 | `fn(T) -> U` as a type (DN-59; `(T) -> U` has no derivation) | Not in Core v1 |
 | `dyn Trait` as a type ([Type formation](./types.md#type-formation)) | Core v1 refuses; the code is `E1101` |
 | `fn(x: T) -> U { }` as an expression | Not in Core v1 |
-| `let f = \|n; x: i64\| -> i64 { x + n };` as a statement of the body of a function, then `f(3)`: the one closure form, with one capture (a `bool`, or an integer of a type whose values all fit `i64`) and one parameter ([Executable-subset status](./language.md#executable-subset-status-informative)) | Extension |
+| `let f = \|n; x: i64\| -> i64 { x + n };` as a statement of the body of a function, then `f(3)`: the one closure form, with one capture (a `bool`, or an integer of a type whose values all fit `i64`) and one parameter ([Bindings and assignment](./language.md#bindings-and-assignment)) | Not in Core v1 |
 | `for i in a..b { }`, `for i in a..=b { }` ([Loops](./language.md#loops), DN-47, DN-80) | Core v1; reference gap (`mindc check` accepts `for i in 0..4` and the image exits with 6, probe `c_for_range`; it refuses `for i in 0..=3` with `E1001`, probe `c_for_range_incl`) |
 | `fn f<T>(x: T) -> T { }`, `import a.b as c;` | Extension |
 | `module m;`, `impl S { }` | Extension |

@@ -73,8 +73,8 @@ Core v1 is organised into the following pillars:
 17. **Memory Model** ([`memory.md`](./memory.md)) — container records and their storage, raw memory, address
     validity, region blocks and the defined stop of a failed check.
 
-Legacy chapters such as [`lexical.md`](./lexical.md) and [`types.md`](./types.md) remain available for
-background on the broader language but are not required for Core v1 conformance.
+[`lexical.md`](./lexical.md) and [`types.md`](./types.md) are normative for Core v1 where a chapter of this list
+links to them.
 
 ## Conformance and determinism
 

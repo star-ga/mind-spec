@@ -598,8 +598,9 @@ rules:
    path `std.<name>`; the user definition MUST win.
 3. **Per-arg signature matching (Phase B).** When an imported function
    is invoked, the compiler matches arguments against the declared parameter
-   types of the imported `fn`, with `i32 ↔ i64` widening permitted for
-   integer literals.
+   types of the imported `fn` by the rules of
+   [Type of a literal](./types.md#type-of-a-literal) and
+   [Implicit change of a number type](./types.md#implicit-change-of-a-number-type).
 4. **Fall-through to loose typing.** If the imported declaration uses an
    export-block without parameter types (Phase A donor form), the call
    defaults to `ScalarI64` and MUST still resolve.
@@ -633,7 +634,8 @@ that passes a tensor where `Vec<i64>` was declared SHOULD produce a message
 of the shape "expects Vec<i64> (heap-record i64 addr), got
 Tensor<f32, [3]>". This is a diagnostic-only contract — the underlying
 compatibility check stays permissive under the Option-C heap-record
-ABI (i64 values still accept into Named struct params). The reference
+ABI (i64 values still accept into Named struct params), which is a gap of
+the reference ([`E2001`](./errors.md#e2001-type-mismatch)). The reference
 implementation ships this behaviour from mindc 0.4.4 onwards (RFC 0005
 Phase D₂a).
 

@@ -200,12 +200,13 @@ refused at check time.
 The arithmetic operators (`+`, `-`, `*`, `/`, `%` and the dotted operators) take numbers and tensors; an operand of the
 type `bool`, `unit`, a tuple type or a struct type MUST be refused at check time with
 [`E2005`](./errors.md#e2005-invalid-dtype-for-operation) (`true + 1`). The two operands of an arithmetic operator or of
-a comparison have one number type: two different number types MUST be refused at check time with
+a comparison have one type when they are numbers: two different number types MUST be refused at check time with
 [`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation), also when one of them holds every value of the other
-(`a + b` and `a < b` for an `i32` and an `i64`). A bare literal takes the type of the other operand when it fits
-([Type of a literal](./types.md#type-of-a-literal)). `==` and `!=` compare two values of one type;
-two tuples or two arrays compare element by element from index 0. `<`, `<=`, `>` and `>=` take numbers only. A
-prefix `-` on an operand of an unsigned integer type MUST be refused at check time; `0 - x` writes the wrapping
+(`a + b` and `a < b` for an `i32` and an `i64`). A bare literal there gets its type and its code by
+[Type of a literal](./types.md#type-of-a-literal): `x + 300` for a `u8` is
+[`E2408`](./errors.md#e2408-literal-out-of-range), and `y * 2` for an `f64` is `E2001`. `==` and `!=` compare two values
+of one type; two tuples or two arrays compare element by element from index 0. `<`, `<=`, `>` and `>=` take numbers
+only. A prefix `-` on an operand of an unsigned integer type MUST be refused at check time; `0 - x` writes the wrapping
 subtraction. `~e` is the bitwise complement of an integer `e` and has its type; `!` takes a `bool` only. The unary
 operators are `-`, `!` and `~`: there is no unary `+`, and Core v1 has no references, so `+x` and `&x` have no
 derivation and MUST be refused with `E1101`.
@@ -446,10 +447,10 @@ specification but are not required for Core v1 conformance.
 
 [`grammar-syntax.ebnf`](./grammar-syntax.ebnf) marks every form that is written for a later edition
 with the words "NOT IN CORE v1". Read without its marked parts, the grammar is the Core v1 grammar.
-The marked forms are: function types (`fn(T) -> U`), function expressions (closures), the type `diff T`,
-the bounds of a `trait` (`trait T: U { }`), type parameters on `struct`, `enum`, `trait` and `type`
-declarations, type arguments on user-declared types, and the type arguments of a method call
-(`e.m::<A>(x)`). A marked form is not part of Core v1: a conforming
+The marked forms are: function types (`fn(T) -> U`), function expressions (`fn(x: T) -> U { }`), the
+[closure binding](#bindings-and-assignment), the type `diff T`, the bounds of a `trait` (`trait T: U { }`), type
+parameters on `struct`, `enum`, `trait` and `type` declarations, type arguments on user-declared types, and the type
+arguments of a method call (`e.m::<A>(x)`). A marked form is not part of Core v1: a conforming
 implementation refuses it or documents it as an extension. [Core v1 forms](./core-v1-forms.md) lists the
 status of each form.
 
@@ -533,6 +534,14 @@ before the `=`, and the place
 `x` is evaluated once: in `a[f()] += 1` the call `f()` runs once. The order is that of
 [Evaluation order](#evaluation-order). The rules of `op` for the types of its operands apply.
 
+**Closure binding.** `let f = |n; x: i64| -> i64 { x + n };` (`ClosureExpression`) binds a closure with one capture,
+`n`, and one parameter, `x`, and `f(3)` calls it. It is not in Core v1 ([Core v1 scope](#core-v1-scope)); these rules
+hold for an implementation that provides it. It is a statement of the body of a function, and the parameter has another
+name than the capture; every other closure bar MUST be refused with
+[`E1105`](./errors.md#e1105-form-that-mind-writes-another-way). The capture has the type `bool` or an integer type whose
+values all fit `i64`; a capture of another type MUST be refused at check time with
+[`E2001`](./errors.md#e2001-type-mismatch).
+
 **Statement types.** `e;` evaluates `e` and discards its value; only the tail expression of a block gives the block its
 value. The body of a function has the result type of the function: `fn f() -> i64 { 2; }` and
 `fn f() -> i64 { let x = 1; }` MUST be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch). An `if`
@@ -558,8 +567,8 @@ range is not a value, so `let r = 0..4;` and `a[1..3]` have no derivation and MU
 for an index names the slice form `a[1:3]`.
 Without `..` or `..=`, the expression after `in` is an ordinary expression.
 
-A `for` loop over a container ([Records and containers](./memory.md#records-and-containers)) reads the length of
-the container one time, at the start of the loop. For each index from 0 to that length minus 1, in order, one
+A `for` loop over a container ([Records and containers](./memory.md#records-and-containers)) or a slice reads its
+length one time, at the start of the loop. For each index from 0 to that length minus 1, in order, one
 iteration binds the pattern to the element at that index. Elements that are added during the loop are not visited,
 and an element that is no longer there when its iteration starts makes the [defined stop](./memory.md#the-defined-stop)
 of an index outside the container, with [`E6001`](./errors.md#e6001-out-of-bounds-index).
@@ -651,10 +660,10 @@ refused at check time, unless `x` is an import qualifier. A generic method takes
 has no type-argument list: `id::<i64>(5)` has no derivation and MUST be refused with `E1101`; a later decision on
 generics can give it a form.
 
-A call follows only a function name, a variant path (`E::A(x)`) or a method name (`NamePath` and `MemberOperator` of
-the grammar). Core v1 has no function values, so a call of any other value has no derivation and MUST be refused with
-`E1101`, with the message "a value is not a function in this edition": `5(3)`, `f(1)(2)`, `(f)(2)` and `(x.m)(a)` are
-refused.
+A call follows only a function name, the name of a [closure binding](#bindings-and-assignment), a variant path
+(`E::A(x)`) or a method name (`NamePath` and `MemberOperator` of the grammar). Core v1 has no function values, so a call
+of any other value has no derivation and MUST be refused with `E1101`, with the message "a value is not a function in
+this edition": `5(3)`, `f(1)(2)`, `(f)(2)` and `(x.m)(a)` are refused.
 
 ## Record literals
 
@@ -731,8 +740,8 @@ after a `return`, after a loop exit, after an `assert` and after an `ExpressionS
 `BlockLikeStatement` and a `defer` statement take none ([Block-like statements](#block-like-statements)). Every `match`
 arm ends with `,`, the last arm too (`MatchArm`). An item that does not end with a block (`type`, `const`, `import`,
 a function signature) ends with `;`, and an item that ends with `}` takes none. The one written form of a method
-signature in a `trait` has its `;`, and a formatter writes it; an implementation MUST also read such a signature without
-its `;`. For every other separator, checking and building MUST
+signature in a `trait` has its `;`, and a formatter writes it; an implementation MUST also accept such a signature
+without its `;`. For every other separator, checking and building MUST
 refuse a source in which one of these separators is missing, with `E1103` at the point where the separator belongs:
 `let x = 1` followed by a line `return x;`, `return x }`, `break }`, `import std.vec` with no `;` and `const K = 1` with
 no `;` are refused. A missing separator has no meaning in the language. A `;` that stands where no statement and no
@@ -744,7 +753,7 @@ a syntax fault and not as a difference of format.
 has the type `bool`. A second form such as `assert(c, "m");` is not an assertion with a message; the grammar reads it
 as an `assert` of one parenthesised tuple, which is not a `bool`, and it MUST be refused at check time.
 
-A source formatter MAY read a source in which such a separator is missing and write it with the
+A source formatter MAY read a source in which one of these other separators is missing and write it with the
 separator. That reading is a repair of the text that the formatter does before it writes the strict form;
 it does not make the source without the separator a program of the language, and a checker or a build
 MUST NOT accept that source.
@@ -800,13 +809,13 @@ fn f();` has no derivation, and an ABI string other than `"C"` MUST be refused w
 The initializer of a `const` is a constant expression with no call: `const K: i64 = f();` MUST be refused at check
 time with [`E2001`](./errors.md#e2001-type-mismatch).
 
-A module has one namespace for its items of every kind; the parameters of a function, the fields of a struct and the
-variants of an enum each have their own list. A second declaration of a name in one of them MUST be refused with
-`E2720` at the second declaration, and the message names the first: two functions `f`, a struct and a function with
-one name, two parameters with one name and two variants with one name are refused. Every type name MUST resolve; an
-unknown type name MUST be refused with [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner), with at most
-one hint, chosen by a fixed rule (the least edit distance, then the source order), and no further diagnostic follows
-from it.
+A module has one namespace for its items of every kind; the parameters of a function, the fields of a struct, the
+variants of an enum and the functions of a `trait` or an `impl` block each have their own list. A second declaration of
+a name in one of them MUST be refused with `E2720` at the second declaration, and the message names the first: two
+functions `f`, a struct and a function with one name, two parameters with one name and two variants with one name are
+refused. Every type name MUST resolve; an unknown type name MUST be refused with
+[`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner), with at most one hint, chosen by a fixed rule (the
+least edit distance, then the source order), and no further diagnostic follows from it.
 
 `.` follows a value or a module, and `::` follows a type: `q.f()` calls the member `f` of the module `q`, and
 `E::A` names a variant of the type `E`. `::` after a module MUST be refused with
@@ -872,11 +881,8 @@ documentation MUST NOT present these as complete:
   general parametric-polymorphism surface (no multi-parameter generics, no user-defined generic
   containers such as a user-defined `Table<K, V>`); trait bounds in a type-parameter list are specified in
   [Types](./types.md) but not implemented.
-- **Closures / first-class functions**: **one form only**, as an extension. A `let` that is a statement of the body
-  of a function may bind a closure with one capture and one parameter, `let f = |n; x: i64| -> i64 { x + n };`, and
-  `f(3)` calls it. The captured name has the type `bool` or an integer type whose values all fit `i64`, and the
-  parameter has another name. Every other closure is refused with
-  [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way). Function values and
+- **Closures / first-class functions**: **one form only**, the [closure binding](#bindings-and-assignment), as an
+  extension. Function values and
   higher-order functions are future extensions (see
   [Future Extensions](./future-extensions.md)); the compiler rejects fn-as-value use fail-loud. Since
   v0.10.3 a bare name of a function of the current module, or of a function-only
@@ -885,8 +891,9 @@ documentation MUST NOT present these as complete:
   entry for its limit.
 - **Traits**: static traits (`trait` declarations and `impl Trait for Type`) are checked and lowered on the MLIR path;
   the native backend refuses them. `dyn Trait` is not a form of the language ([Types](./types.md#traits-and-generics)).
-- **Slices**: stubbed; byte-level work goes through the `std.string`/`std.vec` heap records and the
-  byte-precise intrinsics.
+- **Slices**: a bounded call boundary for `&[T]` and `&mut [T]`
+  ([Slice call implementation boundary](./types.md#slice-call-implementation-boundary)); byte-level work goes through
+  the `std.string`/`std.vec` heap records and the byte-precise intrinsics.
 - **Collections**: `Vec<T>`, `Map<K, V>` and `String` are container records that change in place
   ([Memory model](./memory.md#records-and-containers)); `std.map` is insert-only (no removal) — see
   [Standard Library](./stdlib.md#four-pure-mind-modules) for the precise shipped surface, which is smaller than a

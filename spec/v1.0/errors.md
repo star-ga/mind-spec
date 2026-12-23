@@ -268,7 +268,8 @@ trigger of `E1107` and the trigger of `E1103` both fit one fault, as in `a = b =
 
 ### E1103: Missing separator
 - **Trigger**: a `;` or a `,` that the grammar requires is missing: after a `let`, a `return`, a loop exit or an
-  expression statement, after a match arm, between fields, arguments or items
+  expression statement, after a match arm, between fields, arguments or items, but not after a method signature in a
+  `trait`
   ([Statement separators](./language.md#statement-separators))
 - **Required context**: the insertion point (the end of the previous token), the separator and the found token
 - **Example**: ``E1103: insert `;` after `1` at line 2, column 14``
@@ -312,7 +313,7 @@ trigger of `E1107` and the trigger of `E1103` both fit one fault, as in `a = b =
 | `use a.b;` where an item can start | `import a.b;` | Core v1 refuses | EXACT | with the format check, `mindc check` reports a format drift (`fmt::drift`) at 1:1 for `use std.vec;` and `use std::vec;`, and `mindc fmt` writes `import std.vec;`, which passes the check (`e5_use_dot`, `e5_use_colon`, `e5_import`); with `--no-fmt --no-lint` the check accepts the `use` line, and the image exits with 0 (`e4_h_use`) |
 | A macro call `name!(...)`: `println!("x")`, `vec![1, 2]`, `assert!(c)` | the function call `println("x")`, the array literal `[1, 2]`, the statement `assert c;` ([Macros](./language.md#macros-are-not-part-of-the-language-informative)) | Core v1 refuses | EXACT | refused with `E1001`, "macro invocation `vec!` is not supported; MIND has no macros" (`e4_h_macro_vec`, `e4_h_macro_println`) |
 | A reference type `&T` or `&mut T` where `T` is not a slice type: `fn f(x: &i64)` | the type `T`: Core v1 has no references, and a value is passed by value; the slice types `&[T]` and `&mut [T]` are an extension ([Slice call implementation boundary](./types.md#slice-call-implementation-boundary)) | Core v1 refuses | NONE | accepted; the native build refuses `&i64` and `&mut i64` with `lane.type.reference` (`e4_h_ref_type`, `e4_h_ref_mut`) |
-| A closure bar `\|x: i64\| x + 1` | a function item `fn`; Core v1 has no function values. The one closure form of the [implementation status](./language.md#executable-subset-status-informative) is an extension | Core v1 refuses | NONE | refused with `E1001`, "expected ';', found Some(':')" (`e4_h_closure`) |
+| A closure bar `\|x: i64\| x + 1` | a function item `fn`; Core v1 has no function values. The one closure form of [Bindings and assignment](./language.md#bindings-and-assignment) is an extension | Core v1 refuses | NONE | refused with `E1001`, "expected ';', found Some(':')" (`e4_h_closure`) |
 | `if let P = e { B }` | `match e { P => { B }, _ => { }, }` | Core v1 refuses | EXACT | refused with `E1001`, "expected '{', found Some('S')" (`e4_h_if_let`) |
 | The postfix question mark: `?` directly after an operand (`g()?`) | `match e { Ok(v) => v, Err(x) => return Err(x), }`, and the same with `Some` and `None` for an `Option` | Core v1 refuses | NONE | accepted for `g()?` on a `Result<i64, i64>`; the native build refuses it with `lane.type.generic` (`e4_h_question`) |
 | An inherent impl block `impl S { fn get(s: S) -> i64 { } }` | functions at module level, `fn get(s: S) -> i64` | Extension ([Core v1 Forms](./core-v1-forms.md)); not `E1105` | NONE | refused with `E1001`, "expected `for` in `impl Trait for Type`" (`e4_h_impl`) |
@@ -347,12 +348,13 @@ Type errors occur during type checking and type inference.
 - **Trigger**: Expression has type that doesn't match expected type
 - **Required context**: expression location, expected type, actual type
 - **Example**: `E2001: Type mismatch at line 15, column 10: expected 'f32', found 'i32'`
-- **Number types**: a change between two number types that can lose a value or its form, without `as`, at a place with a
-  written type; the message names both types
-  ([Implicit change of a number type](./types.md#implicit-change-of-a-number-type))
+- **Number types**: a change between two number types without `as` that the table of
+  [Implicit change of a number type](./types.md#implicit-change-of-a-number-type) does not list, at one of the places
+  of that section; the message names both types
 - **Also**: a condition that is not a `bool` (`if 5 { }`); a pattern that does not fit its value, at every pattern
   site (`let (a, b, c) = (1, 2);`, DN-36); a block-like statement that is not the tail and whose type is not `unit`;
-  a `const` initializer that is not a constant expression; an array repeat `[v; n]` whose `v` is a handle
+  a `const` initializer that is not a constant expression; an array repeat `[v; n]` whose `v` is a handle; a capture
+  of a [closure binding](./language.md#bindings-and-assignment) of another type than the ones that it allows
 
 ### E2002: Unresolved name or qualified owner
 - **Trigger**: reference to an undeclared variable, or to a qualified type or
@@ -381,7 +383,7 @@ Type errors occur during type checking and type inference.
 - **Also**: the names `usize` and `isize` (fix `u64` or `i64`); `.` after a type, where `::` follows a type
   ([Module level](./language.md#module-level)); `::` after a module is
   [`E2731`](#e2731-path-separator-after-a-module); a qualified spelling of a predeclared variant (`Option::Some(1)`,
-  fix `Some(1)`).
+  fix `Some(1)`); a type alias that leads back to its own name ([Type formation](./types.md#type-formation)).
 - **Suggestions**: at most one, chosen by a fixed rule: a name in scope at that place at an edit distance of 2 or
   less, the least distance first, then the first in source order. No further diagnostic follows from the
   unresolved name.
@@ -486,7 +488,8 @@ Type errors occur during type checking and type inference.
   unsupported layout or missing provenance; and a source span. The compiler
   refuses before artifact emission.
 - **Location**: the first character of the value at fault: the argument, the returned value, the initializer or the
-  assigned value.
+  assigned value. Where a declaration is at fault, the location is the name of the parameter, or of the function for
+  its result type.
 
 ### E2033: Borrowed slice capability violation
 
@@ -498,8 +501,9 @@ Type errors occur during type checking and type inference.
   operation being attempted, and its source span. A declared slice return may
   preserve a compatible slice capability. The compiler preserves borrowed
   capabilities through branch and loop joins.
-- **Location**: the first character of the value at fault, also when it stands inside a tuple or an array literal. A
-  struct field holds no value; there the location is the name of the field.
+- **Location**: the first character of the value at fault, also when it stands inside a tuple or an array literal; for
+  a store and a method call it is the slice, `xs` in `xs[0] = 5;` and in `xs.push(5);`. A struct field holds no value;
+  there the location is the name of the field.
 
 The reference checker does not provide general lifetime inference or mutable-alias
 exclusivity analysis; those guarantees remain future work.
@@ -529,7 +533,8 @@ exclusivity analysis; those guarantees remain future work.
   this rule. The reference resolves module-local `type` aliases when it builds
   the element types of struct fields; a destination whose element type is
   written as an alias elsewhere, such as in a parameter annotation, is
-  classified by its written spelling and is admitted. The reference runs the
+  classified by its written spelling and is admitted, which is a gap of the
+  reference ([Type formation](./types.md#type-formation)). The reference runs the
   check only in builds with the `std-surface` feature, which is a default
   feature. An indexed destination whose array, fixed-array or slice type the
   checker cannot establish is not checked, and the check runs only inside
@@ -745,8 +750,9 @@ exclusivity analysis; those guarantees remain future work.
 
 ### E2409: Callee is not a function
 
-- **Trigger**: a call `x(args)` whose name `x` resolves to a value that is not a function, such as a binding or a
-  parameter (`let f = 1; f(2)`); Core v1 has no function values
+- **Trigger**: a call `x(args)` whose name `x` resolves to a value that is neither a function nor a
+  closure ([Bindings and assignment](./language.md#bindings-and-assignment)), such as a parameter or the binding in
+  `let f = 1; f(2)`; Core v1 has no function values
 - **Required context**: the name, what it resolves to, and the location of the call
 - **Example**: ``E2409: `f` is a value of the type `i64`, not a function, at line 2, column 12``
 
@@ -819,7 +825,8 @@ exclusivity analysis; those guarantees remain future work.
 ### E2720: Duplicate name
 
 - **Trigger**: a second declaration of a name in one namespace: the items of a module (all kinds together), the
-  parameters of a function, the fields of a struct, the variants of an enum ([Module level](./language.md#module-level))
+  parameters of a function, the fields of a struct, the variants of an enum, the functions of a `trait` or of an `impl`
+  block ([Module level](./language.md#module-level))
 - **Required context**: the name, the location of the second declaration, and the first as a related location
 - **Example**: `E2720: 'f' is declared twice; the first declaration is at line 1, column 4, at line 3, column 4`
 

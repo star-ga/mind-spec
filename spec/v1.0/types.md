@@ -34,9 +34,10 @@ The following forms are part of the core language:
   type of one element. `(T)` is not a type and MUST be refused with `E1101`, and the message names `T` and `(T,)`:
   `let t: (i64) = (5,);` is refused. The unit type is written `unit` only; `()` is the unit value, and `fn f() -> ()`
   has no derivation.
-- **The type `array<T>`**: a sequence of values of the type `T`, with no length in the type. An array literal gives a
-  value of it. It is not `Vec<T>`: there is no implicit change between the two, and a mismatch MUST be refused at check
-  time with [`E2001`](./errors.md#e2001-type-mismatch).
+- **The type `array<T>`**: a sequence of values of the type `T`, with no length in the type. It is not
+  `Vec<T>`: there is no implicit change between the two, and a mismatch MUST be refused at check time with
+  [`E2001`](./errors.md#e2001-type-mismatch). An array literal gives a value of the type that its context expects:
+  `[T; n]`, `array<T>`, `Vec<T>` or `Tensor<D, S>`. With no expected type it is a `[T; n]`.
 - **Function types**: `fn(T1, ..., Tn) -> U` *(not in Core v1; specified for a later edition)*. A type that starts
   with `(` is a tuple type, so `(i64) -> i64` is not a type.
 - **Trait objects**: none. `dyn Trait` is not a type of the language: it has no derivation and MUST be refused with
@@ -57,8 +58,10 @@ type arguments belong to the predeclared generic types `Option<T>`, `Result<T, E
 and `Tensor<D, S>`.
 
 **Type aliases.** `type A = B;` makes `A` another name of the type `B`: the two names are one type at every place
-where a type is written or compared. This holds through a chain of aliases (`type C = A;`), for a struct, and for the
-result type of `main`.
+where a type is written or compared. This holds through a chain of aliases (`type C = A;`), for a struct (`A { x: 1 }`),
+for an enum (`A::V`), and for the result type of `main`. An alias that leads back to its own name (`type A = B;` with
+`type B = A;`) names no type and MUST be refused at check time with
+[`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner).
 
 Implementations MAY extend the set of primitive types but MUST document the extensions.
 
@@ -165,7 +168,9 @@ through an `if`/`else` branch or block tail of a fixed-array return whose
 element type is an integer type. Fields whose element type is not `i64` are not
 checked by this pass, a struct declared in another source has no schema for it,
 and a fact the checker cannot prove (an unresolved identifier or a method call,
-for example) is deferred rather than rejected. The pass runs in builds with the
+for example) is deferred rather than rejected. The refusal of an element that
+[changes to `i64` without a cast](#implicit-change-of-a-number-type), such as an
+`i32`, is a gap of the reference. The pass runs in builds with the
 `std-surface` feature, which the reference compiler enables by default. The
 compiler controls are its `fixed_array_return_lengths` tests.
 
@@ -321,14 +326,19 @@ of its type. The table is the complete list of these changes.
 | `u32` | `u64`, `i64` |
 | `f32` | `f64` |
 
-The change is allowed at each place with a written type: the value of an annotated `let` or `const`, an argument of a
-call, the operand of `return` and the tail of the body, a field of a record literal, the right operand of `=`, and an
-element of an array or tuple literal or the payload of a variant when the type of that element or payload is written.
-Its value is the value of the [cast](./language.md#casts) `e as T`. When an `if`, a `match` or a block stands at one of
-these places, the rule applies to each value that it can give.
+The change is allowed at each of these places: the value of an annotated `let` or `const`, an argument of a call whose
+parameter has a number type, the element that `push` or `set` gives to a container, the operand of `return` and the tail
+of the body, a field of a record literal, the right operand of `=`, and an element of an array or tuple literal or the
+payload of a variant when the type of that element or payload is written. Its value is the value of the
+[cast](./language.md#casts) `e as T`. When an `if`, a `match` or a block stands at one of these places, the rule applies
+to each value that it can give.
 
 At these places every other change between two number types needs `as` and MUST be refused at check time with
-[`E2001`](./errors.md#e2001-type-mismatch), and the message names both types. This covers a narrower type, another
+[`E2001`](./errors.md#e2001-type-mismatch), and the message names both types. Where the trigger of a narrower code fits
+([`E2026`](./errors.md#e2026-numeric-scalar-used-as-a-known-struct),
+[`E2032`](./errors.md#e2032-unsupported-slice-call-abi),
+[`E2036`](./errors.md#e2036-non-integer-value-stored-into-a-narrow-integer-element),
+[`E2408`](./errors.md#e2408-literal-out-of-range)), that code holds. This covers a narrower type, another
 sign at one width, `u64` to `i64`, a signed type to an unsigned one, an integer to a floating-point type (also `i32`
 to `f64`, which holds every value), a floating-point type to an integer, and `f64` to `f32`: for an `x` of the type
 `i64`, `let y: i32 = x;` is refused and `let y: i32 = x as i32;` is valid. An operator is not one of these places
@@ -506,10 +516,10 @@ yet shipped conformance artifacts.
 > types** (a bounded slice — no multi-parameter generics, no generic containers, no trait
 > bounds). The checker reads `trait` declarations and `impl Trait for Type` blocks, the MLIR path lowers
 > a call of their methods to a direct call, and the native backend refuses them. **Not shipped:**
-> closures beyond [one form](./language.md#executable-subset-status-informative) and first-class function values. See
+> closures beyond [one form](./language.md#bindings-and-assignment) and first-class function values. See
 > [Future Extensions](./future-extensions.md#deferred-core-language-features) for the roadmap.
 
-Static traits are part of the language: a `trait` declares method signatures, `impl Trait for Type`
+Static traits are part of Core v1: a `trait` declares method signatures, `impl Trait for Type`
 (`ImplDeclaration` of [`grammar-syntax.ebnf`](./grammar-syntax.ebnf)) gives their bodies for one type, and the type
 of the receiver selects the method at check time. There are no trait objects: `dyn Trait` is not a form of the
 language.
@@ -524,7 +534,8 @@ language.
   spells, so `fn f<T>(x: T) -> T where T: Numeric` has no derivation.
 - A method call gives a generic method its type arguments with `e.m::<A>(x)` (`MemberOperator`).
 
-Trait resolution strategies are implementation-defined but MUST respect lexical scoping. The reference
+Trait resolution MUST respect lexical scoping. A call `p.m()` for which two traits that the type of `p` implements
+declare `m` MUST be refused at check time. The reference
 implementation uses a Rust-level trait-based plugin architecture internally for backend selection;
 this is an implementation detail, not a MIND-language trait feature.
 

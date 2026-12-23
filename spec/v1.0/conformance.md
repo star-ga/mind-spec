@@ -144,6 +144,10 @@ with a narrow element type (`97c0d273`, `74004786`). For example,
 `fn f() -> u8 { return 300 }` evaluates to 44 and
 `fn g() -> i32 { return 50000 * 50000 }` to -1794967296; the compiler test
 `evaluator_declared_width` records these as the compiled artifact's values.
+By this specification such a change needs `as`
+([Implicit change of a number type](./types.md#implicit-change-of-a-number-type)):
+`return 300;` for a `u8` is refused with
+[`E2408`](./errors.md#e2408-literal-out-of-range), and `return 300 as u8;` gives 44.
 Declarations of other types, including `i64`, `u64`, floating-point types and
 `bool`, pass through unchanged. A value that cannot be materialised at a
 declared narrow width, such as a string bound to a `u8` binding, is refused with
