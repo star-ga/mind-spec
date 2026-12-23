@@ -67,9 +67,8 @@ shipped by the reference implementation.
   - Surface spellings: `assert cond, "message"` (the message operand of the Core v1
     `AssertStatement` production in
     [`grammar-syntax.ebnf`](./grammar-syntax.ebnf)) and the parenthesised
-    `assert(cond, "message")`. The parenthesised spelling is an additive form
-    targeted for specification 1.7.0 (reference compiler commit `487dd5c7`,
-    released in v0.10.3); this does not declare that specification release.
+    `assert(cond, "message")`. Both are valid and mean the same; a source
+    formatter writes `assert cond, "message";`.
   - Aborts execution if `condition` is `false` (the [defined stop](./memory.md#the-defined-stop)), and the
     diagnostic SHOULD surface `message`
   - In the parenthesised spelling, a pair whose second element is a string
@@ -111,28 +110,44 @@ shipped by the reference implementation.
   > the published v0.10.2 artifact.
 
 - **`panic(message: String) -> !`**
-  - Terminates execution immediately with the given message
-  - Return type `!` (never) indicates this function does not return
+  - Makes the [defined stop](./memory.md#the-defined-stop), whose diagnostic holds `message`
+  - Return type `!` (never) indicates this function does not return: a call as a statement diverges
+    ([Bindings and assignment](./language.md#bindings-and-assignment))
   - Message MUST be surfaced to the user/host environment
 
 - **`unreachable() -> !`**
   - Marks code paths that MUST NOT be reached
-  - If reached, produces a panic with diagnostic "entered unreachable code"
+  - If reached, makes the defined stop with the diagnostic "entered unreachable code"
+  - A call as a statement diverges, as a call of `panic`
 
 ### Pattern matching support
 
 - **`Option<T>::is_some() -> bool`**
 - **`Option<T>::is_none() -> bool`**
-- **`Option<T>::unwrap() -> T`** (panics if None)
+- **`Option<T>::unwrap() -> T`** (makes the [defined stop](./memory.md#the-defined-stop) on `None`)
+- **`Option<T>::expect(message: String) -> T`** (as `unwrap`; the diagnostic of the stop holds `message`)
 - **`Option<T>::unwrap_or(default: T) -> T`**
 - **`Result<T, E>::is_ok() -> bool`**
 - **`Result<T, E>::is_err() -> bool`**
-- **`Result<T, E>::unwrap() -> T`** (panics if Err)
+- **`Result<T, E>::unwrap() -> T`** (makes the defined stop on `Err`)
+- **`Result<T, E>::expect(message: String) -> T`** (as `unwrap`; the diagnostic of the stop holds `message`)
 - **`Result<T, E>::unwrap_or(default: T) -> T`**
 
 ## `math` module
 
 Scalar mathematical functions. When applied to tensors, these operate elementwise.
+
+On a number each function of this module is also a method, with the number as the first argument: `5.abs()` is `abs(5)`,
+and `x.max(y)` is `max(x, y)`.
+
+These rules hold for the functions of this module and of the [`tensor` module](#tensor-module):
+
+- An argument of a dtype that the function does not support, such as an integer for a parameter `T: Float`, MUST be
+  refused at check time with [`E2005`](./errors.md#e2005-invalid-dtype-for-operation).
+- Two arguments of two dtypes for two parameters of one type `T`, as in `max(a, b)`, `dot`, `matmul` and `conv2d`, MUST
+  be refused at check time with [`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation).
+- Where a function gives NaN, the bits are those of the [canonical NaN](./types.md#canonical-nan) wherever they can be
+  seen.
 
 ### Basic arithmetic
 
@@ -147,13 +162,19 @@ Scalar mathematical functions. When applied to tensors, these operate elementwis
   - Supported dtypes: i32, i64, f32, f64
 
 - **`min<T: Ord>(a: T, b: T) -> T`**
-  - Minimum of two values
-  - For tensors: elementwise minimum with broadcasting
+  - Minimum of two values in the total order of [`determinism.md`](../../determinism.md): -0.0 is below 0.0, and NaN
+    comes last. `min(NaN, 1.0)` is 1.0, in both orders of the arguments
+  - For tensors: elementwise minimum, with no broadcasting; two shapes MUST be refused at check time with
+    [`E3015`](./errors.md#e3015-plain-operator-on-two-shapes) ([Elementwise binary](./shapes.md#elementwise-binary))
+  - The second argument decides which `min` a call means: with a list of axes, as in `min(t, [0])`, it is the
+    [reduction](#reductions)
   - Not differentiable (discontinuous gradient at a=b)
 
 - **`max<T: Ord>(a: T, b: T) -> T`**
-  - Maximum of two values
-  - For tensors: elementwise maximum with broadcasting
+  - Maximum of two values in the order of `min`: `max(NaN, 1.0)` is the [canonical NaN](./types.md#canonical-nan), in
+    both orders of the arguments
+  - For tensors: elementwise maximum, with no broadcasting; two shapes MUST be refused as for `min`
+  - The second argument decides as for `min`: `max(t, [0])` is the [reduction](#reductions)
   - Not differentiable (discontinuous gradient at a=b)
 
 ### Exponential and logarithmic
@@ -264,9 +285,14 @@ Tensor construction, manipulation, and linear algebra operations.
 
 The signatures of this module use a short notation: `Tensor<T>` is a tensor of the dtype `T` with a shape that the
 signature does not name, and `[i64]` is a list of dimensions. A tensor type in a source writes both arguments, the
-dtype and the shape: `Tensor<f32, [2, 3]>` ([The tensor type](./shapes.md#the-tensor-type)).
+dtype and the shape: `Tensor<f32, [2, 3]>` ([The tensor type](./shapes.md#the-tensor-type)). A call gives each argument
+by its position and with no name; a parameter with a default after `=` may be left out together with all that follow it.
 
 ### Construction
+
+The dtype is an argument at its position, as in `zeros([2], i64)`. When it is left out, the expected type gives it:
+`let t: Tensor<i64, [2]> = zeros([2]);` makes `i64` elements. The default `f32` holds only when nothing else gives the
+dtype.
 
 - **`zeros(shape: [i64], dtype: DType = f32) -> Tensor<dtype>`**
   - Creates tensor filled with zeros
@@ -358,16 +384,19 @@ These functions map directly to IR operations from ir.md#shape-manipulation:
   - Divides by product of reduced dimension extents; no value over an [empty axis](./ir.md#empty-axes)
 
 - **`max(input: Tensor<T>, axes: [i64] = all, keepdims: bool = false) -> Tensor<T>`**
-  - Element-wise maximum over specified axes; no value over an [empty axis](./ir.md#empty-axes)
+  - Maximum over specified axes, in the order of [`max`](#basic-arithmetic) on two values; no value over an
+    [empty axis](./ir.md#empty-axes)
   - Not differentiable (use softmax for differentiable approximation)
 
 - **`min(input: Tensor<T>, axes: [i64] = all, keepdims: bool = false) -> Tensor<T>`**
-  - Element-wise minimum over specified axes; no value over an [empty axis](./ir.md#empty-axes)
+  - Minimum over specified axes, in the order of [`min`](#basic-arithmetic) on two values; no value over an
+    [empty axis](./ir.md#empty-axes)
   - Not differentiable
 
 - **`prod(input: Tensor<T>, axes: [i64] = all, keepdims: bool = false) -> Tensor<T>`**
   - Product of elements over specified axes; gives 1 over an [empty axis](./ir.md#empty-axes)
-  - Differentiable: gradient computed via quotient rule
+  - Differentiable: the gradient uses the product of the other elements and no quotient, so it is right when an element
+    is 0 ([Reductions](./autodiff.md#reductions))
 
 ### Linear algebra
 
@@ -381,16 +410,16 @@ These functions map directly to IR operations from ir.md#shape-manipulation:
   - Both inputs MUST have rank ≥ 2
 
 - **`conv2d(input: Tensor<T>, filter: Tensor<T>, strides: [i64] = [1, 1], padding: Padding = Valid) -> Tensor<T>`**
-  - Semantics: ir.md#linear-and-tensor-algebra Conv2d
+  - Semantics: ir.md#linear-and-tensor-algebra Conv2d; the filter is not flipped
   - Input format: NHWC
   - Filter format: HWCF
-  - Padding: Valid, Same, or Custom
+  - Padding: one of the bare names `Valid` and `Same`, or `Custom`; an odd pad of `Same` goes to the end (bottom, right)
 
 ### Activation functions
 
 - **`relu(input: Tensor<T>) -> Tensor<T>`**
   - Semantics: ir.md#activation-and-elementwise-unary-operations Relu
-  - Rectified linear unit: `max(0, x)`
+  - Rectified linear unit: `x` where `x` is greater than 0, else 0
   - Differentiable: gradient is 1 for x>0, 0 otherwise
 
 - **`sigmoid(input: Tensor<T>) -> Tensor<T>`**
@@ -443,7 +472,7 @@ Minimal console I/O for debugging.
 
 - **`print<T: Display>(value: T) -> unit`**
   - Writes value to stdout without trailing newline
-  - Formatting determined by Display trait
+  - The table below gives the bytes
 
 - **`println<T: Display>(value: T) -> unit`**
   - Writes value to stdout with trailing newline
@@ -455,8 +484,21 @@ Minimal console I/O for debugging.
   - Writes value to stderr with trailing newline
 
 - **`debug<T: Debug>(value: T) -> unit`**
-  - Writes debug representation to stdout
+  - Writes debug representation to stdout without trailing newline
+  - Writes the bytes that `print` writes, but a `String` in double quotes and with the escapes of a string literal
+    ([String escapes](./language.md#string-escapes)): `debug("a")` writes `"a"`
   - Shows internal structure (tensors show shape, dtype, and values)
+
+The four print functions write these bytes. The trailing newline of `println` and `eprintln` is one LF (`0x0A`).
+
+| Value | Bytes |
+| --- | --- |
+| an integer | the decimal digits with no leading zero, after a `-` when the value is below 0: `-5` |
+| a `bool` | `true` or `false` |
+| a `String` | the bytes of the string, with no quotes |
+| a finite `f32` or `f64` | the shortest decimal text that reads back to the same bits of the type: `1.5`, `-0.0` |
+| an infinity | `inf` or `-inf` |
+| a NaN | `NaN`, for every NaN |
 
 ## Pure-MIND standard surface (RFC 0005, normative)
 
@@ -486,12 +528,12 @@ not an `(addr, offset)` pair:
 | Intrinsic | Signature | Purpose |
 | --- | --- | --- |
 | `__mind_alloc` | `(bytes: i64) -> i64` | Allocate `bytes` bytes, return opaque base address (`0` on failure). |
-| `__mind_realloc` | `(addr: i64, new_bytes: i64) -> i64` | Resize the region at `addr`; returned address MAY differ. `realloc(0, n)` ≡ `alloc(n)`. |
+| `__mind_realloc` | `(addr: i64, new_bytes: i64) -> i64` | Resize the region at `addr`; the old bytes stay, up to the smaller of the two sizes; returned address MAY differ. `realloc(0, n)` ≡ `alloc(n)`. |
 | `__mind_free` | `(addr: i64) -> i64` | Release the region at `addr`; returns `0` on success. `free(0)` is a no-op. |
 | `__mind_load_i64` | `(addr: i64) -> i64` | Load an aligned 8-byte value at the absolute address `addr`. |
 | `__mind_store_i64` | `(addr: i64, value: i64) -> i64` | Store `value` as 8 bytes at the absolute address `addr`; returns `0`. |
 | `__mind_read` | `(fd: i64, buf: i64, count: i64, offset: i64) -> i64` | POSIX `pread`-shaped; returns bytes read or `-errno`. |
-| `__mind_write` | `(fd: i64, buf: i64, count: i64, offset: i64) -> i64` | POSIX `pwrite`-shaped; returns bytes written or `-errno`. |
+| `__mind_write` | `(fd: i64, buf: i64, count: i64, offset: i64) -> i64` | POSIX `pwrite`-shaped; returns bytes written or `-errno`. An `offset` of 0 or more on a stream with no position, such as a pipe, writes nothing and gives a value below 0. |
 
 > **Additive byte-precise + width intrinsics (shipped, RFC 0005 Phase 1.6).**
 > The reference implementation also ships single-address width-precise
@@ -518,15 +560,11 @@ the reference implementation's v0.7.1 release `std-surface` is on by default,
 so this resolution is the default behaviour of a shipped `mindc`; building with
 `--no-default-features` opts back out to the low-level-only subset.
 
-- **`std.vec`** — The growable sequence `Vec<i64>` over `i64`-shaped slots. Eight-byte stride, doubling growth from an
-  initial capacity of **4** slots. A value of the type `Vec<i64>` is a
+- **`std.vec`** — The growable sequence `Vec<i64>` over `i64`-shaped slots. Eight-byte stride. An empty
+  `Vec` has the capacity 0, the first push onto it gives the capacity 4, and a push that finds every slot in use doubles
+  the capacity. An array literal of `n` elements makes a `Vec` of the capacity `n`. A value of the type `Vec<i64>` is a
   [container record](./memory.md#records-and-containers) with three `i64` fields `addr`, `len` and `cap` (Option-C
-  struct ABI). The functions: `vec_new() -> Vec<i64>`, `vec_push(v: Vec<i64>, value: i64) -> Vec<i64>`,
-  `vec_get(v: Vec<i64>, i: i64) -> i64`, `vec_set(v: Vec<i64>, i: i64, value: i64) -> i64`,
-  `vec_len(v: Vec<i64>) -> i64`, `vec_cap(v: Vec<i64>) -> i64`, `vec_addr(v: Vec<i64>) -> i64`,
-  `vec_free(v: Vec<i64>) -> i64`, `vec_zeroed(n: i64) -> i64`.
-  `vec_push` appends `value` to the record of `v` in place and returns `v`; `vec_set` replaces the element `i` and
-  returns 0; `vec_len` gives the number of elements.
+  struct ABI).
 
   > **Planned (not yet shipped).** A tail-removing `vec_pop` is on the roadmap
   > but is **not** present in the reference implementation as of v0.10.0.
@@ -534,13 +572,11 @@ so this resolution is the default behaviour of a shipped `mindc`; building with
 - **`std.string`** — UTF-8 `String` shaped as `Vec<u8>`. The type is named `String`; like every entity of the standard
   library it is available without an import, and a string literal has this type
   ([Type formation](./types.md#type-formation)). The container stores raw bytes; UTF-8 well-formedness is a documented
-  invariant the producer MUST uphold. Signatures: `string_new() -> String`,
+  invariant the producer MUST uphold. Signatures:
   `string_push_byte(s: String, b: i64) -> String` (appends the byte `b` to the record of `s` in place and returns `s`),
-  `string_len(s: String) -> i64` (the number of bytes of `s`), `string_get_byte(s: String, i: i64) -> i64`,
-  `string_slice_from(s: String, start: i64) -> String` (a new record with a copy of the bytes from `start`). The
-  reference implementation (mindc v0.10.0, `std/string.mind`) ships: `string_new`, `string_push_byte`,
-  `string_push_str`, `string_push_i`, `string_get_byte`, `string_len`, `string_cap`, `string_addr`, `string_eq`,
-  `string_slice_from`, `string_starts_with`, `string_validate_utf`. Note `string_validate_utf` is an **explicit** opt-in
+  `string_slice_from(s: String, start: i64) -> String` (a new record with a copy of the bytes from `start`). A string
+  from `string_new`, from a literal or from a slice function has the capacity 0. A push whose bytes do not fit sets a
+  capacity of 0 to 16 and then doubles the capacity until they fit. Note `string_validate_utf8` is an **explicit** opt-in
   check — there is no implicit in-band validation on push.
 
   > **Native backend (informative).** In the native backend since v0.10.4, the handle
@@ -557,15 +593,11 @@ so this resolution is the default behaviour of a shipped `mindc`; building with
   `len`, `cap`. Iteration order MUST be insertion order — this is normative
   for determinism.
 
-  A `Map<i64, i64>` value is a [container record](./memory.md#records-and-containers). Signatures:
-  `map_new() -> Map<i64, i64>`, `map_insert(m: Map<i64, i64>, key: i64, value: i64) -> Map<i64, i64>` (adds the pair
-  to the record of `m` in place and returns `m`), `map_len(m: Map<i64, i64>) -> i64` (the number of pairs of `m`),
-  `map_get(m: Map<i64, i64>, key: i64) -> i64` (gives 0 when `m` holds no
-  pair with the key; `map_contains_key` tests whether `m` holds a key). The reference implementation ships ten public
-  **free functions**: `map_new`, `map_insert`, `map_get`, `map_contains_key`, `map_len`, `map_cap`, `map_key_at`,
-  `map_value_at`, `map_get_str`, `map_contains_key_str`. `map_insert` is currently insert-at-tail (append) semantics;
-  it does not yet update an existing key's value in place. Two accessor helpers `map_keys_addr` / `map_vals_addr`
-  expose the opaque array base addresses.
+  A `Map<i64, i64>` value is a [container record](./memory.md#records-and-containers). Its capacity
+  grows as the capacity of a `Vec` does. Signature:
+  `map_insert(m: Map<i64, i64>, key: i64, value: i64) -> Map<i64, i64>` (adds the pair
+  to the record of `m` in place and returns `m`). `map_insert` is currently insert-at-tail (append) semantics;
+  it does not yet update an existing key's value in place.
 
   > **Planned (not yet shipped).** Key removal, in-place key update, and an
   > explicit free function — e.g. `map_remove`, an updating `map_insert`,
@@ -578,12 +610,73 @@ so this resolution is the default behaviour of a shipped `mindc`; building with
 - **`std.io`** — Standard-stream handles + byte I/O on the POSIX-shaped
   intrinsics. The `File` struct is a one-field record `{ fd: i64 }`. All
   errors surface as a negative return value (negated `errno`); modules MUST
-  NOT silently swallow them. The reference implementation (mindc v0.10.0,
-  `std/io.mind`) ships: `stdin`, `stdout`, `stderr`, `print_bytes`,
-  `eprint_bytes`, `read_stdin_bytes`, `file_fd`, `file_read`, `file_write`,
-  `io_isatty`, plus the ANSI/SGR escape helpers (`sgr_*`, `string_push_ansi_sgr`).
+  NOT silently swallow them.
   Path-level file operations (open/close/stat/read-to-string/directory walk)
   live in the separate **`std.fs`** module, not `std.io`.
+
+### Functions of the four pure-MIND modules
+
+The table gives each public function of the four modules. A function that changes a container returns the handle that it
+received, and an index `i` outside the container makes the defined stop
+([Library functions that check](./memory.md#library-functions-that-check)). A function that takes or gives an address is
+a [raw memory function](./memory.md#raw-memory-functions). A method of the table takes a `Vec<T>` and values of its
+element type `T` ([Records and containers](./memory.md#records-and-containers)). An entry "as above" stands in
+[Four pure-MIND modules](#four-pure-mind-modules).
+
+| Function | Result | Value |
+| --- | --- | --- |
+| **`std.vec`** | | |
+| `vec_new()` | `Vec<i64>` | a new empty vector |
+| `vec_len(v: Vec<i64>)` | `i64` | the number of elements; also the method `v.len()` |
+| `vec_cap(v: Vec<i64>)` | `i64` | the capacity in elements |
+| `vec_addr(v: Vec<i64>)` | `i64` | the address of the element 0; 0 when the capacity is 0 |
+| `vec_get(v: Vec<i64>, i: i64)` | `i64` | the element `i`; also `v[i]` and the method `v.get(i)`, with the same stop |
+| `vec_set(v: Vec<i64>, i: i64, value: i64)` | `i64` | 0; replaces the element `i` with `value`; also the method `v.set(i, value)` |
+| `vec_push(v: Vec<i64>, value: i64)` | `Vec<i64>` | `v`; appends `value` to the record of `v` in place; also the method `v.push(value)` |
+| `vec_zeroed(n: i64)` | `i64` | the address of `n` new slots of 8 bytes that hold 0; 0 when `n` is 0 or below |
+| `vec_free(v: Vec<i64>)` | `i64` | 0; releases the storage of `v` |
+| **`std.string`** | | |
+| `string_new()` | `String` | a new empty string |
+| `string_len(s: String)` | `i64` | the number of bytes |
+| `string_cap(s: String)` | `i64` | the capacity in bytes |
+| `string_addr(s: String)` | `i64` | the address of the byte 0; 0 for a string from `string_new` |
+| `string_get_byte(s: String, i: i64)` | `i64` | the byte `i`, from 0 to 255 |
+| `string_push_byte(s: String, b: i64)` | `String` | as above |
+| `string_push_str(dst: String, src: String)` | `String` | `dst`; appends the bytes of `src` to the record of `dst` in place |
+| `string_push_i64(s: String, n: i64)` | `String` | `s`; appends the text that `print(n)` writes to the record of `s` in place |
+| `string_push_capacity(len: i64, cap: i64)` | `i64` | the capacity of a string of `len` bytes and the capacity `cap` after a push of one byte; 0 when `len` or `cap` is negative, when `cap` is not 0 and below `len`, and when `len + 1` is outside `i64` |
+| `string_eq(a: String, b: String)` | `i64` | 1 when `a` and `b` hold the same bytes, else 0 |
+| `string_starts_with(haystack: String, needle: String)` | `i64` | 1 when the first bytes of `haystack` are the bytes of `needle`, else 0; 1 for an empty `needle` |
+| `string_contains(haystack: String, needle: String)` | `i64` | 1 when the bytes of `needle` stand in `haystack` one after the other, else 0; 1 for an empty `needle` |
+| `string_slice(s: String, start: i64, end: i64)` | `String` | as `string_slice_from`, with the bytes before `end` only |
+| `string_slice_from(s: String, start: i64)` | `String` | as above |
+| `string_validate_utf8(s: String)` | `i64` | 0 when the bytes are well-formed UTF-8, else a value below 0 |
+| **`std.map`** | | |
+| `map_new()` | `Map<i64, i64>` | a new empty map |
+| `map_len(m: Map<i64, i64>)` | `i64` | the number of pairs |
+| `map_cap(m: Map<i64, i64>)` | `i64` | the capacity in pairs |
+| `map_keys_addr(m: Map<i64, i64>)` | `i64` | the address of the first key; 0 when the capacity is 0 |
+| `map_vals_addr(m: Map<i64, i64>)` | `i64` | the address of the first value; 0 when the capacity is 0 |
+| `map_key_at(m: Map<i64, i64>, i: i64)` | `i64` | the key of the pair `i`, counted from 0 in insertion order |
+| `map_value_at(m: Map<i64, i64>, i: i64)` | `i64` | the value of the pair `i` |
+| `map_insert(m: Map<i64, i64>, key: i64, value: i64)` | `Map<i64, i64>` | as above |
+| `map_get(m: Map<i64, i64>, key: i64)` | `i64` | the value of the pair with the key; 0 when `m` holds no pair with the key |
+| `map_contains_key(m: Map<i64, i64>, key: i64)` | `i64` | 1 when `m` holds a pair with the key, else 0 |
+| `map_get_str(m: Map<String, i64>, key: String)` | `i64` | as `map_get`; two keys are the same when they hold the same bytes |
+| `map_contains_key_str(m: Map<String, i64>, key: String)` | `i64` | as `map_contains_key`, with the keys of `map_get_str` |
+| **`std.io`** | | |
+| `stdin()`, `stdout()`, `stderr()` | `File` | the handle of the stream, whose `fd` is 0, 1 and 2 |
+| `file_fd(f: File)` | `i64` | the field `fd` |
+| `file_read(f: File, buf_addr: i64, count: i64, offset: i64)` | `i64` | what `__mind_read(f.fd, buf_addr, count, offset)` gives; the `offset` -1 is the current position of the stream |
+| `file_write(f: File, buf_addr: i64, count: i64, offset: i64)` | `i64` | what `__mind_write(f.fd, buf_addr, count, offset)` gives; the `offset` -1 is the current position of the stream |
+| `print_bytes(buf_addr: i64, count: i64)` | `i64` | as `file_write` to `stdout()` at the current position |
+| `eprint_bytes(buf_addr: i64, count: i64)` | `i64` | as `file_write` to `stderr()` at the current position |
+| `read_stdin_bytes(buf_addr: i64, count: i64)` | `i64` | as `file_read` from `stdin()` at the current position |
+| `io_isatty(f: File)` | `i64` | 1 when `f` is a terminal, else 0 |
+| `sgr_reset()`, `sgr_bold()`, `sgr_dim()`, `sgr_italic()`, `sgr_underline()`, `sgr_blink()`, `sgr_reverse()`, `sgr_strikethrough()` | `i64` | the style codes 0, 1, 2, 3, 4, 5, 7 and 9, in this order |
+| `sgr_fg_black()`, `sgr_fg_red()`, `sgr_fg_green()`, `sgr_fg_yellow()`, `sgr_fg_blue()`, `sgr_fg_magenta()`, `sgr_fg_cyan()`, `sgr_fg_white()`, `sgr_fg_default()` | `i64` | the text colour codes 30 to 37 and 39, in this order |
+| `sgr_bg_black()`, `sgr_bg_red()`, `sgr_bg_green()`, `sgr_bg_yellow()`, `sgr_bg_blue()`, `sgr_bg_magenta()`, `sgr_bg_cyan()`, `sgr_bg_white()`, `sgr_bg_default()` | `i64` | the background colour codes 40 to 47 and 49, in this order |
+| `string_push_ansi_sgr(s: String, code: i64)` | `String` | `s`; appends the bytes `0x1B` and `0x5B`, the text that `print(code)` writes, and the byte `0x6D` to the record of `s` in place |
 
 ### `import std.<name>` resolution
 
@@ -594,8 +687,8 @@ rules:
 1. **Bundled stdlib is registered first.** The compiler prepends the four
    pure-MIND modules to the user's parsed module list before constructing
    the module table.
-2. **Last-write-wins shadowing.** A user crate MAY define its own module at
-   path `std.<name>`; the user definition MUST win.
+2. **No shadowing.** A user file whose module path is `std.<name>` MUST be
+   refused with [`E2720`](./errors.md#e2720-duplicate-name).
 3. **Per-arg signature matching (Phase B).** When an imported function
    is invoked, the compiler matches arguments against the declared parameter
    types of the imported `fn` by the rules of
