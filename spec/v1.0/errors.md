@@ -951,10 +951,12 @@ exclusivity analysis; those guarantees remain future work.
 
 ### E2705: Method that two traits give to one type
 
-- **Trigger**: an `impl Trait for Type` block gives the type a method whose name an earlier `impl` of another trait
-  or the [standard library](./stdlib.md) gives it too, also when no call names the method.
+- **Trigger**: an `impl Trait for Type` block gives the type a method whose name an earlier `impl` of another trait,
+  an `impl` of another trait in another module, or the [standard library](./stdlib.md) gives it too, also when no call
+  names the method.
 - **Required context**: the method name, the type name, the names of the traits and the source location of the method in
-  the later block.
+  the later block; for blocks in two modules, which have no order, the location of the method in both, in the order
+  of the names of the modules.
 - **Example**: `E2705: Method 'get' of type 'P' comes from trait 'A' and from trait 'B' at line 12, column 5`
 - **Scope**: as for E2701.
 
