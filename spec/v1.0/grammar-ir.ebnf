@@ -17,13 +17,15 @@ limitations under the License.
 This grammar describes the textual encoding of Core IR modules as defined in ir.md.
 *)
 
-(* IR Module *)
-IRModule = { Instruction } , OutputDeclaration ;
+(* IR Module. Only white space may stand before the header line. *)
+IRModule = Header , { Instruction } , OutputDeclaration ;
+
+Header = "mic@1" , ? line feed ? ;
 
 (* Instructions *)
 Instruction = ValueId , "=" , Operation , [ AttributeList ] , ":" , IrTensorType ;
 
-ValueId = "%" , Identifier | Integer ;
+ValueId = "%" , Digit , { Digit } ;
 
 (* Operations *)
 Operation = InputOperation
@@ -41,12 +43,19 @@ InputOperation = "Input" , "(" , ")" ;
 
 (* Constant operations *)
 ConstOperation = ConstI64Operation
+               | ConstF32Operation
+               | ConstF64Operation
                | ConstTensorOperation
                ;
 
 ConstI64Operation = "ConstI64" , "(" , Integer , ")" ;
 
-ConstTensorOperation = "ConstTensor" , "(" , TensorLiteral , ")" ;
+ConstF32Operation = "ConstF32" , "(" , Number , ")" ;
+
+ConstF64Operation = "ConstF64" , "(" , Number , ")" ;
+
+(* A scalar has no brackets: it is a tensor of rank 0. *)
+ConstTensorOperation = "ConstTensor" , "(" , TensorElement , ")" ;
 
 TensorLiteral = "[" , [ TensorElements ] , "]" ;
 TensorElements = TensorElement , { "," , TensorElement } , [ "," ] ;
@@ -55,7 +64,7 @@ TensorElement = Number | TensorLiteral ;
 (* Binary operations *)
 BinaryOperation = "BinOp" , "(" , BinaryOperator , "," , Operand , "," , Operand , ")" ;
 
-BinaryOperator = "Add" | "Sub" | "Mul" ;
+BinaryOperator = "Add" | "Sub" | "Mul" | "Div" ;
 
 Operand = ValueId ;
 
@@ -121,10 +130,20 @@ CustomPadding = "Custom" , "(" , PaddingValues , ")" ;
 PaddingValues = "[" , [ PaddingPair , { "," , PaddingPair } , [ "," ] ] , "]" ;
 PaddingPair = "[" , Integer , "," , Integer , "]" ;
 
-(* Activation operations *)
-ActivationOperation = ReluOperation ;
+(* Activation and elementwise unary operations *)
+ActivationOperation = ReluOperation
+                    | NegOperation
+                    | ExpOperation
+                    | LogOperation
+                    ;
 
 ReluOperation = "Relu" , "(" , Operand , ")" ;
+
+NegOperation = "Neg" , "(" , Operand , ")" ;
+
+ExpOperation = "Exp" , "(" , Operand , ")" ;
+
+LogOperation = "Log" , "(" , Operand , ")" ;
 
 (* Attributes. The names of this file that the syntactic grammar also *)
 (* uses for its own forms carry the prefix "Ir" here (IrAttribute,     *)
