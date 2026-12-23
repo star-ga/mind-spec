@@ -34,6 +34,9 @@ The following forms are part of the core language:
   type of one element. `(T)` is not a type and MUST be refused with `E1101`, and the message names `T` and `(T,)`:
   `let t: (i64) = (5,);` is refused. The unit type is written `unit` only; `()` is the unit value, and `fn f() -> ()`
   has no derivation.
+- **The type `array<T>`**: a sequence of values of the type `T`, with no length in the type. An array literal gives a
+  value of it. It is not `Vec<T>`: there is no implicit change between the two, and a mismatch MUST be refused at check
+  time with [`E2001`](./errors.md#e2001-type-mismatch).
 - **Function types**: `fn(T1, ..., Tn) -> U` *(not in Core v1; specified for a later edition)*. A type that starts
   with `(` is a tuple type, so `(i64) -> i64` is not a type.
 - **Trait objects**: none. `dyn Trait` is not a type of the language: it has no derivation and MUST be refused with
@@ -41,18 +44,17 @@ The following forms are part of the core language:
 - **Differentiable wrappers**: `diff T` *(not in Core v1; see [Differentiable types](#differentiable-types))*.
 - **Container types**: `Vec<T>`, the growable sequence (the vector record of `std.vec`), `Map<K, V>`, the map of
   `std.map`, and `String`. A value of one of them is a container record
-  ([Memory model](./memory.md#records-and-containers)). The word "array" names the fixed array `[T; n]` only.
+  ([Memory model](./memory.md#records-and-containers)). The word "array" alone names the fixed array `[T; n]` only.
 - **The string type**: `String`, the type of the module `std.string` of the
   [standard library](./stdlib.md#four-pure-mind-modules). Like every entity of the standard library, `String` is
   available without an import. A string literal has the type `String`, so `let s: String = "a";` is valid and
   `let n: i64 = "a";` MUST be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch).
 
-**Type names.** A scalar primitive type name is lower case, and every other type name is UpperCamel. A generic type
-always writes all its type arguments: the bare names `Vec` and `Map`, and the names `string` and `str`,
-MUST be refused at check time, and the message gives the rewrite (`Vec<T>`, `Map<K, V>`, `String`). `array<T>` is a
-type of the language, and an array literal gives a value of it. In Core v1 the
-type arguments belong to the predeclared generic types `Option<T>`, `Result<T, E>`, `Vec<T>`, `Map<K, V>` and
-`Tensor<D, S>`.
+**Type names.** A scalar primitive type name and `array` are lower case, and every other type name is UpperCamel. A
+generic type always writes all its type arguments: the bare names `Vec` and `Map`, and the names `string` and `str`,
+MUST be refused at check time, and the message gives the rewrite (`Vec<T>`, `Map<K, V>`, `String`). In Core v1 the
+type arguments belong to the predeclared generic types `Option<T>`, `Result<T, E>`, `Vec<T>`, `Map<K, V>`, `array<T>`
+and `Tensor<D, S>`.
 
 **Type aliases.** `type A = B;` makes `A` another name of the type `B`: the two names are one type at every place
 where a type is written or compared. This holds through a chain of aliases (`type C = A;`), for a struct, and for the
@@ -499,7 +501,7 @@ yet shipped conformance artifacts.
 ## Traits and generics
 
 > **Implementation status (v0.10.x, honest boundary).** The rules in this section specify the
-> *full* v1.0 type system; they are **not yet implemented** in the reference implementation's
+> *full* v1.0 type system; they are **only partly implemented** in the reference implementation's
 > executable subset. Shipped today: generics limited to a **single type parameter over scalar
 > types** (a bounded slice — no multi-parameter generics, no generic containers, no trait
 > bounds). The checker reads `trait` declarations and `impl Trait for Type` blocks, the MLIR path lowers
@@ -512,8 +514,9 @@ Static traits are part of the language: a `trait` declares method signatures, `i
 of the receiver selects the method at check time. There are no trait objects: `dyn Trait` is not a form of the
 language.
 
-- Traits declare associated functions, types, and laws. Implementations MUST enforce that all
-  required items are provided by conforming types.
+- An `impl` block MUST give every method that its `trait` declares
+  ([`E2707`](./errors.md#e2707-trait-method-missing-from-an-impl)) and no other method
+  ([`E2703`](./errors.md#e2703-method-that-the-trait-does-not-declare)).
 - Trait implementations MUST be coherent: for any type and trait pair there MAY be at most one
   implementation in scope.
 - A trait bound of a type parameter is written in the type-parameter list only (`<T: Bound>`, `TypeParameter` of

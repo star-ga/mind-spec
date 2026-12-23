@@ -439,7 +439,7 @@ Implementations are expected to reuse the type system rules in
 [Types](./types.md) during translation so that invalid programs are rejected
 before IR is emitted.
 
-Language features beyond this tensor core (e.g. generics, traits) are covered in the broader v1.0
+Language features beyond this tensor core (e.g. generics) are covered in the broader v1.0
 specification but are not required for Core v1 conformance.
 
 ## Core v1 scope

@@ -37,14 +37,15 @@ These general-purpose language features are **specified or sketched elsewhere in
 part of the reference implementation's executable subset (v0.10.x)**. They are future work; no
 document may present them as shipped:
 
-- **Closures and first-class function values** — no closure syntax, no capture semantics, no
+- **Closures and first-class function values** — no closure beyond the
+  [one form](./language.md#executable-subset-status-informative) of the reference, no
   higher-order functions. The compiler rejects fn-as-value use fail-loud rather than miscompiling.
   Since v0.10.3 a bare name of a function of the current module, or of a function-only
   standard-surface export, used as a value is refused with
   [`E2037`](./errors.md#e2037-function-name-used-as-a-value) (`1def5dde`, v0.10.3); see that
   entry for its limit.
-- **Traits** — no `trait` declarations, implementations, or `dyn Trait` objects. The normative
-  rules in [Types](./types.md#traits-and-generics) describe the target design.
+- **Trait bounds** — no bounds (`trait T: U { }`) and no type parameters (`trait T<A> { }`) of a `trait`. Static traits
+  are part of the language, and `dyn Trait` is not a form of it ([Types](./types.md#traits-and-generics)).
 - **Full generics** — today's surface is a bounded slice: a single type parameter over scalar
   types. Multi-parameter generics and generic containers (`map<K, V>`-style) are future
   extensions. A trait bound is written in the type-parameter list only: the `where` clause is not a form of the

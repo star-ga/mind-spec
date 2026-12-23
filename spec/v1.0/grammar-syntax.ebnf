@@ -163,8 +163,8 @@ Type = PrimitiveType
      | IdentifierType
      ;
 
-(* Scalar primitive type names are lower case; every other type name   *)
-(* is UpperCamel. "usize" and "isize" are not type names.              *)
+(* Scalar primitive type names and "array" are lower case; every other *)
+(* type name is UpperCamel. "usize" and "isize" are not type names.    *)
 PrimitiveType = "i8" | "i16" | "i32" | "i64" | "u8" | "u16" | "u32" | "u64"
               | "f32" | "f64" | "bool" | "unit" ;
 
@@ -179,8 +179,8 @@ CloseAngle = ">" ;
 (* Type arguments. A generic type always writes all its arguments: the  *)
 (* bare names `Vec` and `Map` are refused. In Core v1 the type          *)
 (* arguments belong to the predeclared generic types Option<T>,         *)
-(* Result<T, E>, Vec<T>, Map<K, V> and Tensor<D, S>; a user-declared    *)
-(* type has no type parameters in Core v1. The arguments of Tensor are  *)
+(* Result<T, E>, Vec<T>, Map<K, V>, array<T> and Tensor<D, S>; a        *)
+(* user-declared type has no type parameters in Core v1. Tensor takes   *)
 (* a dtype (a PrimitiveType of the profile; Core v1: i32, i64, f32,    *)
 (* f64) and a Shape, both required: `Tensor<f32>` is refused. A         *)
 (* TypeArgument that starts with "[" is decided by the third token: a   *)

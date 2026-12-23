@@ -238,7 +238,7 @@ The golden test corpus is organized into categories corresponding to specificati
    - Expected: type checker accepts valid programs, rejects with E2xxx errors
    - Note: trait-bound and general generic-instantiation tests apply only to implementations that
      ship those features; the reference implementation's executable subset (v0.10.x) implements a
-     bounded single-type-parameter scalar generics slice and no traits (see
+     bounded single-type-parameter scalar generics slice and static traits with no bounds (see
      [Types](./types.md#traits-and-generics)), so such tests are skip-documented there
 
 3. **Shape inference tests** (`tests/shapes/`)
