@@ -28,7 +28,7 @@ status of each form.
 (* Lookahead. Every choice of this grammar is decided by at most three  *)
 (* tokens, with three stated exceptions, each decided by one token and  *)
 (* a rule of the text: the tail Expression of a Block (Block), a        *)
-(* RecordBody in the head of if, while, for and match (NamePath), and   *)
+(* RecordBody in the head of if, while, for and match (PathTail), and   *)
 (* the reading of a statement start (Statement).                        *)
 
 (* Module structure. Module level holds items only. Attributes come    *)
