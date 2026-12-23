@@ -112,7 +112,7 @@ does not change the status. A row without a mark makes no claim about the refere
 | String escapes `\n \r \t \0 \\ \' \"` and `\u{HEX}` ([String escapes](./language.md#string-escapes)) | Core v1 |
 | `trait T { fn get(p: S) -> i64; }`, `impl T for S { fn get(p: S) -> i64 { return p.a; } }` and the call `p.get()` ([Field access and method calls](./language.md#field-access-and-method-calls)) | Core v1; reference gap (`mindc check` refuses the `;` of the signature) |
 | `trait T { fn get(p: S) -> i64 }`: a method signature with no `;` ([Statement separators](./language.md#statement-separators)) | Core v1 refuses; the code is `E1103`; reference gap (`mindc check` accepts it) |
-| `impl T for S { fn get(p: S) -> f64 { return 1.0; } }` for the signature `fn get(p: S) -> i64;`: a function of an `impl` with other parameters or another result than its signature ([Traits and generics](./types.md#traits-and-generics)) | Core v1 refuses; the code is `E2001`; reference gap (`mindc check` accepts it) |
+| `impl T for S { fn get(p: S) -> f64 { return 1.0; } }` for the signature `fn get(p: S) -> i64;`: a function of an `impl` with other parameter types or another result type than its signature ([Traits and generics](./types.md#traits-and-generics)) | Core v1 refuses; the code is `E2001`; reference gap (`mindc check` accepts it) |
 | `type X<T> = T;`, `struct S<T> { }`, `trait T<A> { }`, `trait T: U { }` | Not in Core v1 |
 | `P<A, B>` as a type, where `P` is a user-declared type | Not in Core v1 |
 | `fn(T) -> U` as a type (DN-59; `(T) -> U` has no derivation) | Core v1 refuses; the code is `E1105` |

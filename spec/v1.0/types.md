@@ -567,9 +567,9 @@ Static traits are part of Core v1: a `trait` declares method signatures, `impl T
 - An `impl` block MUST give every method that its `trait` declares
   ([`E2707`](./errors.md#e2707-trait-method-missing-from-an-impl)) and no other method
   ([`E2703`](./errors.md#e2703-method-that-the-trait-does-not-declare)).
-- A function of an `impl` block MUST have the parameters and the result type of its signature in the `trait`, else it
-  MUST be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch). The first parameter is the receiver and
-  has the type `S` of `impl T for S`, whatever type the signature names there.
+- A function of an `impl` block MUST have the parameter types and the result type of its signature in the `trait`, else
+  it MUST be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch). The first parameter is the receiver
+  and has the type `S` of `impl T for S`, whatever type the signature names there.
 - Trait implementations MUST be coherent: for any type and trait pair there MAY be at most one
   implementation in scope.
 - Two traits, or a trait and the [standard library](./stdlib.md), MUST NOT give one type a method of the same name: the
