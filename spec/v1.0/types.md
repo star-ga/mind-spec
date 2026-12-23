@@ -215,7 +215,8 @@ in the original container. When `T` is a struct type, each element value is a
 record reference: copying the container preserves those record identities,
 not recursive copies of the records. Mutating a referenced record is therefore
 visible through both containers. The same element-value rule applies at each
-fixed-array nesting level that an implementation supports.
+fixed-array nesting level that an implementation supports. A `for` loop over a
+place makes no copy ([Loops](./language.md#loops)).
 
 These rules distinguish the two operations below:
 

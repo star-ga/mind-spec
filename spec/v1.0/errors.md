@@ -947,7 +947,8 @@ exclusivity analysis; those guarantees remain future work.
 ### E2702: Duplicate impl
 
 - **Trigger**: two `impl Trait for Type` blocks name the same trait and the same type.
-- **Required context**: the trait name, the type name and the source location of the second block.
+- **Required context**: the trait name, the type name and the source location of the second block; for blocks in two
+  modules, which have no order, the location of both blocks, in the order of the names of the modules.
 - **Example**: `E2702: Duplicate impl of trait 'T' for type 'P' at line 12, column 1`
 - **Scope**: as for E2701.
 

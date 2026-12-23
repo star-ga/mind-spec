@@ -646,9 +646,13 @@ slice form `a[1:3]`. Without `..` or `..=`, the expression after `in` is an ordi
 A `for` loop over a fixed array, a container ([Records and containers](./memory.md#records-and-containers)) or a slice
 reads its length one time, at the start of the loop. For each index from 0 to that length minus 1, in order, one
 iteration binds the pattern to the element at that index, as it is when the iteration starts: in
-`for x in a { a[2] = 9; }` the third `x` is 9. Elements that are added during the loop are not visited,
-and an element that is no longer there when its iteration starts makes the [defined stop](./memory.md#the-defined-stop)
-of an index outside the container, with [`E6001`](./errors.md#e6001-out-of-bounds-index).
+`for x in a { a[2] = 9; }` the third `x` is 9. When the expression after `in` is a place, such as a name or a
+field, the loop reads the elements of that place and makes no copy of it: in `for x in s.a { s.a[2] = 9; }` the third
+`x` is 9 too, and after `a = [7, 8, 9];` in the body the next iteration binds the element of the new array. An index in
+the place, and every expression that is no place, is evaluated once, before the first iteration. Elements that are added
+during the loop are not visited, and an element that is no longer there when its iteration starts makes the
+[defined stop](./memory.md#the-defined-stop) of an index outside the container, with
+[`E6001`](./errors.md#e6001-out-of-bounds-index).
 
 ## Block-like statements
 
