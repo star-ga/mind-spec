@@ -1047,9 +1047,11 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 
 ### E3018: Slice bound that is not constant
 - **Trigger**: a slice in a source that writes a start, a stop or a step that is not a constant expression, such as a
-  parameter or a binding `i` in `v[0:i]`: the three give a dimension of the result, and every dimension of a type is
-  known at check time ([Tensor ranks and shapes](./shapes.md#tensor-ranks-and-shapes))
-- **Required context**: the bound or the step and its source location, with the fix: a literal or the name of a `const`
+  parameter or a binding `i` in `v[0:i]`, or a call of `conv2d` with such a stride: each of them gives a dimension of
+  the result, and every dimension of a type is known at check time
+  ([Tensor ranks and shapes](./shapes.md#tensor-ranks-and-shapes))
+- **Required context**: the bound, the step or the stride and its source location, with the fix: a literal or the name
+  of a `const`
 - **Example**: ``E3018: the stop `i` of a slice is not a constant expression at line 3, column 17``
 - **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E3018`.
 

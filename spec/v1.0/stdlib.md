@@ -416,6 +416,7 @@ These functions map directly to IR operations from ir.md#shape-manipulation:
   - Semantics: ir.md#linear-and-tensor-algebra Conv2d; the filter is not flipped
   - Input format: NHWC
   - Filter format: HWCF
+  - Strides: constant expressions, as the step of a slice is ([Indexing a tensor](./shapes.md#indexing-a-tensor))
   - Padding: one of the bare names `Valid` and `Same`; an odd pad of `Same` goes to the end (bottom, right). `Custom` is
     a padding of an IR text only
 
