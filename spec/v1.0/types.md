@@ -572,8 +572,8 @@ this is an implementation detail, not a MIND-language trait feature.
 ## Differentiable types
 
 `diff T` is not part of Core v1 (`DifferentiableType` is marked "NOT IN CORE v1" in
-[`grammar-syntax.ebnf`](./grammar-syntax.ebnf)): every implementation MUST refuse it with
-[`E1105`](./errors.md#e1105-form-that-mind-writes-another-way), and the message names the
+[`grammar-syntax.ebnf`](./grammar-syntax.ebnf)). An implementation that does not document it as an extension MUST
+refuse it with [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way), and the message names the
 attribute `#[grad(g, p)]`, which writes a gradient in Core v1 ([Attributes](./language.md#attributes)). The rest of
 this section is written for a later edition.
 

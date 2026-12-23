@@ -469,10 +469,9 @@ The marked forms are: function types (`fn(T) -> U`), function expressions (`fn(x
 [closure binding](#bindings-and-assignment), the type `diff T`, module blocks (`module m { }`), the bounds of a
 `trait` (`trait T: U { }`), type parameters on `struct`, `enum`, `trait` and `type` declarations, type arguments on
 user-declared types, and the type arguments of a method call (`e.m::<A>(x)`). A marked form is not part of Core v1: a
-conforming implementation refuses it or documents it as an extension. The type `diff T` is never an extension: it MUST be
-refused with [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way). A function type MUST be refused with
-`E1105` where the implementation does not document it as an extension. [Core v1 forms](./core-v1-forms.md) lists the
-status of each form.
+conforming implementation refuses it or documents it as an extension. A function type and the type `diff T` MUST be
+refused with [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way) where the implementation does not document
+the form as an extension. [Core v1 forms](./core-v1-forms.md) lists the status of each form.
 
 ## Attributes
 

@@ -76,8 +76,9 @@ fn loss(w: Tensor<f32, [3]>, x: Tensor<f32, [3]>) -> f32 {
 The gradient attribute needs no function value: the gradient function has a written name and a fixed signature. The
 entry points of the [`diff` module](./stdlib.md#diff-module), which take a function as a value, and the type `diff T`
 ([Differentiable types](./types.md#differentiable-types)) are not in Core v1. A source that writes `diff` in a type
-position MUST be refused with [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way), and the message gives
-the attribute `#[grad(g, p)]`.
+position MUST be refused with [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way) where the
+implementation does not document the type `diff T` as an extension, and the message gives the attribute
+`#[grad(g, p)]`.
 
 ## Model
 

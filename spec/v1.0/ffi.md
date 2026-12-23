@@ -46,7 +46,7 @@ A block `extern "C" { fn f(x: i64) -> i64; }` ([Module level](./language.md#modu
 - **Field types.** The type of every field is `bool`, `i32`, `i64`, `f32` or `f64`, an array type `[T; n]` whose
   element type `T` is one of these field types, or a struct type that has the attribute `#[repr(C)]`. A struct
   with the attribute MUST be refused at check time with [`E2407`](./errors.md#e2407-struct-with-no-layout) when
-  one of its fields has another type (`unit`, a tuple, a tensor, `Option` or `Result`, a struct without
+  one of its fields has another type (`unit`, a tuple, a tensor, `diff T`, `Option` or `Result`, a struct without
   the attribute, or a primitive type that an implementation adds as an extension). A struct that holds itself is
   refused for every struct ([Type formation](./types.md#type-formation)). The layout is the same on every
   substrate.

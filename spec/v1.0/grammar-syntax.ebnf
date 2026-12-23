@@ -203,9 +203,9 @@ ArrayLength = IntegerLiteral | Identifier ;
 (* implementation does not document it as an extension.               *)
 FunctionType = "fn" , "(" , [ TypeList ] , ")" , [ "->" , Type ] ;
 
-(* NOT IN CORE v1: DifferentiableType. `diff T` is never an extension:  *)
-(* it is refused with E1105, and a gradient is written with the         *)
-(* attribute `#[grad(g, p)]`.                                           *)
+(* NOT IN CORE v1: DifferentiableType. It is refused with E1105 where   *)
+(* the implementation does not document it as an extension. Core v1     *)
+(* writes a gradient with the attribute `#[grad(g, p)]`.                *)
 DifferentiableType = "diff" , Type ;
 
 (* There is no trait object type: `dyn T` has no derivation.          *)
