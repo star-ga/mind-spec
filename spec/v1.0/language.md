@@ -486,13 +486,12 @@ specification but are not required for Core v1 conformance.
 
 ## Core v1 scope
 
-[`grammar-syntax.ebnf`](./grammar-syntax.ebnf) marks every form that is written for a later edition
-with the words "NOT IN CORE v1". Read without its marked parts, the grammar is the Core v1 grammar.
-The marked forms are: function types (`fn(T) -> U`), function expressions (`fn(x: T) -> U { }`),
-the type `diff T`, module blocks (`module m { }`), the statement `defer { }`, the bounds of a
-`trait` (`trait T: U { }`), type parameters on `struct`, `enum`, `trait` and `type` declarations, type arguments on
-user-declared types, the type arguments of a method call (`e.m::<A>(x)`), and the slot of an enum variant
-(`A = "a"`). A marked form is not part of Core v1: a
+[`grammar-syntax.ebnf`](./grammar-syntax.ebnf) marks every form that is written for a later edition with the words
+"NOT IN CORE v1". Read without its marked parts, the grammar is the Core v1 grammar. The marked forms are: function
+types (`fn(T) -> U`), function expressions (`fn(x: T) -> U { }`), the type `diff T`, module blocks (`module m { }`),
+the statement `defer { }`, the bounds of a `trait` (`trait T: U { }`), type parameters on `struct`, `enum`, `trait`
+and `type` declarations, type arguments on user-declared types, the type arguments of a method call (`e.m::<A>(x)`),
+and the string slot of an enum variant (`A = "a"`, [Attributes](#attributes)). A marked form is not part of Core v1: a
 conforming implementation refuses it or documents it as an extension, but a function type MUST always be refused with
 [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way). The type `diff T` MUST be refused with the same code
 where the implementation does not document it as an extension. [Core v1 forms](./core-v1-forms.md) lists the status of
@@ -1010,6 +1009,27 @@ There is no glob import (DN-89): an import names one module, and its members are
 the importer. This property is a gate of the reference compiler repository: the IR bytes of an importer are equal
 before and after a new export of its dependency, and a mutant that changes one byte turns the gate red. A binding MUST NOT take the name of an import qualifier or of a module block in
 scope; such a binding MUST be refused with `E2730`.
+
+### Numbers of variants
+
+Each variant of an `enum` has a number of the type `i64`. A variant writes it as an integer literal, alone or after
+one `-`; a variant without a written number has the number after the one of the variant before it, and the first
+variant has 0. In `enum Status { Found = 302, SeeOther, NotFound = 404, }` the numbers are 302, 303 and 404, and in
+`enum E { A, B = -7, C, }` they are 0, -7 and -6.
+
+A number outside the range of `i64` MUST be refused at check time with
+[`E2408`](./errors.md#e2408-literal-out-of-range), also when it is the one after 9223372036854775807: at the literal,
+or at the name of the variant where nothing is written. Two variants with one number MUST be refused at check time
+with `E2720` at the name of the second one, and the message names the first: `enum E { A = 1, B = 0, C, }` is refused
+at `C`, which has the number 1 of `A`. In an enum without the attribute [`bimap`](#attributes), every other slot
+behind the `=`, such as `1.5`, a name, `1 + 2` or `(5)`, MUST be refused with
+[`E1101`](./errors.md#e1101-unexpected-token). The slots of an enum with `bimap` are strings and give no number.
+
+Only a cast reads the number ([Casts](#casts)): `Status::NotFound as i64` is 404. A pattern and `==` read the variant.
+No value changes to its number by itself: `let x: i64 = Status::Found;` MUST be refused at check time with `E2001`,
+and the diagnostic carries the edit `Status::Found as i64`. No number changes to a variant: `404 as Status` is
+[`E2016`](./errors.md#e2016-invalid-cast), and a `match` on the number gives the variant. The variants of an `enum`
+with a payload in some variant have numbers by the same rules, and in this edition nothing reads them.
 
 ### Visibility
 

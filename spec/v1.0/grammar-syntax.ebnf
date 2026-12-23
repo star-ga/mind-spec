@@ -138,10 +138,13 @@ ImportPath = Identifier , { "." , Identifier } ;
 ConstDeclaration = "const" , Identifier , [ ":" , Type ] , "=" , Expression , ";" ;
 
 (* Algebraic enums (Core v1).                                        *)
+(* The [ "=" , Expression ] part of EnumVariant is its slot. In Core *)
+(* v1 its Expression is an integer literal, alone or after one "-",  *)
+(* the number of the variant (language.md, "Numbers of variants").   *)
 (* NOT IN CORE v1: the [ TypeParameters ] part of EnumDeclaration,   *)
-(* and the [ "=" , Expression ] part of EnumVariant, its slot, which *)
-(* stands only in an enum with the attribute bimap (language.md,     *)
-(* "Attributes").                                                    *)
+(* and a string as the slot, which stands only in an enum with the   *)
+(* attribute bimap (language.md, "Attributes"). Every other slot is  *)
+(* refused.                                                          *)
 EnumDeclaration = "enum" , Identifier , [ TypeParameters ] , "{" , [ EnumVariantList ] , "}" ;
 EnumVariantList = EnumVariant , { "," , EnumVariant } , [ "," ] ;
 EnumVariant     = Identifier , [ "(" , [ EnumPayloadList ] , ")" ] , [ "=" , Expression ] ;

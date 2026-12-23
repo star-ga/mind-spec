@@ -275,13 +275,14 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 - **Example**: `E1010: MIND has no block comment; write each line as a '//' comment at line 2, column 5`
 
 ### E1101: Unexpected token
-- **Trigger**: the parser expects one token of a set and finds another, and no other E11xx code describes the
-  fault; this includes every form that has no derivation, for example `5(3)` and `(f)(2)` (a value is not a function in this
-  edition), `a < b < c`, `+x`, `&x`, `(T)` as a type, a type parameter of a function (`fn f<T: Get>(x: T) { }`),
-  the sizes of a function in `<` `>` (`fn project<M, K>(w: Tensor<f64, [M, K]>, x: Tensor<f64, [K]>)`,
-  [Sizes of a function](./shapes.md#sizes-of-a-function)), `import a.*;` (DN-89), `a[1..3]` and `let r = 0..4;`, and a
-  documentation comment (`///` or `//!`) in a place where none stands
-  ([Comments and whitespace](./lexical.md#comments-and-whitespace))
+- **Trigger**: the parser expects one token of a set and finds another, and no other E11xx code describes the fault;
+  this includes every form that has no derivation, for example `5(3)` and `(f)(2)` (a value is not a function in this
+  edition), `a < b < c`, `+x`, `&x`, `(T)` as a type, a type parameter of a function (`fn f<T: Get>(x: T) { }`), the
+  sizes of a function in `<` `>` (`fn project<M, K>(w: Tensor<f64, [M, K]>, x: Tensor<f64, [K]>)`, [Sizes of a
+  function](./shapes.md#sizes-of-a-function)), `import a.*;` (DN-89), `a[1..3]` and `let r = 0..4;`, a slot of an enum
+  variant that is no integer literal, alone or after one `-`, in an enum without a provided attribute `bimap`
+  (`enum E { A = 1.5, }`, [Numbers of variants](./language.md#numbers-of-variants)), and a documentation comment
+  (`///` or `//!`) in a place where none stands ([Comments and whitespace](./lexical.md#comments-and-whitespace))
 - **Required context**: the found token text, the expected set (at most 4, in the order of the grammar), the position
   of the found token, and the hint that a chapter names for the form; for a list in `<` `>` whose names all stand in a
   shape of the head of the function, the second example, with the edit that puts the list in `[` `]`
@@ -536,8 +537,9 @@ with the narrower trigger holds.
 - **Trigger**: two rows of a `const` with the attribute `bimap` ([Attributes](./language.md#attributes)) have one key:
   one number, or one string after its escapes are read
 - **Scope**: only an implementation that has the attribute `bimap` as an extension gives the codes `E2017` to `E2022`;
-  every other one refuses the attribute with [`E2502`](#e2502-invalid-attribute), or a slot with
-  [`E1101`](#e1101-unexpected-token). At one location the order is `E2020`, `E2019`, `E2017`, `E2018`, `E2021`
+  every other one refuses the attribute with [`E2502`](#e2502-invalid-attribute), or a slot that is no integer
+  literal, alone or after one `-`, with [`E1101`](#e1101-unexpected-token). At one location the order is `E2020`,
+  `E2019`, `E2017`, `E2018`, `E2021`
 - **Required context**: the key, the name of the `const` and the location of the later row
 - **Example**: ``E2017: bimap duplicate key: 404 appears more than once in const table `STATUS` at line 2, column 29``
 
@@ -885,8 +887,9 @@ exclusivity analysis; those guarantees remain future work.
 - **Trigger**: an integer literal whose value is outside the range of its type, or a floating-point literal whose
   value, rounded to its type, is greater in magnitude than the largest finite value of that type; a literal after a
   unary `-` is one negative value (`let a: u8 = -1;`); an integer step `+`, `-`, `*` or `/` of an expression made of
-  literals only whose value is outside the range of its type (`let x: u8 = 200 + 100;`)
-  ([Type of a literal](./types.md#type-of-a-literal)).
+  literals only whose value is outside the range of its type (`let x: u8 = 200 + 100;`) ([Type of a
+  literal](./types.md#type-of-a-literal)); the number of an enum variant, written or not, outside the range of `i64`
+  ([Numbers of variants](./language.md#numbers-of-variants)).
 - **Required context**: the literal or the value of the step, its type and its location, with the fix: a value in the
   range of the type, or another type.
 - **Example**: `E2408: the literal 3000000000 is outside the range of i32 at line 2, column 18`
@@ -985,12 +988,13 @@ exclusivity analysis; those guarantees remain future work.
 
 ### E2720: Duplicate name
 
-- **Trigger**: a second declaration of a name in one namespace: the items of a module (all kinds together, the external
-  functions and the qualifiers of the imports included), the
-  parameters of a function, the fields of a struct, the variants of an enum, the functions of a `trait` or of an `impl`
-  block ([Module level](./language.md#module-level)); or a size of a function with the name of another size of its list,
-  of a parameter, of a `const` of the module, or of a `let` or another binding in the body
-  ([Sizes of a function](./shapes.md#sizes-of-a-function))
+- **Trigger**: a second declaration of a name in one namespace: the items of a module (all kinds together, the
+  external functions and the qualifiers of the imports included), the parameters of a function, the fields of a
+  struct, the variants of an enum, the functions of a `trait` or of an `impl` block ([Module
+  level](./language.md#module-level)); or a size of a function with the name of another size of its list, of a
+  parameter, of a `const` of the module, or of a `let` or another binding in the body ([Sizes of a
+  function](./shapes.md#sizes-of-a-function)); or two variants of one enum with one number ([Numbers of
+  variants](./language.md#numbers-of-variants))
 - **Required context**: the name, the location of the second declaration, and the first as a related location
 - **Example**: `E2720: 'f' is declared twice; the first declaration is at line 1, column 4, at line 3, column 4`
 
