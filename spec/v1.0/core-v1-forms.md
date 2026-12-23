@@ -55,7 +55,7 @@ does not change the status. A row without a mark makes no claim about the refere
 | `defer { };`: a `;` after the block of a `defer` ([Block-like statements](./language.md#block-like-statements)) | Core v1 refuses; reference gap (`mindc check` accepts it) |
 | `a = b;`, `a += b;`, `a -= b;`, `a *= b;`, `a /= b;`, `a[i] = b;`, `t.0 = b;` where the root of the place is bound by `let mut` ([Bindings and assignment](./language.md#bindings-and-assignment)) | Core v1; reference gap (the native backend refuses `a[i] = b;` with `lane.source.index_store` and `t.0 = b;` as a struct field assignment) |
 | `a %= b;`, `a <<= b;`, `a >>= b;`, `a &= b;`, `a \|= b;`, `a ^= b;` where the root of `a` is bound by `let mut` | Core v1; reference gap (the native backend builds `%=` and refuses the other five) |
-| An assignment or a compound assignment to a place whose root is not declared with `let mut` (a `let` without `mut`, a parameter, a `for` pattern or a `match` arm binds it) | Core v1 refuses; reference gap (`mindc check` accepts `let x = 1; x = 2;`, `x += 1` on such an `x`, `let a = [1, 2, 3]; a[0] = 5;`, and an assignment to a parameter, to a `for` variable and to a `match` arm binding) |
+| An assignment or a compound assignment to a place whose root is not declared with `let mut` (a `let` without `mut`, a parameter other than a `&mut [T]`, a `for` pattern or a `match` arm binds it) | Core v1 refuses; reference gap (`mindc check` accepts `let x = 1; x = 2;`, `x += 1` on such an `x`, `let a = [1, 2, 3]; a[0] = 5;`, and an assignment to a parameter, to a `for` variable and to a `match` arm binding) |
 | An assignment whose left operand is not a place (`x + 1 = 3;`) | Core v1 refuses; reference gap (`mindc check` refuses it with `E1001`, not `E2402`) |
 | `x := e` (no operator `:=`, [Lexical Structure](./lexical.md#tokens)) | Core v1 refuses; the code is `E1105` |
 | `while c { }`, `for v in xs { }`: loops, expressions of the type `unit` ([Loops](./language.md#loops)) | Core v1 |
@@ -218,7 +218,7 @@ table ([Code table](./errors.md#code-table)).
 | DN-50 | `1 \| 2 << 1 ^ 7`, `0 - 17 >> 2`, `a << 1 << 2`, `x & y \| z` | Core v1 refuses; the code is `E1106` | Reference pending: `1 \| 2 << 1 ^ 7` runs with 1 (`a2_bitmix`), `0 - 17 >> 2` with 252 (`a2_shift_sub`) |
 | DN-50 | `x & 3 == 2` is `(x & 3) == 2` | Core v1 | Reference conforms: with `x = 6` the image exits with 1 (`c_bit_cmp`) |
 | DN-51, DN-81 | `t.-1` on a tuple: the dotted operator `.-` on a tuple operand | Core v1 refuses; the code is `E2005`: the operand kind comes first ([order](./errors.md#order-of-codes-in-an-operator-expression)) | Reference pending: `mindc check` accepts it, and the native build refuses it with `lane.source.tuple` (`a6_tuple_dot_minus`) |
-| DN-52 | `Option<Option<i64>>= p`, `t.0.1` | Core v1 | Reference conforms: `mindc check` accepts `t.0.1` (`c_tuple_pair`) and `Option<Option<i64>>= p` (`p44_mun_generic_gtgteq`) |
+| DN-52 | `Option<Option<i64>>= p`, `t.0.1` | Core v1 | `mindc check` accepts `t.0.1` (`c_tuple_pair`) and `Option<Option<i64>>= p` (`p44_mun_generic_gtgteq`) |
 | DN-52 | `type X<T>= T;`: a type alias with type parameters | Not in Core v1 | `mindc check` refuses it with `E1001` (`c_ge_typeparam`) |
 | DN-52 | `x > = 1`, `x < < 2` (a space breaks the operator), `t.0.1e0` | Core v1 refuses; the code of `t.0.1e0` is `E1005` | Reference pending: `t.0.1e0` is refused with `E2002` (row `t.0.1e0` above) |
 | DN-53 | `x as T < y` after `type T = i64;` | Core v1 | Reference conforms: `mindc check` accepts it (`c_cast_alias_lt`) |
