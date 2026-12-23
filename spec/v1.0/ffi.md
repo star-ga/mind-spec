@@ -20,7 +20,9 @@ This chapter specifies the **Foreign Function Interface (FFI)** for interoperabi
 
 ## Scope and stability
 
-The FFI is **feature-gated** (enabled via `--features=ffi-c` compiler flag) and targets **C ABI compatibility** as the lowest common denominator for cross-language interop.
+The FFI targets **C ABI compatibility** as the lowest common denominator for cross-language interop. The generated headers and the bindings of this chapter are **feature-gated** (enabled via `--features=ffi-c` compiler flag).
+
+A block `extern "C" { fn f(x: i64) -> i64; }` ([Module level](./language.md#module-level)) is Core v1 and needs no flag. A program with the block builds also when no symbol of the block is defined. A call of an external function needs its symbol at the link; without it the build MUST be refused. An external function is an item of its module, so a second item of its name is refused with [`E2720`](./errors.md#e2720-duplicate-name).
 
 ### ABI stability guarantees
 
@@ -44,7 +46,7 @@ The FFI is **feature-gated** (enabled via `--features=ffi-c` compiler flag) and 
 - **Field types.** The type of every field is `bool`, `i32`, `i64`, `f32` or `f64`, an array type `[T; n]` whose
   element type `T` is one of these field types, or a struct type that has the attribute `#[repr(C)]`. A struct
   with the attribute MUST be refused at check time with [`E2407`](./errors.md#e2407-struct-with-no-layout) when
-  one of its fields has another type (`unit`, a tuple, a tensor, `diff T`, `Option` or `Result`, a struct without
+  one of its fields has another type (`unit`, a tuple, a tensor, `Option` or `Result`, a struct without
   the attribute, or a primitive type that an implementation adds as an extension). A struct that holds itself is
   refused for every struct ([Type formation](./types.md#type-formation)). The layout is the same on every
   substrate.
@@ -86,7 +88,8 @@ Generated headers include:
 
 The layout of a primitive type in a `#[repr(C)]` struct is the rule of
 [Struct layout attribute](#struct-layout-attribute). This chapter does not define which primitive types a generated
-C header names.
+C header names. A NaN that is an argument or a result of a call to or from a function outside the program has the bits
+of [Canonical NaN](./types.md#canonical-nan).
 
 #### Tensor descriptors and function signatures
 

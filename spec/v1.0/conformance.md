@@ -83,11 +83,14 @@ For the profile(s) an implementation claims:
 > extent stated in the implementation-coverage notes. None of these commits
 > establishes native-backend conformance.
 
-A source test runner MUST discover module-level test functions inside
-transparent inline module blocks in depth-first source order. Function-local
-test declarations MUST NOT enter that inventory. Multiple module-level
-definitions with the same name are ambiguous when any is a test and MUST be
-refused. A run that discovers no tests MUST NOT report successful verification.
+A source test runner MUST discover the module-level test functions in source
+order and, where the implementation provides module blocks (an extension,
+[Module level](./language.md#module-level)), those inside the blocks,
+depth-first. Function-local
+test declarations MUST NOT enter that inventory. Two definitions with the same
+name in one namespace, a test or not, MUST be refused with
+[`E2720`](./errors.md#e2720-duplicate-name); a module block has its own
+namespace. A run that discovers no tests MUST NOT report successful verification.
 
 For builds with project-import support, each imported function, constant and
 qualified type MUST resolve to the exact defining module selected by the
@@ -182,10 +185,8 @@ the evaluator only, and compiled artifacts are unchanged.
 
 A source test runner MUST report a test during which an `assert` condition
 evaluates to false as failed, and MUST report the assert's message when one is
-written (the message may be written in the Core v1 form
-`assert cond, "message"` or in the parenthesised form
-`assert(cond, "message")`; the parenthesised form is additive and targeted for
-specification 1.7.0; see
+written (as `assert cond, "message"` or as `assert(cond, "message")`, two valid
+forms of one statement; see
 [`stdlib.md`](./stdlib.md#control-flow-and-assertions)). This is stricter than
 the SHOULD for a runtime abort in that entry and applies to source test runners
 only. This requirement is additive and targeted for specification 1.7.0; it
@@ -315,7 +316,7 @@ expected:
 
   # For error cases:
   error:
-    code: "E3001"  # Error code from errors.md
+    code: "E3001"  # Error code from errors.md: the code of the first fault in source order
     message_contains: "Broadcasting failed"  # Substring that MUST appear
     location:
       line: 10
@@ -323,7 +324,8 @@ expected:
     # OR, where no rule of the specification fixes the point of the diagnostic:
     # location: "not fixed by the text"
     count: 1  # The number of diagnostics: required for a lexical or a syntax code (E1xxx)
-  fix:  # Required when the fix class is EXACT or TYPED: of the code, or for E1105 of its table row (errors.md, "Code table")
+  fix:  # Required when the fix class is EXACT or TYPED: of the code, or for E1105 of its table row and for E3015 of
+        # its trigger (errors.md, "Code table")
     class: "EXACT"
     source: |
       # The source text after the edit of the diagnostic

@@ -42,18 +42,21 @@ specification repository asserts that this table and the entries of this chapter
 names, and that a code that a chapter or a conformance row names is a code of this table.
 
 **Fix classes (DN-88).** The repair table is permanent: a refused form keeps its repair in every later edition. Each
-code has one fix class, in the column "Fix class", with the one exception below:
+code has one fix class, in the column "Fix class", with the two exceptions below:
 
 - **EXACT**: one rewrite, found from the tokens alone.
 - **TYPED**: one rewrite, and the checker must know a type or the kind of a name to find it.
 - **CHOICE**: two candidates, in a fixed order.
 - **NONE**: no rewrite; the message names the form to write.
 
-The class holds for every trigger of the code. The one exception is the table code of habit forms, `E1105`: its class
+The class holds for every trigger of the code. The first exception is the table code of habit forms, `E1105`: its class
 stands in each row of [its table](#e1105-form-that-mind-writes-another-way), and its cell in the column says "by row".
+The second exception is `E3015`: its class is TYPED where its entry gives an edit and NONE elsewhere, and its cell in
+the column says "by trigger".
 The record of a diagnostic whose class is EXACT or TYPED carries the edit (the start and the end of the replaced text,
 and the new text); a CHOICE diagnostic carries its two edits in the fixed order. A conformance row whose class is EXACT
-or TYPED (the class of its code, or for `E1105` the class of its table row) carries the text after the fix (`fix`), and the gate applies the edit and checks the result against it. The
+or TYPED (the class of its code, for `E1105` the class of its table row, for `E3015` the class of its trigger) carries
+the text after the fix (`fix`), and the gate applies the edit and checks the result against it. The
 check command with the fix mode is the entry for tools and agents: release 0.10.4 has it as `mindc check --fix`, and on
 a `let` with no `;` it inserts the `;` (probe `e4_b_fix_semi`).
 
@@ -132,8 +135,10 @@ a `let` with no `;` it inserts the `;` (probe `e4_b_fix_semi`).
 | [`E3012`](#e3012-shape-too-large) | Shape too large | in force | NONE |
 | [`E3013`](#e3013-unknown-dimension-name) | Unknown dimension name | in force | NONE |
 | [`E3014`](#e3014-too-many-index-items) | Too many index items | in force | NONE |
-| [`E3015`](#e3015-plain-operator-on-two-shapes) | Plain operator on two shapes | in force | TYPED |
+| [`E3015`](#e3015-plain-operator-on-two-shapes) | Plain operator on two shapes | in force | by trigger |
 | [`E3016`](#e3016-dotted-operator-with-no-expansion) | Dotted operator with no expansion | in force | TYPED |
+| [`E3017`](#e3017-invalid-slice-step) | Invalid slice step | in force | NONE |
+| [`E3018`](#e3018-slice-bound-that-is-not-constant) | Slice bound that is not constant | in force | NONE |
 | [`E4001`](#e4001-ssa-violation-use-before-definition) | SSA violation (use before definition) | in force | NONE |
 | [`E4002`](#e4002-ssa-violation-multiple-definitions) | SSA violation (multiple definitions) | in force | NONE |
 | [`E4003`](#e4003-undefined-output) | Undefined output | in force | NONE |
@@ -165,25 +170,25 @@ a `let` with no `;` it inserts the `;` (probe `e4_b_fix_semi`).
 When more than one of these codes fits one arithmetic operator expression, plain (`+`, `-`, `*`, `/`, `%`) or dotted
 (`.+`, `.-`, `.*`, `./`, `.%`), the first code of this order holds:
 
-1. [`E2005`](#e2005-invalid-dtype-for-operation), the operand kind: an operand of the type `bool`, `unit`, a tuple
-   type or a struct type;
-2. [`E2004`](#e2004-dtype-mismatch-in-binary-operation), the element type: two operands of different dtypes;
-3. [`E3001`](#e3001-broadcasting-failure), two shapes that do not broadcast together, in both operator forms;
-4. [`E3015`](#e3015-plain-operator-on-two-shapes), a plain operator on two different shapes that broadcast together;
-   its fix is the dotted operator;
-5. [`E3016`](#e3016-dotted-operator-with-no-expansion), a dotted operator where no operand is expanded; its fix is the
+1. [`E2001`](#e2001-type-mismatch), an operand of the type `unit` ([The unit value](./types.md#the-unit-value));
+2. [`E2005`](#e2005-invalid-dtype-for-operation), the operand kind: an operand of the type `bool`, a tuple type or a
+   struct type;
+3. [`E2004`](#e2004-dtype-mismatch-in-binary-operation), the element type: two operands of different dtypes;
+4. [`E3015`](#e3015-plain-operator-on-two-shapes), a plain operator on two different shapes;
+5. [`E3001`](#e3001-broadcasting-failure), a dotted operator on two shapes that do not broadcast together;
+6. [`E3016`](#e3016-dotted-operator-with-no-expansion), a dotted operator where no operand is expanded; its fix is the
    plain operator.
 
-So `E3015` never fires on shapes for which its own fix would be refused, and `t.-1` on a tuple is `E2005`.
+So `t.-1` on a tuple is `E2005`, and `a + b` on the shapes `[2]` and `[3]` is `E3015`.
 
 ## E1xxx: Lexical and syntax errors
 
 Lexical errors (E10xx) occur during tokenization, before syntactic or semantic analysis. Syntax errors (E11xx) occur
 when the token sequence has no derivation in [`grammar-syntax.ebnf`](./grammar-syntax.ebnf). Each top-level item gets
 at most one lexical or syntax diagnostic, at its first fault; the parser continues at the next token in column 1 that
-can start an item, and no type diagnostic follows from the fault ([Diagnostics](./lexical.md#diagnostics)). When the
-trigger of `E1107` and the trigger of `E1103` both fit one fault, as in `a = b = 7;` and `f(x = 1)`, the code is
-`E1107`; `E1101` is given only when no other E11xx code fits the fault. A syntax fault never has the code `E1001`.
+can start an item, and no type diagnostic follows from the fault ([Diagnostics](./lexical.md#diagnostics)).
+`E1101` is given only when no other E11xx code fits the fault, and `E1103` only when no other E11xx code but `E1101`
+fits it: `a = b = 7;` and `f(x = 1)` are `E1107`, and `x := 5;` is `E1105`. A syntax fault never has the code `E1001`.
 
 ### E1001: Invalid UTF-8 sequence
 - **Trigger**: Source file contains ill-formed UTF-8 byte sequences. This is the only trigger of `E1001`: a fault
@@ -237,13 +242,15 @@ trigger of `E1107` and the trigger of `E1103` both fit one fault, as in `a = b =
 
 ### E1008: Forbidden character
 - **Trigger**: a forbidden code point anywhere in a source file, comments and strings included
-  ([Source text](./lexical.md#source-text)), or a raw TAB inside a quoted string
+  ([Source text](./lexical.md#source-text)); a CR (`U+000D`) that no LF follows is one, in every place; or a raw TAB
+  inside a quoted string
 - **Required context**: the location and the code point as `U+XXXX` with its Unicode name
 - **Example**: `E1008: forbidden character U+202E RIGHT-TO-LEFT OVERRIDE at line 3, column 14`
 
 ### E1009: Reserved literal prefix or suffix
 - **Trigger**: a string literal directly followed by an identifier character or by `"`, or an identifier directly
-  followed by `"`: a prefix or a suffix of a string literal, which is reserved (`"a"b`, `b"a"`)
+  followed by `"`: a prefix or a suffix of a string literal, which is reserved (`"a"b`, `b"a"`). A keyword or a number
+  ends before the quote and is no prefix: `return"a"` is valid
 - **Required context**: the literal, the prefix or suffix, and its location
 - **Example**: `E1009: a string literal takes no suffix 'b' at line 1, column 13`
 
@@ -256,7 +263,9 @@ trigger of `E1107` and the trigger of `E1103` both fit one fault, as in `a = b =
 ### E1101: Unexpected token
 - **Trigger**: the parser expects one token of a set and finds another, and no other E11xx code describes the
   fault; this includes every form that has no derivation, for example `5(3)` (a value is not a function in this
-  edition), `a < b < c`, `+x`, `&x`, `(T)` as a type, `import a.*;` (DN-89), `a[1..3]` and `let r = 0..4;`
+  edition), `a < b < c`, `+x`, `&x`, `(T)` as a type, `import a.*;` (DN-89), `a[1..3]` and `let r = 0..4;`, and a
+  documentation comment (`///` or `//!`) in a place where none stands
+  ([Comments and whitespace](./lexical.md#comments-and-whitespace))
 - **Required context**: the found token text, the expected set (at most 4, in the order of the grammar), the position
   of the found token, and the hint that a chapter names for the form
 - **Example**: ``E1101: unexpected `<`: a comparison is not an operand of a comparison; write `a < b && b < c` at line 2, column 14``
@@ -270,7 +279,8 @@ trigger of `E1107` and the trigger of `E1103` both fit one fault, as in `a = b =
 - **Trigger**: a `;` or a `,` that the grammar requires is missing: after a `let`, a `return`, a loop exit or an
   expression statement, after a match arm, between fields, arguments or items, but not after a method signature in a
   `trait`
-  ([Statement separators](./language.md#statement-separators))
+  ([Statement separators](./language.md#statement-separators)); and one inserted `;` or `,` repairs the place: the
+  grammar derives the found token directly after it. Else the code is `E1101`, as for `return 1, 2;`
 - **Required context**: the insertion point (the end of the previous token), the separator and the found token
 - **Example**: ``E1103: insert `;` after `1` at line 2, column 14``
 
@@ -283,7 +293,7 @@ trigger of `E1107` and the trigger of `E1103` both fit one fault, as in `a = b =
 - A valid program never gets `E1104`: `let lets = 1;` is valid.
 
 ### E1105: Form that MIND writes another way
-- **Trigger**: a form of the fixed table below whose status is "Core v1 refuses", at the start of the form. The
+- **Trigger**: a form of the fixed table below whose status starts with "Core v1 refuses", at the start of the form. The
   table is part of this specification, so every implementation gives the same message. It is the table of habit
   forms (DN-64): forms that writers produce, each with its MIND form, its status, its fix class
   ([Code table](#code-table)) and the measured verdict of release 0.10.4 (`mindc check --no-fmt --no-lint`, then the
@@ -302,11 +312,13 @@ trigger of `E1107` and the trigger of `E1103` both fit one fault, as in `a = b =
 | `do` after the condition of a loop | no word: the block follows the condition | Core v1 refuses | EXACT | refused with `E1001`, "expected '{', found Some('d')" (`e4_x_do`) |
 | `then` after the condition of an `if` | no word: the block follows the condition | Core v1 refuses | EXACT | refused with `E1001`, "expected '{', found Some('t')" (`e4_x_then`) |
 | `switch` | `match` | Core v1 refuses | EXACT | refused with `E1001`, "expected '}', found Some('=')" (`e4_x_switch`) |
+| `:=` where a `=` stands: `x := e` | `let x = e;` or `x = e;` | Core v1 refuses | CHOICE | not measured |
 | `x++` | `x += 1` | Core v1 refuses | EXACT | refused with `E1001`, "unexpected `+`, expected an expression" (`e4_x_plusplus`) |
 | `===` | `==` | Core v1 refuses | EXACT | refused with `E1001`, "unexpected `=`, expected an expression" (`e4_x_eqeqeq`) |
 | `@` between two operands | `matmul(a, b)` (DN-39) | Core v1 refuses | EXACT | accepted on `i64` operands; the native build refuses it with `lane.source.tensor` (`e4_x_at_infix`) |
 | `@name` before an item | `#[name]` (DN-39) | Core v1 refuses | EXACT | refused with `E1001`, "unexpected `@`" (`e4_x_at_name`) |
 | `diff` in a type position | the attribute `#[grad(g, p)]` before the function ([Source form](./autodiff.md#source-form-the-gradient-attribute)) | Core v1 refuses | NONE | refused with `E1001`, "expected 'tensor' after 'diff'" (`e4_x_diff`) |
+| A function type `fn(T) -> U` | a function item `fn`; Core v1 has no function values ([Type formation](./types.md#type-formation), DN-59) | Core v1 refuses, unless the implementation documents function types as an extension | NONE | refused with `E1001`, "expected type annotation, found keyword `fn`" (`e3_dn59_fn_type`) |
 | `tensor<f32[2]>` | `Tensor<f32, [2]>` ([The tensor type](./shapes.md#the-tensor-type)) | Core v1 refuses | EXACT | accepted; the native build refuses it with `lane.type.tensor` (`e4_x_tensor_old`) |
 | `?` as a dimension | an integer literal or the name of a `const` of the type `i64` | Core v1 refuses | NONE | refused with `E1001`, "expected dimension (integer or symbol)" (`e4_x_qdim`) |
 | `name = value` as a named argument of an attribute or of the tensor constructor | `name: value` | Core v1 refuses | EXACT | the constructor is refused with `E2003`, "unsupported call to `tensor`" (`e4_x_named_eq`) |
@@ -342,28 +354,35 @@ trigger of `E1107` and the trigger of `E1103` both fit one fault, as in `a = b =
 
 ## E2xxx: Type errors
 
-Type errors occur during type checking and type inference.
+Type errors occur during type checking and type inference. Where the triggers of two codes fit one fault, the code
+with the narrower trigger holds.
 
 ### E2001: Type mismatch
-- **Trigger**: Expression has type that doesn't match expected type
+- **Trigger**: Expression has type that doesn't match expected type, and no narrower code fits: codes such as
+  [`E2026`](#e2026-numeric-scalar-used-as-a-known-struct), [`E2032`](#e2032-unsupported-slice-call-abi),
+  [`E2033`](#e2033-borrowed-slice-capability-violation),
+  [`E2036`](#e2036-non-integer-value-stored-into-a-narrow-integer-element) and
+  [`E2408`](#e2408-literal-out-of-range) come first
 - **Required context**: expression location, expected type, actual type
 - **Example**: `E2001: Type mismatch at line 15, column 10: expected 'f32', found 'i32'`
 - **Number types**: a change between two number types without `as` that the table of
   [Implicit change of a number type](./types.md#implicit-change-of-a-number-type) does not list, at one of the places
   of that section; the message names both types
-- **Also**: a condition that is not a `bool` (`if 5 { }`); a pattern that does not fit its value, at every pattern
-  site (`let (a, b, c) = (1, 2);`, DN-36); a block-like statement that is not the tail and whose type is not `unit`;
-  a `const` initializer that is not a constant expression; an array repeat `[v; n]` whose `v` is a handle; a capture
-  of a [closure binding](./language.md#bindings-and-assignment) of another type than the ones that it allows
+- **Also**: a condition, or an operand of `&&`, `||` or `!`, that is not a `bool` (`if 5 { }`, `true && 5`, `!5`); an
+  operand of the type `unit` where the operator takes another type (`1 + ()`); a pattern that does not fit its value,
+  at every pattern site (`let (a, b, c) = (1, 2);`, DN-36); a block-like statement that is not the tail and whose type is not `unit`;
+  a `const` initializer that is not a constant expression; an array repeat `[v; n]` whose `v` is a handle, a struct
+  value included; a fixed-array literal with a wrong count of elements or with rows of different lengths; a record
+  literal that leaves out a field of its struct or names one field twice; a capture of a
+  [closure binding](./language.md#bindings-and-assignment) of another type than the ones that it allows
 
 ### E2002: Unresolved name or qualified owner
 - **Trigger**: reference to an undeclared variable, or to a qualified type or
   enum variant whose owner is unknown, unimported, ambiguous, or does not
   export that declaration, or a reference `q.m` or a call `q.m(args)` whose
   head `q` is an import qualifier and whose module exports no member `m`
-  ([Module-qualified references](./language.md#module-qualified-references)). A qualified type and an enum
-  variant path are extensions of Core v1
-  ([Module-qualified type ownership](./types.md#module-qualified-type-ownership)).
+  ([Module-qualified references](./language.md#module-qualified-references),
+  [Module-qualified type ownership](./types.md#module-qualified-type-ownership)).
   This covers a bare-headed `Enum::Variant`
   value or pattern whose head names an enum declared by another
   project module, when the current module declares no type of that name and
@@ -415,32 +434,42 @@ Type errors occur during type checking and type inference.
 - **Example**: `E2003: Cannot infer type for variable 'result' at line 12, column 8`
 
 ### E2004: Dtype mismatch in binary operation
-- **Trigger**: Binary operation operands have different dtypes (mixing i32 with f32), a comparison too, also when one
-  type holds every value of the other (i32 with i64)
+- **Trigger**: Binary operation operands have different dtypes (mixing i32 with f32), also when one type holds every
+  value of the other (i32 with i64), or, for a comparison, `==` and
+  `!=` included, different types (two tensors that differ in the shape only are
+  [`E3015`](#e3015-plain-operator-on-two-shapes)); or two arguments of a library function that needs one dtype for
+  both (`dot`, `matmul`, `conv2d`, `max`) have different dtypes. A shift takes a count of any integer type
 - **Required context**: operation location, left dtype, right dtype
 - **Example**: `E2004: Dtype mismatch in Add at line 10, column 15: i32 + f64`
 
 ### E2005: Invalid dtype for operation
 - **Trigger**: Operation applied to an operand whose type or dtype the operation does not support (e.g., Log on
-  integers, or a `bool`, `f32` or `f64` operand of `&`, `|`, `^`, `<<` or `>>`), or the argument `e` of the tensor
+  integers, an integer argument of `pow`, `floor` or `tanh`, or a `bool`, `f32` or `f64` operand of `&`, `|`, `^`,
+  `<<` or `>>`), or the argument `e` of the tensor
   constructor `tensor(e)` without a dtype argument when the type of `e` gives no dtype
   ([Tensor operations](./language.md#tensor-operations))
 - **Required context**: operation name, actual dtype, supported dtypes
-- **Also**: an operand of `!`, `+`, `-`, `*`, `/`, `%` or of a dotted operator of a type that the operator does not
-  take (`!5`, `true + 1`, `~true`, `t.-1` on a tuple; [Order of codes in an operator
-  expression](#order-of-codes-in-an-operator-expression)); a dtype of a tensor type outside the set of the profile (`Tensor<bool, [2]>`,
+- **Also**: an operand of `~`, `+`, `-`, `*`, `/`, `%`, `<`, `<=`, `>`, `>=` or of a dotted operator of a type that the
+  operator does not take (`true + 1`, `~true`, `p < q` on two structs, `false < true`, `t.-1` on a tuple; [Order of
+  codes in an operator expression](#order-of-codes-in-an-operator-expression)), where an operand of the type `unit` and
+  a value that is not a `bool` in the place of one are [`E2001`](#e2001-type-mismatch), and a tensor under `<`, `<=`,
+  `>` or `>=` is [`E2008`](#e2008-operator-not-defined-for-tensor-operands); a prefix `-` on an operand of an
+  unsigned integer type that is not a literal (for a literal see [`E2408`](#e2408-literal-out-of-range)); a dtype of a
+  tensor type outside the set of the profile (`Tensor<bool, [2]>`,
   [The tensor type](./shapes.md#the-tensor-type)); an index or a slice bound that is not of an integer type
   (`a[1.5]`, hint `as i64`)
 - **Example**: `E2005: Log requires floating-point dtype, found i32 at line 20, column 10`
 
 ### E2006: Trait bound not satisfied
-- **Trigger**: Type does not implement required trait
+- **Trigger**: Type does not implement the trait that the bound of a type parameter in a declaration of the program
+  requires; an argument of a library function whose type the function does not take is
+  [`E2005`](#e2005-invalid-dtype-for-operation)
 - **Required context**: type, required trait, source location
 - **Example**: `E2006: Type 'MyStruct' does not implement 'Differentiable' at line 25, column 5`
 
 ### E2007: Arity mismatch
-- **Trigger**: Function called with wrong number of arguments
-- **Required context**: function name, expected arity, actual arity, call location
+- **Trigger**: Function, method or enum variant called with wrong number of arguments (`o.unwrap_or()`)
+- **Required context**: name of the function, method or variant, expected arity, actual arity, call location
 - **Example**: `E2007: Function 'matmul' expects 2 arguments, found 3 at line 18, column 12`
 
 ### E2008: Operator not defined for tensor operands
@@ -455,7 +484,7 @@ Type errors occur during type checking and type inference.
   ([Casts](./language.md#casts)), for example an integer or a float cast to `bool`; or a tensor constructor
   `tensor(e, dtype: D)` where the table gives no cast from the element type of `e` to `D`
   ([Tensor operations](./language.md#tensor-operations)); or a cast to a tensor type
-  ([Tensor literals](./shapes.md#tensor-literals)).
+  ([Tensor literals](./shapes.md#tensor-literals)) that is not the type of `e`.
 - **Required context**: the type of `e`, the type `T` and the location, with the fix: for a cast to `bool`,
   the comparison `e != 0`.
 - **Example**: `E2016: no cast from 'i64' to 'bool'; write 'x != 0' at line 2, column 13`
@@ -477,8 +506,10 @@ Type errors occur during type checking and type inference.
 
 - **Implementation status**: implemented in the reference compiler v0.10.3; see the
   [slice call boundary](./types.md#slice-call-implementation-boundary).
-- **Trigger**: unsupported slice layout, a call argument without proven
-  compatible dynamic-array provenance, or a slice/array result that is not
+- **Trigger**: a slice of an element type that the implementation does not
+  support (the language allows each element type), a call argument without proven
+  compatible dynamic-array provenance (a slice with too few rights is
+  [`E2033`](#e2033-borrowed-slice-capability-violation)), or a slice/array result that is not
   proven on every required path, or the scalar result of `set` assigned back
   to an owned array (`xs = xs.set(index, value)`, see the
   [slice call boundary](./types.md#slice-call-implementation-boundary)).
@@ -494,7 +525,9 @@ Type errors occur during type checking and type inference.
 ### E2033: Borrowed slice capability violation
 
 - **Implementation status**: implemented in the reference compiler v0.10.3.
-- **Trigger**: read-only mutation, ownership operations, capability erasure,
+- **Trigger**: read-only mutation, a read-only slice given to a `&mut [T]`
+  parameter, ownership operations (a push, a release or a capacity query through
+  a slice), capability erasure,
   escape through a non-slice parameter or return, or a slice-containing
   aggregate or struct field.
 - **Required context**: the binding or operation, the capability being lost or
@@ -562,8 +595,7 @@ exclusivity analysis; those guarantees remain future work.
 - **Trigger**: a bare identifier in value position whose only meaning is a
   function of the current module or a function-only standard-surface export.
   Function values are not part of the executable subset. A function type
-  `fn(T) -> U` written in a Core v1 source has the same code: it is the type of a
-  function value ([Type formation](./types.md#type-formation), DN-59). Member-access
+  `fn(T) -> U` is [`E1105`](#e1105-form-that-mind-writes-another-way). Member-access
   receivers such as `sha256.hash(...)` are not affected.
 - **Required context**: the function name and the source location of the
   reference.
@@ -578,8 +610,8 @@ exclusivity analysis; those guarantees remain future work.
 ### E2042: Predeclared name taken by a declaration or a binding
 
 - **Trigger**: a declaration or a binding that takes a predeclared name: a user type named like a predeclared type
-  or bound name (`struct String { }`), and a binding or a declaration named `Some`, `None`, `Ok` or `Err`
-  (`let None = 1;`, DN-67)
+  or bound name (`struct String { }`), and a binding or a declaration named `Some`, `None`, `Ok`, `Err`, `panic` or
+  `unreachable` (`let None = 1;`, DN-67)
 - **Required context**: the name, its location and what it names
 - **Example**: `E2042: 'None' is a predeclared variant and cannot name a binding at line 2, column 9`
 
@@ -587,9 +619,11 @@ exclusivity analysis; those guarantees remain future work.
 
 - **Implementation status**: implemented in the reference compiler v0.10.3.
 - **Trigger**: a `push` on a container that stands neither as a statement nor in the update
-  `xs = xs.push(value)` of the same place: a nested expression, a call argument, a condition, a match
+  `xs = xs.push(value)` of the same place: a nested expression, a call argument, the receiver of another call
+  (`xs.push(1).push(2);` has this one code, for the inner push), a condition, a match
   value or guard, or the initializer or right side of another binding
-  ([Changing a container](./memory.md#changing-a-container)). The arguments of an allowed push are still
+  ([Changing a container](./memory.md#changing-a-container)). A push that is the tail of a block of the type `unit`
+  is a statement. The arguments of an allowed push are still
   checked for nested violations. Separate result-type rules still apply, so assigning the
   scalar result of `set` back to an array is `E2032`.
 - **Required context**: the mutating call, its collection receiver, a source span, and guidance to write the push as a
@@ -635,11 +669,13 @@ exclusivity analysis; those guarantees remain future work.
 
 ### E2312: Arm that no value can reach
 
-- **Trigger**: a match arm that no value can reach, because an earlier arm matches every value it matches; this
+- **Trigger**: a match arm, or an alternative of an or-pattern, that no value can reach, because what stands before it
+  in the `match` (the earlier arms, and the earlier alternatives of its own arm) together matches every value it
+  matches, or because its range is empty (`5..=1`); this
   includes every arm after an unguarded bare binding arm, and a bare unguarded binding arm that is not the last arm
   and whose name is not the name of an enum variant or of a `const` item in scope (that arm is
-  [`E2301`](#e2301-non-final-enum-variant-binding-collision))
-- **Required context**: the arm, its location and the earlier arm
+  [`E2301`](#e2301-non-final-enum-variant-binding-collision), and it makes no later arm `E2312`)
+- **Required context**: the arm or the alternative, its location and the earlier arms
 - **History**: the draft [RFC 0025](../../design/rfcs/0025-patterns.md) named this fault the warning `W2312`; DN-36
   makes it this error.
 - **Example**: `E2312: this arm is never reached: the arm at line 2, column 9 matches every value, at line 3, column 9`
@@ -674,7 +710,8 @@ exclusivity analysis; those guarantees remain future work.
   operand or receiver is not a place, or is a place whose root name is not declared with `let mut`: a name that a
   `let` without `mut`, a parameter, the pattern of a `for` or the pattern of a `match` arm binds
   ([Bindings and assignment](./language.md#bindings-and-assignment),
-  [Changing a container](./memory.md#changing-a-container)).
+  [Changing a container](./memory.md#changing-a-container)). A slice parameter is not such a name: `&mut [T]` gives the
+  right to store, and a store through `&[T]` is [`E2033`](#e2033-borrowed-slice-capability-violation).
 - **Required context**: the left operand or the receiver, the location of the assignment or of the call and, for
   a place, the location of the binding of its root, with the fix: declare the root with `let mut`, or change a
   place.
@@ -691,7 +728,8 @@ exclusivity analysis; those guarantees remain future work.
 - **Required context**: the location of `main`, the parameter or the result type that is not allowed, and the
   fix: no parameter, and the result type `i64` or `unit` (written or omitted).
 - **Example**: `E2403: the entry function 'main' must return i64 or unit, found 'f64' at line 1, column 14`
-- **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E2403`.
+- **Check/build contract**: checking and artifact-producing builds MUST refuse a wrong `main` with `E2403`. A module
+  with no `main` passes the check, and only the build of an executable refuses it.
 
 ### E2404: Invalid tuple index
 
@@ -741,7 +779,8 @@ exclusivity analysis; those guarantees remain future work.
 ### E2408: Literal out of range
 
 - **Trigger**: an integer literal whose value is outside the range of its type, or a floating-point literal whose
-  value, rounded to its type, is greater in magnitude than the largest finite value of that type
+  value, rounded to its type, is greater in magnitude than the largest finite value of that type; a literal after a
+  unary `-` is one negative value (`let a: u8 = -1;`)
   ([Type of a literal](./types.md#type-of-a-literal)).
 - **Required context**: the literal, its type and its location, with the fix: a literal in the range of the type,
   or another type.
@@ -759,7 +798,8 @@ exclusivity analysis; those guarantees remain future work.
 ### E2410: No such method
 
 - **Trigger**: a method call `x.m(args)` whose `m` is not a method of the type of `x`
-  ([Field access and method calls](./language.md#field-access-and-method-calls)): `5.nosuchmethod()`
+  ([Field access and method calls](./language.md#field-access-and-method-calls)): `5.nosuchmethod()`; a free function
+  is not a method of its first parameter
 - **Required context**: the method name, the type of `x` and the location
 - **Example**: ``E2410: no such method `nosuchmethod` on `i64` at line 1, column 30``
 
@@ -783,7 +823,8 @@ exclusivity analysis; those guarantees remain future work.
   that its definition does not give, or a defined attribute with an argument form that its definition does not
   give ([Attributes](./language.md#attributes)). It holds for every attribute: `raw_memory`
   ([Raw memory](./memory.md#raw-memory)), `repr` ([Struct layout attribute](./ffi.md#struct-layout-attribute))
-  and `requires` ([Versioning](./versioning.md)).
+  and `requires` ([Versioning](./versioning.md)). It is also the code of a `requires` that names a newer specification
+  version than the implementation supports.
 - **Required context**: the attribute, its location and the item after it, with the fix: an attribute that this
   specification defines, at a position and with an argument form that its definition gives.
 - **Also**: an attribute whose name has one segment and that the attribute table of
@@ -797,8 +838,8 @@ exclusivity analysis; those guarantees remain future work.
 - **Trigger**: an `impl Trait for Type` block names a trait that no `trait` declaration declares.
 - **Required context**: the trait name and the source location of the `impl`.
 - **Example**: `E2701: Impl of undeclared trait 'Nope' for type 'P' at line 4, column 1`
-- **Scope**: static traits are part of the language ([Traits and generics](./types.md#traits-and-generics)). Checking
-  MUST refuse this fault with this code.
+- **Scope**: `trait` declarations and `impl Trait for Type` blocks are Core v1
+  ([Traits and generics](./types.md#traits-and-generics)). Checking MUST refuse this fault with this code.
 
 ### E2702: Duplicate impl
 
@@ -824,9 +865,12 @@ exclusivity analysis; those guarantees remain future work.
 
 ### E2720: Duplicate name
 
-- **Trigger**: a second declaration of a name in one namespace: the items of a module (all kinds together), the
+- **Trigger**: a second declaration of a name in one namespace: the items of a module (all kinds together, the external
+  functions and the qualifiers of the imports included), the
   parameters of a function, the fields of a struct, the variants of an enum, the functions of a `trait` or of an `impl`
-  block ([Module level](./language.md#module-level))
+  block ([Module level](./language.md#module-level));
+  or a file of a project whose module name is `std.<name>`, a name of the standard library
+  ([Manifest format](./package.md#manifest-format-mindtoml))
 - **Required context**: the name, the location of the second declaration, and the first as a related location
 - **Example**: `E2720: 'f' is declared twice; the first declaration is at line 1, column 4, at line 3, column 4`
 
@@ -849,19 +893,21 @@ exclusivity analysis; those guarantees remain future work.
 Shape errors occur during shape inference, broadcasting, or shape validation.
 
 ### E3001: Broadcasting failure
-- **Trigger**: Shapes incompatible for broadcasting: the operands of an arithmetic operator, plain (`+`, `-`, `*`,
-  `/`, `%`) or dotted (`.+`, `.-`, `.*`, `./`, `.%`), or the batch dimensions of `matmul`
-  ([Elementwise binary](./shapes.md#elementwise-binary))
+- **Trigger**: Shapes incompatible for broadcasting: the operands of a dotted operator (`.+`, `.-`, `.*`, `./`, `.%`),
+  or the batch dimensions of `matmul` ([Elementwise binary](./shapes.md#elementwise-binary)); a plain operator is
+  [`E3015`](#e3015-plain-operator-on-two-shapes)
 - **Required context**: operand shapes, failing dimension index, extents at failing dimension
 - **Example**: `E3001: Broadcasting failed at dimension 1: shape [3, 4] incompatible with [3, 5]`
 
 ### E3002: Rank mismatch
-- **Trigger**: Operation requires specific rank(s)
+- **Trigger**: Operation requires specific rank(s), or the list of a call of `index`, or a list of bounds or steps of a
+  call of `slice`, has another length than the rank of the tensor
 - **Required context**: operation name, expected rank(s), actual rank, source location
 - **Example**: `E3002: MatMul requires rank ≥ 2, found rank 1 at line 30, column 8`
 
 ### E3003: Dimension mismatch
-- **Trigger**: Specific dimensions don't match when required (e.g., MatMul K dimension)
+- **Trigger**: Specific dimensions don't match when required (e.g., MatMul K dimension, or the channels of the input and
+  of the filter of `conv2d`)
 - **Required context**: operation, dimension name, expected extent, actual extent
 - **Example**: `E3003: MatMul contracting dimension mismatch: lhs[-1]=5, rhs[-2]=6 at line 22, column 10`
 
@@ -871,7 +917,7 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 - **Example**: `E3004: Sum axis 3 out of range for rank-3 tensor at line 15, column 20`
 
 ### E3005: Duplicate axis
-- **Trigger**: Reduction or reshape specifies same axis multiple times
+- **Trigger**: Reduction, reshape or squeeze specifies same axis multiple times
 - **Required context**: operation, axis list, duplicate axis
 - **Example**: `E3005: Sum has duplicate axis 1 in axes [0, 1, 1] at line 12, column 15`
 
@@ -901,16 +947,18 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 - **Example**: `E3009: Squeeze axis 1 has extent 3, must be 1 in shape [2, 3, 1] at line 14, column 12`
 
 ### E3010: Invalid shape in literal
-- **Trigger**: Tensor literal shape doesn't match declared shape, or a ragged literal, whose nested lists at one depth
-  have different lengths ([Tensor literals](./shapes.md#tensor-literals))
+- **Trigger**: Tensor literal shape doesn't match declared shape, or a ragged tensor literal, whose nested lists at one
+  depth have different lengths ([Tensor literals](./shapes.md#tensor-literals)); the same faults of a fixed-array
+  literal are [`E2001`](#e2001-type-mismatch)
 - **Required context**: declared shape, inferred shape from data
 - **Example**: `E3010: Tensor literal shape mismatch: declared [2, 3], inferred [2, 2] at line 8, column 10`
 
 ### E3011: Index outside its axis
-- **Trigger**: an index, or a slice bound, outside its axis that is an integer literal alone or after a unary `-`, with or
-  without parentheses around it (one pair or more), where the type gives the extent of the axis
+- **Trigger**: an index, an item of the list of a call of `index` (`index(t, [5])`), or a slice bound, outside its axis
+  that is an integer literal alone or after a unary `-`, with or
+  without parentheses around it (one pair or more), where it is negative or the type gives the extent of the axis
   ([Index bounds](./ir.md#index-bounds)); no other index or bound
-- **Required context**: the index or the bound, the extent of the axis, source location
+- **Required context**: the index or the bound, the extent of the axis where the type gives it, source location
 - **Example**: `E3011: index 4 is outside the axis of extent 4 at line 3, column 12`
 - **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E3011`.
 
@@ -928,16 +976,19 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 
 ### E3014: Too many index items
 - **Trigger**: an index of a tensor with more items than the rank of the tensor, or an index of an array with more
-  than one item ([Indexing a tensor](./shapes.md#indexing-a-tensor))
+  than one item ([Indexing a tensor](./shapes.md#indexing-a-tensor)); the list of a call of `index` is
+  [`E3002`](#e3002-rank-mismatch)
 - **Required context**: the index, the rank and the location
 - **Example**: `E3014: 3 index items for a tensor of rank 2 at line 1, column 45`
 
 ### E3015: Plain operator on two shapes
-- **Trigger**: a plain operator `+`, `-`, `*`, `/` or `%` on two tensors of different shapes that broadcast together
-  ([Tensor operators and broadcasting](./language.md#tensor-operators-and-broadcasting), DN-81). Two shapes that do
-  not broadcast together are [`E3001`](#e3001-broadcasting-failure)
+- **Trigger**: a plain operator `+`, `-`, `*`, `/` or `%`, a comparison `==` or `!=`, or an elementwise function of two
+  arguments (`max(a, b)`, `min(a, b)`) on two tensors of different shapes
+  ([Tensor operators and broadcasting](./language.md#tensor-operators-and-broadcasting), DN-81): only a dotted operator
+  expands a shape
   ([Order of codes in an operator expression](#order-of-codes-in-an-operator-expression))
-- **Required context**: the operator and its location, the two shapes, and the edit to the dotted operator
+- **Required context**: the operator or the function and its location, the two shapes, and, for one of the five
+  operators on shapes that broadcast together, the edit to the dotted operator
 - **Example**: ``E3015: the plain `*` needs one shape, and [3, 1] and [1, 4] differ; write `col .* row` at line 2, column 16``
 
 ### E3016: Dotted operator with no expansion
@@ -949,9 +1000,26 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 - **Required context**: the operator and its location, and the edit to the plain operator
 - **Example**: ``E3016: `.+` expands no operand here; write `a + b` at line 2, column 14``
 
+### E3017: Invalid slice step
+- **Trigger**: a slice in a source whose step is a constant expression with a value of zero or below (`v[::-1]`,
+  `v[0:4:0]`); a slice takes its elements in rising order ([Indexing and slicing](./ir.md#indexing-and-slicing)). The
+  step of a `Slice` in an IR text is [`E4008`](#e4008-invalid-slice-step)
+- **Required context**: the step, its value and the source location, with the fix: a step of 1 or more
+- **Example**: `E3017: the step -1 of a slice is not positive at line 3, column 15`
+- **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E3017`.
+
+### E3018: Slice bound that is not constant
+- **Trigger**: a slice in a source whose start, stop or step is not a constant expression, such as a parameter or a
+  binding `i` in `v[0:i]`: the three give a dimension of the result, and every dimension of a type is known at check time
+  ([Tensor ranks and shapes](./shapes.md#tensor-ranks-and-shapes))
+- **Required context**: the bound or the step and its source location, with the fix: a literal or the name of a `const`
+- **Example**: ``E3018: the stop `i` of a slice is not a constant expression at line 3, column 17``
+- **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E3018`.
+
 ## E4xxx: Verification errors
 
-Verification errors occur during IR verification before execution or optimization.
+Verification errors occur during IR verification before execution or optimization. An E4xxx code is given for an IR
+text only: the same fault in a source has a code of E2xxx or E3xxx.
 
 ### E4001: SSA violation (use before definition)
 - **Trigger**: Operand ValueId references undefined or future value
@@ -989,7 +1057,7 @@ Verification errors occur during IR verification before execution or optimizatio
 - **Example**: `E4007: Slice %8 starts/ends/steps length mismatch: 3/3/2 for rank-3 tensor`
 
 ### E4008: Invalid slice step
-- **Trigger**: Slice step is zero; a negative step that is known only at run time makes the
+- **Trigger**: Slice step is zero or below; a step of zero or below that is known only at run time makes the
   [defined stop](./memory.md#the-defined-stop), whose diagnostic names this code
 - **Required context**: ValueId, dimension, step value
 - **Example**: `E4008: Slice %10 has zero step at dimension 1`
@@ -1014,9 +1082,11 @@ Verification errors occur during IR verification before execution or optimizatio
 Autodiff errors occur during gradient computation.
 
 ### E5001: Unsupported operation
-- **Trigger**: Operation lacks derivative rule
-- **Required context**: operation name, ValueId
+- **Trigger**: Operation lacks derivative rule, or an implementation does not provide the gradient of an operation that
+  has one or of a call of a user function ([Unsupported operations](./autodiff.md#unsupported-operations))
+- **Required context**: operation name, and its source location or, for an IR text, its ValueId
 - **Example**: `E5001: Autodiff unsupported operation 'CustomOp' at %25`
+- **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E5001`.
 
 ### E5002: Gradient verification failure
 - **Trigger**: Generated gradient module fails IR verification
@@ -1071,8 +1141,9 @@ E6xxx errors occur during backend execution or while producing a runnable artifa
 - **Required context**: operation, operands (summary), result
 
 ### E6006: Invalid numeric value
-- **Trigger**: no operation of Core v1: a floating-point operation gives the value that IEEE 754 gives, NaN and the
-  infinities included ([Exponential and logarithmic](./stdlib.md#exponential-and-logarithmic))
+- **Trigger**: no operation of Core v1: a floating-point operation gives a value for every operand, NaN and the
+  infinities included ([Exponential and logarithmic](./stdlib.md#exponential-and-logarithmic),
+  [Canonical NaN](./types.md#canonical-nan))
 - **Required context**: operation, operands (summary)
 
 ### E6007: Execution timeout
@@ -1132,8 +1203,8 @@ Recommended format for CLI output:
 error[E3001]: Broadcasting failed at dimension 1
   --> src/model.mind:42:15
    |
-42 |     let z = x + y;
-   |               ^ shape [3, 4] incompatible with [3, 5]
+42 |     let z = x .+ y;
+   |               ^^ shape [3, 4] incompatible with [3, 5]
    |
    = note: operand shapes: x=[3, 4], y=[3, 5]
    = help: ensure dimension 1 has extent 4 or 1 in both operands
@@ -1155,8 +1226,9 @@ pub struct CompilerError {
 }
 ```
 
-The record of a diagnostic whose fix class is EXACT or TYPED (the class of its code, or for `E1105` the class of its
-table row) also carries its edit: the start and the end of the replaced text and the new text
+The record of a diagnostic whose fix class is EXACT or TYPED (the class of its code, for `E1105` the class of its
+table row, for `E3015` the class of its trigger) also carries its edit: the start and the end of the replaced text and
+the new text
 ([Code table](#code-table)). A CHOICE diagnostic carries its two edits in the
 fixed order, and a NONE diagnostic carries none.
 
@@ -1164,14 +1236,16 @@ fixed order, and a NONE diagnostic carries none.
 
 Each top-level item gets at most one lexical or syntax diagnostic, at its first fault, and the parser continues at the
 next token in column 1 that can start an item ([Diagnostics](./lexical.md#diagnostics)). An item with such a fault
-gets no type diagnostic, and no other item gets a diagnostic whose cause is a name of that item. Implementations MAY
-attempt error recovery to report multiple type errors, but MUST NOT:
+gets no type diagnostic, and no other item gets a diagnostic whose cause is a name of that item. The check of names,
+types and shapes MUST report all its faults in the order of the source, and MUST NOT report a fault that follows from
+another one: in `match 5 { K => 10, _ => 20, }` with a `const` `K`, the arm `K` is `E2301`, and the arm after it gets no
+`E2312`. Implementations MUST NOT:
 
 - Execute IR after verification failure
 - Continue execution after runtime error
 - Silently ignore errors
 
-Recovery is ONLY permitted for type errors during compilation to improve diagnostics.
+Recovery is ONLY permitted in the check.
 
 ## Stability guarantees
 
@@ -1194,9 +1268,9 @@ release binary (`mindc check --no-fmt --no-lint` on a probe source, or the comma
 | `E1001` | Invalid UTF-8 sequence | The code of a parse error: ``unexpected `;`, expected an expression`` | `return 1 +;` |
 | `E1001` | Invalid UTF-8 sequence | A source with an ill-formed UTF-8 sequence is refused with no code: `stream did not contain valid UTF-8` | the bytes `0xFF 0xFE` in a name |
 | `E2015` | No entry; an integer literal where a floating-point type is expected, and the reverse, is `E2001` | The code of that fault: `no implicit int↔float conversion (RFC 0011)` | `let y: f64 = 1;` and `let z: i64 = 1.5;` |
-| `E2101` | No entry; a broadcasting failure is `E3001` | The code of a broadcasting failure: ``cannot broadcast shapes (3,4) and (3,5) for `+` `` | `a + b` with `Tensor<f32, [3, 4]>` and `Tensor<f32, [3, 5]>` |
+| `E2101` | No entry; a plain operator on two shapes is `E3015` | The code of a broadcasting failure: ``cannot broadcast shapes (3,4) and (3,5) for `+` `` | `a + b` with `Tensor<f32, [3, 4]>` and `Tensor<f32, [3, 5]>` |
 | `E2620` | No entry; a pattern that does not fit its value is `E2001` (DN-36) | The code of that fault: `binder count must match the tuple arity` (measured on 2026-11-26) | `let (a, b, c) = (1, 2);` |
-| `E2621` | No entry; an index outside its axis is `E3011` where it is an integer literal and the type gives the extent, and the [defined stop](./memory.md#the-defined-stop) otherwise | The code of a check-time refusal of `xs[2]` after a call that pushes to a copy of the parameter: `index 2 out of bounds for array of length 2` (the measurement of [Decision Notes, part 2](../../design/rfcs/decision-notes-2.md)) | `let xs: Vec<i64> = [1, 2];`, a call that pushes to `let mut w = p;`, then `xs[2]` |
+| `E2621` | No entry; an index outside its axis is `E3011` where it is an integer literal that is negative or the type gives the extent, and the [defined stop](./memory.md#the-defined-stop) otherwise | The code of a check-time refusal of `xs[2]` after a call that pushes to a copy of the parameter: `index 2 out of bounds for array of length 2` (the measurement of [Decision Notes, part 2](../../design/rfcs/decision-notes-2.md)) | `let xs: Vec<i64> = [1, 2];`, a call that pushes to `let mut w = p;`, then `xs[2]` |
 | `E3003` | Dimension mismatch | A `matmul` whose contracting dimensions differ is accepted with no code (exit status 0) | `matmul(a, b)` with `a: Tensor<f32, [2, 3]>` and `b: Tensor<f32, [4, 2]>` |
 | `E4001` | SSA violation (use before definition) | The code of an autodiff failure: `function 'f' not found in module (only 'main' is supported)` | `mindc FILE --autodiff --func f --emit-grad-ir` |
 

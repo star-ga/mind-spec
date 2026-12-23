@@ -14,6 +14,8 @@ The MIND package manager provides:
 
 ## Manifest Format (mind.toml)
 
+The manifest of a project is the file `Mind.toml` in the root folder of the project.
+
 ```toml
 [package]
 name = "my-package"
@@ -24,6 +26,12 @@ description = "Package description"
 repository = "https://github.com/org/repo"
 authors = ["Author Name <email@example.com>"]
 keywords = ["keyword1", "keyword2"]
+
+[build]
+entry = "src/main.mind"
+
+[exports]
+c_abi = ["infer"]
 
 [dependencies]
 core = "1.0"
@@ -45,6 +53,18 @@ members = ["packages/*"]
 [workspace.dependencies]
 shared-dep = "1.0"
 ```
+
+### Project layout
+
+- **Source root and entry.** The source root is the folder `src`, and the entry file is `src/main.mind`. The key
+  `[build] entry` can name another entry file, by its path from the root folder of the project; the source root is then
+  the folder of that file.
+- **Modules.** One file is one module. The name of the module is the path of the file from the source root, with `.`
+  between the segments and without `.mind`, and `import a.b;` names the module of the file `src/a/b.mind`. The name is
+  the same with and without a list `sources` in a table `[targets.<name>]`. A file whose module name is `std.<name>`
+  MUST be refused with [`E2720`](./errors.md#e2720-duplicate-name): these names belong to the standard library.
+- **Exports.** `[exports] c_abi` is a list of names of `pub` functions, as in `c_abi = ["infer"]`. An entry that is
+  not a C-style identifier is refused with [`E6010`](./errors.md#e6010-invalid-manifest-export).
 
 ## Lockfile Format (mind.lock)
 
@@ -272,11 +292,11 @@ Glob patterns supported:
 ### Dependency Inheritance
 
 ```toml
-# Root mind.toml
+# Root Mind.toml
 [workspace.dependencies]
 core = "1.0"
 
-# Member mind.toml
+# Member Mind.toml
 [dependencies]
 core.workspace = true  # Inherits version from workspace
 ```
