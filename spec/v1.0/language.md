@@ -209,9 +209,12 @@ the type `bool`, a tuple type, a struct type or an enum type MUST be refused at 
   compares by its variant. Two tensors compare as [Comparison of tensors](./shapes.md#comparison-of-tensors) says.
 - The predeclared compound types compare by their parts: two tuples or two arrays element by element from index 0, up
   to the first two elements that differ, and two values of `Option` or `Result` first by the variant and then by the
-  payload. `(1, 2) == (1, 2)` is true, and `o == Some(4)` is true when `o` holds a 4. Each part MUST have `==` itself.
-  Where both operands are made of literals only, neither gives the other a type argument, so `None == None` and
-  `Ok(1) == Err("a")` MUST be refused at check time with [`E2003`](./errors.md#e2003-cannot-infer-type).
+  payload. The comparison reads no part behind that place: with two tensors whose lengths are known only at run time
+  and differ, `(1, x) == (2, y)` is false, and `(1, x) == (1, y)` makes the [defined
+  stop](./memory.md#the-defined-stop) for the lengths. `(1, 2) == (1, 2)` is true, and `o == Some(4)` is true when `o`
+  holds a 4. Each part MUST have `==` itself. Where both operands are made of literals only, neither gives the other a
+  type argument, so `None == None` and `Ok(1) == Err("a")` MUST be refused at check time with
+  [`E2003`](./errors.md#e2003-cannot-infer-type).
 - No other type has `==` in this edition: a struct, an `enum` with a payload in some variant, `Vec`, `Map` and the
   slice types `&[T]` and `&mut [T]` have none. Such a type can hold an address, so equal fields and equal values are
   two things, and no form lets a type say what equal means. An operand of such a type, or of a compound type with such

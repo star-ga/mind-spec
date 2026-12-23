@@ -80,14 +80,16 @@ a dimension, and a tensor that has one is valid.
 constant expressions, and another one MUST be refused at check time with [`E3004`](./errors.md#e3004-invalid-axis):
 `sum(x, [k], false)` with a parameter `k` is refused.
 
-**Comparison.** Two ranks, and two dimensions that are each a number or a size, are compared at check time. When one of
-two dimensions is known only at run time, no rule refuses the two shapes for it, and the program compares the values
-when it runs the operator, the function, the call, the `return`, the binding or the assignment that needs them equal.
-The tensors of the list that a call of `concat` or `stack` writes are operands of the call. A difference makes the
-[defined stop](./memory.md#the-defined-stop), whose diagnostic names [`E3003`](./errors.md#e3003-dimension-mismatch),
-and for an axis of `squeeze` that is not 1 [`E3009`](./errors.md#e3009-squeeze-dimension-not-1). The result has the one
-of the two that is a number or a size: `p + r` on the shape `[N]` and a dimension known only at run time has the shape
-`[N]`. When both are known only at run time, so is the dimension of the result.
+**Comparison.** Two ranks, and two dimensions that are each a number or a size, are compared at check time. When one
+of two dimensions is known only at run time, no rule refuses the two shapes for it, and the program compares the
+values when it runs the operator, the function, the call, the `return`, the binding or the assignment that needs them
+equal. An `==` or `!=` on two compound values compares the dimensions of a part when the comparison reaches that part
+([Operand and condition types](./language.md#operand-and-condition-types)). The tensors of the list that a call of
+`concat` or `stack` writes are operands of the call. A difference makes the [defined
+stop](./memory.md#the-defined-stop), whose diagnostic names [`E3003`](./errors.md#e3003-dimension-mismatch), and for
+an axis of `squeeze` that is not 1 [`E3009`](./errors.md#e3009-squeeze-dimension-not-1). The result has the one of the
+two that is a number or a size: `p + r` on the shape `[N]` and a dimension known only at run time has the shape `[N]`.
+When both are known only at run time, so is the dimension of the result.
 
 **Places.** A place, such as a binding, a field or an element, has the dimensions of its type, written or inferred:
 after `let mut t = x;` with an `x` of the shape `[N]`, `t = x[1:];` compares and stops. A place whose dimension is known

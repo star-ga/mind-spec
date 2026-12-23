@@ -475,10 +475,10 @@ with the narrower trigger holds.
 
 ### E2004: Dtype mismatch in binary operation
 - **Trigger**: Binary operation operands have different dtypes (mixing i32 with f32), also when one type holds every
-  value of the other (i32 with i64), or, for a comparison, `==` and
-  `!=` included, different types (two tensors that differ in the shape only are
-  [`E3015`](#e3015-plain-operator-on-two-shapes)); or two arguments of a library function that needs one dtype for
-  both (`dot`, `matmul`, `conv2d`, `max`) have different dtypes. A shift takes a count of any integer type
+  value of the other (i32 with i64), or, for a comparison, `==` and `!=` included, different types (two tensors that
+  differ in the shape only are [`E3015`](#e3015-plain-operator-on-two-shapes), and two compound types that differ in
+  the shape of a part are two types: `(t, 1) == (u, 1)`); or two arguments of a library function that needs one dtype
+  for both (`dot`, `matmul`, `conv2d`, `max`) have different dtypes. A shift takes a count of any integer type
 - **Also**: the two bounds of a `for` range have two integer types (`for i in a..b`)
 - **Required context**: operation location, left dtype, right dtype
 - **Example**: `E2004: Dtype mismatch in Add at line 10, column 15: i32 + f64`
