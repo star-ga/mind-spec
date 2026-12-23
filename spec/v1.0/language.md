@@ -670,10 +670,12 @@ them stands where the grammar needs a name or an expression has no derivation an
 
 `defer B` (`DeferStatement`) is an extension ([Core v1 scope](#core-v1-scope)). Where an implementation provides it, the
 block `B` runs at the end of the block in which the statement stands, on every way out of that block: its end, a
-`return`, a `break` or a `continue`. Several of them in one block run in reverse order. The value of a `return` is
-evaluated before they run: after `let mut n: i64 = 1;` and `defer { n = 2; }`, `return n;` gives 1. A `return`, a
+`return`, a `break` or a `continue`. A `defer` that the program did not reach before that way out does not run. Several
+of them in one block run in reverse order. The value of a `return` is evaluated before they run: after
+`let mut n: i64 = 1;` and `defer { n = 2; }`, `return n;` gives 1. A `return`, a
 `break`, a `continue` or a `?` that leaves `B` MUST be refused with
-[`E1105`](./errors.md#e1105-form-that-mind-writes-another-way): `defer { return 5; }`. The
+[`E1105`](./errors.md#e1105-form-that-mind-writes-another-way): `defer { return 5; }`. The type of `B` is `unit`; a tail
+of another type, as in `defer { 5 }`, MUST be refused with [`E2001`](./errors.md#e2001-type-mismatch). The
 [defined stop](./memory.md#the-defined-stop) runs none of them.
 
 ## Tuple index
