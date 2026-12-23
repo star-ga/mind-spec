@@ -404,7 +404,8 @@ with the narrower trigger holds.
   of its struct or names one twice; a capture of a [closure binding](./language.md#bindings-and-assignment) of another
   type than the ones that it allows; a function of an `impl` whose parameter types or result type are not the ones of
   its `trait` ([Traits and generics](./types.md#traits-and-generics)); a dtype argument that is not the dtype of the
-  written type ([Construction](./stdlib.md#construction))
+  written type ([Construction](./stdlib.md#construction)); an array literal as the argument for a tensor parameter of a
+  library function ([Tensor literals](./shapes.md#tensor-literals))
 
 ### E2002: Unresolved name or qualified owner
 - **Trigger**: reference to an undeclared variable, or to a qualified type or
