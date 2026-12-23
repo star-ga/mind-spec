@@ -555,10 +555,7 @@ is refused. The right operand of `=` MUST have the type of the place, which is a
 ([Implicit change of a number type](./types.md#implicit-change-of-a-number-type)); otherwise the statement MUST be
 refused at check time with
 [`E2001`](./errors.md#e2001-type-mismatch): after `let mut x = 1;`, the statement `x = true;` is refused. Where the
-trigger of a narrower code fits, that code is given
-([`E2026`](./errors.md#e2026-numeric-scalar-used-as-a-known-struct),
-[`E2032`](./errors.md#e2032-unsupported-slice-call-abi),
-[`E2036`](./errors.md#e2036-non-integer-value-stored-into-a-narrow-integer-element)).
+trigger of a narrower code fits, that code holds, as that section says.
 
 The compound assignment operators are `+=`, `-=`, `*=`, `/=`, `%=`, `<<=`, `>>=`, `&=`, `|=` and `^=`; each is
 written with no space in it (`<<=` and `>>=` are formed from joined tokens, the others are one token each,

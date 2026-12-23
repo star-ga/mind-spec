@@ -99,9 +99,8 @@ FieldList = Field , { "," , Field } , [ "," ] ;
 Field = Identifier , ":" , Type ;
 
 (* Trait declarations *)
-(* NOT IN CORE v1: the [ TypeParameters ] and [ ":" , TraitBounds ]     *)
-(* parts of TraitDeclaration. The ";" of a TraitItem may be missing; a  *)
-(* formatter writes it (language.md, "Statement separators").           *)
+(* The ";" of a TraitItem may be missing; a formatter writes it         *)
+(* (language.md, "Statement separators").                               *)
 TraitDeclaration = "trait" , Identifier , [ TypeParameters ] , [ ":" , TraitBounds ] , "{" , { TraitItem } , "}" ;
 
 TraitItem = "fn" , Identifier , "(" , [ ParameterList ] , ")" , [ "->" , Type ] , [ ";" ] ;

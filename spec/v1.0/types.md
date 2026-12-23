@@ -303,11 +303,10 @@ messages when inference requires additional annotations.
 
 ### Type of a literal
 
-A context expects a type in each place whose type is known: the annotation of a `let` or a `const`, a parameter (for
-the argument of a call), the result type of a function (for the operand of `return` and the tail of the body), the
-place on the left of `=` (for its right operand), a field of a record literal, the other operand of a binary operator,
-the other bound of a `for` range, an element of an array or a tensor whose type is given, and the operand of a
-cast when the operand is a floating-point literal and the target type is a floating-point type (rule 5).
+A context expects a type in each place that [Implicit change of a number type](#implicit-change-of-a-number-type)
+lists, and in these: every other argument whose parameter type is known, the other operand of a binary operator, the
+other bound of a `for` range, and the operand of a cast when the operand is a floating-point literal and the target
+type is a floating-point type (rule 5).
 
 1. An integer literal takes the integer type that its context expects. With no expected type, it has the type
    `i64`: in `let a = 5;` the type of `a` is `i64`.
@@ -345,7 +344,8 @@ of its type. The table is the complete list of these changes.
 | `f32` | `f64` |
 
 The change is allowed at each of these places: the value of an annotated `let` or `const`, an argument of a call whose
-parameter has a number type, the element that `push` or `set` gives to a container, the operand of `return` and the tail
+parameter has a number type in the signature and not a type parameter (`max(a, b)` with two number types is refused
+with [`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation)), the element that `push` or `set` gives to a container, the operand of `return` and the tail
 of the body, a field of a record literal, the right operand of `=`, and an element of an array or tuple literal or the
 payload of a variant when the type of that element or payload is written. Its value is the value of the
 [cast](./language.md#casts) `e as T`. When an `if`, a `match` or a block stands at one of these places, the rule applies
