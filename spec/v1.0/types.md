@@ -328,10 +328,11 @@ of these places the same place inside a tuple, an array or a variant expects a t
 `o == Some(4)`. When both operands of an arithmetic or a bit operator other than a shift are literals or are made of
 literals only, each of them expects the type that the place of the operator expects, and so does the operand of a
 unary `-` or `~`: in `let x: i32 = 1 + 2;` the sum is an `i32`, and with an `i32` `k`, `k * (60 * 60)` is valid. Two
-such operands of a comparison give each other no type, and each literal has its default type: `1 == 1.0` MUST be
-refused at check time with [`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation). An integer step `+`, `-`,
-`*` or `/` of an expression made of literals only whose value is outside the range of its type MUST be refused at
-check time with [`E2408`](./errors.md#e2408-literal-out-of-range): `let x: u8 = 200 + 100;` and
+such operands of a comparison, and two literals at one place inside its operands, give each other no type, and a
+literal to which no other place gives a type has its default type: `1 == 1.0`, and `(x, 1) == (3, 1.0)` with an `i64`
+`x`, MUST be refused at check time with [`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation). An integer
+step `+`, `-`, `*` or `/` of an expression made of literals only whose value is outside the range of its type MUST be
+refused at check time with [`E2408`](./errors.md#e2408-literal-out-of-range): `let x: u8 = 200 + 100;` and
 `let x: u8 = 200 + 100 - 100;` are refused, and `let m: u8 = ~0;` is 255. A division by a literal zero is not refused
 where the source needs no [constant expression](./language.md#module-level): `let x = 7 / 0;` makes the [defined
 stop](./memory.md#the-defined-stop). The two operands of a shift give each other no type. A left operand that is a

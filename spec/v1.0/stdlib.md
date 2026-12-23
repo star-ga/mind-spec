@@ -144,7 +144,7 @@ These rules hold for the functions of this module and of the [`tensor` module](#
 
 - An argument of a dtype that the function does not support, such as an integer for a parameter `T: Float`, MUST be
   refused at check time with [`E2005`](./errors.md#e2005-invalid-dtype-for-operation): `sqrt(2)`, whose literal is an
-  `i64`, and `pow(n, 2.0)` with an `i64` `n`. An integer literal beside a floating-point argument for the same type
+  `i64`, and `pow(n, m)` with two `i64`. An integer literal beside a floating-point argument for the same type
   parameter, as in `pow(x, 2)` with an `f64` `x`, is [`E2001`](./errors.md#e2001-type-mismatch) ([Type of a
   literal](./types.md#type-of-a-literal)).
 - Two arguments of two dtypes for two parameters of one type `T`, as in `max(a, b)`, `dot`, `matmul` and `conv2d`, MUST
@@ -299,10 +299,13 @@ read before any binding of the same name. A call has no prefix: `tensor.zeros([2
 ### Construction
 
 The dtype is an argument at its position, as in `zeros([2], i64)`. When it is left out, the written type of the place
-gives it: `let t: Tensor<i64, [2]> = zeros([2]);` makes `i64` elements. In a place with no written type the default
-`f32` holds, also as an operand and as an argument for a type parameter: with a `t` of the type `Tensor<i64, [2]>`,
-`t + zeros([2])` MUST be refused at check time with [`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation),
-and `t + zeros([2], i64)` is valid. A dtype argument that is not the dtype of the written type, as in
+gives it: `let t: Tensor<i64, [2]> = zeros([2]);` makes `i64` elements. A parameter of a method whose type is a type
+argument of the value in front of the `.`, such as the `T` of an `Option<T>` or a `Vec<T>`, is such a place
+([Places](./shapes.md#dimensions-known-only-at-run-time)): with an `o` of the type `Option<Tensor<i64, [2]>>`,
+`o.unwrap_or(zeros([2]))` makes `i64` elements. In a place with no written type the default `f32` holds, also as an
+operand and as an argument for a type parameter: with a `t` of the type `Tensor<i64, [2]>`, `t + zeros([2])` MUST be
+refused at check time with [`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation), and `t + zeros([2], i64)`
+is valid. A dtype argument that is not the dtype of the written type, as in
 `let t: Tensor<i64, [2]> = zeros([2], f32);`, MUST be refused at check time with
 [`E2001`](./errors.md#e2001-type-mismatch).
 

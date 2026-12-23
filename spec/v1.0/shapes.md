@@ -272,14 +272,18 @@ lengths of its nested lists are the dimensions; they MUST equal the shape `S`, e
 check time with [`E3010`](./errors.md#e3010-invalid-shape-in-literal). The type of a tensor parameter of a library
 function, such as the `Tensor<T>` of `sum`, writes no shape and is no such expected type: an array literal as its
 argument MUST be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch), as in `sum([1, 2])`, and
-`sum(tensor([1, 2]))` is 3. As an argument of a function of the program, a literal gives a [size of the called
-function](#sizes-of-a-function) its value or is compared with it, with [`E3003`](./errors.md#e3003-dimension-mismatch)
-for a difference, as every other tensor is: `mean_of([1.0, 2.0, 3.0])` is valid, and `N` is 3. A ragged literal, whose
-nested lists at one depth have different lengths, MUST be refused with `E3010` as well. A cast of a value of another
-type to a tensor type, written with a type name (`e as V` after `type V = Tensor<f32, [2]>;`), MUST be refused with
-[`E2016`](./errors.md#e2016-invalid-cast), and a cast of a tensor to its own type is the identity; the type of a cast
-has no type-argument list, so `e as Tensor<f32, [2]>` has no derivation ([Casts](./language.md#casts)). The tensor
-constructor `tensor(e, dtype: D)` ([Tensor operations](./language.md#tensor-operations)) converts the dtype.
+`sum(tensor([1, 2]))` is 3. A parameter of the type `T` that another argument decides gives the literal a type: beside
+a tensor `t` of the type `Tensor<i64, [2]>`, `max([1, 2], t)` is valid ([Type of a
+literal](./types.md#type-of-a-literal)) and `max([1, 2, 3], t)` is `E3010`. An array literal as the second argument of
+`max` or `min` is always the list of axes ([Basic arithmetic](./stdlib.md#basic-arithmetic)). As an argument of a
+function of the program, a literal gives a [size of the called function](#sizes-of-a-function) its value or is
+compared with it, with [`E3003`](./errors.md#e3003-dimension-mismatch) for a difference, as every other tensor is:
+`mean_of([1.0, 2.0, 3.0])` is valid, and `N` is 3. A ragged literal, whose nested lists at one depth have different
+lengths, MUST be refused with `E3010` as well. A cast of a value of another type to a tensor type, written with a type
+name (`e as V` after `type V = Tensor<f32, [2]>;`), MUST be refused with [`E2016`](./errors.md#e2016-invalid-cast),
+and a cast of a tensor to its own type is the identity; the type of a cast has no type-argument list, so
+`e as Tensor<f32, [2]>` has no derivation ([Casts](./language.md#casts)). The tensor constructor `tensor(e, dtype: D)`
+([Tensor operations](./language.md#tensor-operations)) converts the dtype.
 
 ```mind
 let m: Tensor<f32, [2, 3]> = [[1.0, 2.0, 3.0],
