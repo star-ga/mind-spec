@@ -60,9 +60,11 @@ shared-dep = "1.0"
   `[build] entry` can name another entry file, by its path from the root folder of the project; the source root is then
   the folder of that file.
 - **Modules.** One file is one module. The name of the module is the path of the file from the source root, with `.`
-  between the segments and without `.mind`, and `import a.b;` names the module of the file `src/a/b.mind`. The name is
-  the same with and without a list `sources` in a table `[targets.<name>]`. `std` at the head of an import always
-  names the standard library, so the file `src/std/vec.mind` is the module `crate.std.vec`.
+  between the segments and without `.mind`, and `import a.b;` names the module of the file `src/a/b.mind`;
+  `import crate.a.b;` names the same module. The name is the same with and without a list `sources` in a table
+  `[targets.<name>]`. `std` at the head of an import always names the standard library, so the file `src/std/vec.mind`
+  is the module `crate.std.vec`, and `crate` there always names the source root, so the file `src/crate/a.mind` is the
+  module `crate.crate.a`.
 - **Exports.** `[exports] c_abi` is a list of names of `pub` functions, as in `c_abi = ["infer"]`. An entry that is
   not a C-style identifier, or that names no `pub` function of the project, is refused with
   [`E6010`](./errors.md#e6010-invalid-manifest-export).
