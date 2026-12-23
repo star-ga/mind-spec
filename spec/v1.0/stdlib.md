@@ -296,8 +296,10 @@ read before any binding of the same name. A call has no prefix: `tensor.zeros([2
 ### Construction
 
 The dtype is an argument at its position, as in `zeros([2], i64)`. When it is left out, the written type of the place
-gives it: `let t: Tensor<i64, [2]> = zeros([2]);` makes `i64` elements. The default `f32` holds only when nothing else
-gives the dtype. A dtype argument that is not the dtype of the written type, as in
+gives it: `let t: Tensor<i64, [2]> = zeros([2]);` makes `i64` elements. In a place with no written type the default
+`f32` holds, also as an operand and as an argument for a type parameter: with a `t` of the type `Tensor<i64, [2]>`,
+`t + zeros([2])` MUST be refused at check time with [`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation),
+and `t + zeros([2], i64)` is valid. A dtype argument that is not the dtype of the written type, as in
 `let t: Tensor<i64, [2]> = zeros([2], f32);`, MUST be refused at check time with
 [`E2001`](./errors.md#e2001-type-mismatch).
 
