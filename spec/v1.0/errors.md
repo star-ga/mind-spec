@@ -237,8 +237,9 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 
 ### E1007: Reserved word as a name
 - **Trigger**: a keyword of [Keywords](./lexical.md#keywords) where the grammar needs a name: `let mut = 1;`,
-  `let loop = 2;`, `let true = 5;`, `fn f(false: i64)`; and a function or an import named `tensor`
-  (`fn tensor(x: i64) -> i64`), because `tensor` followed by `(` is always the constructor
+  `let loop = 2;`, `let true = 5;`, `fn f(false: i64)`; and a function, an import or a
+  [closure](./language.md#bindings-and-assignment) named `tensor` (`fn tensor(x: i64) -> i64`), because `tensor`
+  followed by `(` is always the constructor
 - **Required context**: the word and its location: one diagnostic at the word
 - **Example**: `E1007: 'loop' is a keyword and cannot name a binding at line 2, column 9`
 
@@ -616,7 +617,7 @@ exclusivity analysis; those guarantees remain future work.
 - **Trigger**: a bare identifier in value position whose only meaning is a
   function of the current module or a function-only standard-surface export,
   or that names a [closure](./language.md#bindings-and-assignment)
-  (`let g = f;`, `h(f)`, `return f;`).
+  (`let g = f;`, `h(f)`, `return f;`, `let g = |f; x: i64| -> i64 { x };`).
   Function values are not part of the executable subset. A function type
   `fn(T) -> U` is [`E1105`](#e1105-form-that-mind-writes-another-way). Member-access
   receivers such as `sha256.hash(...)` are not affected.

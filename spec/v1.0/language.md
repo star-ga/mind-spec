@@ -576,10 +576,11 @@ values all fit `i64`; a capture of another type MUST be refused at check time wi
 [`E2001`](./errors.md#e2001-type-mismatch). The parameter and the result can have any type. The capture takes the value
 that the name has when the `let` runs, and a later change of the name is not seen: after `let mut n: i64 = 5;`, this
 `let` and `n = 1;`, `f(3)` is 8. An assignment to the capture in the body MUST be refused at check time with
-[`E2402`](./errors.md#e2402-invalid-target-of-a-change). The name of a closure is no value: `let g = f;`, `h(f)` and
-`return f;` MUST be refused at check time with [`E2037`](./errors.md#e2037-function-name-used-as-a-value). The body sees
-the parameter, the capture, its own bindings and the names of the module; another local name of the function MUST be
-refused at check time with [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner).
+[`E2402`](./errors.md#e2402-invalid-target-of-a-change). The name of a closure is no value: `let g = f;`, `h(f)`,
+`return f;` and `f` as the capture of another closure MUST be refused at check time with
+[`E2037`](./errors.md#e2037-function-name-used-as-a-value). The body sees the parameter, the capture, its own bindings
+and the names of the module; another local name of the function MUST be refused at check time with
+[`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner).
 
 **Statement types.** `e;` evaluates `e` and discards its value; only the tail expression of a block gives the block its
 value. A `push` as the tail of a block of the type `unit` is a statement
@@ -860,7 +861,7 @@ Where the grammar spells the word out at that position, the word is the spelled 
 | Source | Meaning |
 |--------|---------|
 | `tensor(1);` | The tensor constructor: `tensor` directly followed by `(` is always the constructor. |
-| `fn tensor(a: i64) { }` | Refused with `E1007`: a function or an import named `tensor` is refused, because a call of it could not be written. `tensor` stays a valid name of a value. |
+| `fn tensor(a: i64) { }` | Refused with `E1007`: a function, an import or a closure named `tensor` is refused, because a call of it could not be written. `tensor` stays a valid name of a value. |
 | `let _ = 1;` | The wildcard: `_` is a token of its own and not a name. |
 | `let x: i64 = 1;` | The primitive type `i64`. |
 | `let diff = 1; return diff;` | The name `diff`: no rule spells the word out after `let`. |
