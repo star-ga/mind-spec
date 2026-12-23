@@ -472,7 +472,8 @@ the type `diff T`, module blocks (`module m { }`), the statement `defer { }`, th
 user-declared types, and the type arguments of a method call (`e.m::<A>(x)`). A marked form is not part of Core v1: a
 conforming implementation refuses it or documents it as an extension, but a function type MUST always be refused with
 [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way). The type `diff T` MUST be refused with the same code
-where the implementation does not document it as an extension. [Core v1 forms](./core-v1-forms.md) lists the status of each form.
+where the implementation does not document it as an extension. [Core v1 forms](./core-v1-forms.md) lists the status of
+each form.
 
 ## Attributes
 
@@ -536,9 +537,9 @@ nested, such as `let ((a, b), c) = ((1, 2), 3);`. `let mut p = e;` binds every n
 `let` of the same name is a new binding and not an assignment, so `let x = 1; let x = 2;` is valid.
 
 **Scope.** A binding of a `let` holds from the end of the statement to the end of its block, a binding of a `match` arm
-in the guard and the body of the arm, and a binding of a `for` in one pass of the loop; the body of a closure sees only
-its capture of them. After that the outer name is
-seen again: `let x = 4; if c { let x = 90; } return x;` returns 4.
+in the guard and the body of the arm, and a binding of a `for` in one pass of the loop. After that the outer name is
+seen again: `let x = 4; if c { let x = 90; } return x;` returns 4. Of the bindings around it, the body of a closure sees
+only its capture.
 
 Assignment is a statement and has no value: `p = e;` and `p op= e;` (`ExpressionStatement` with an
 `AssignmentOperator`). A chain `a = b = c;` and an assignment inside an expression, such as `if x = 1 { }` or
@@ -625,11 +626,11 @@ MUST be refused. Every other statement ends with its `;` ([Statement separators]
 **Reading rule.** Where a statement can start and the next token starts one of the six forms (`if`, `match`, `{`,
 `while`, `for` or `loop`), the form is read as a `BlockLikeStatement` and ends at its closing brace (for an `if` with
 `else`, the closing brace of its last block); what follows starts a new statement. This is a one-token rule of the
-parser ([Lookahead of the grammar](#lookahead-of-the-grammar)). An operator ([Tokens](./lexical.md#tokens)) after that closing
-brace on the same line MUST be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch), because nothing
-takes the value of the form, whether the operator starts an expression or not: `if c { 1 } else { 2 } - x;`,
-`if c { 1 } else { 2 } !x;` and `if c { 1 } else { 2 } + 3;`. On the next line it starts a new statement, such as `- 3;`. Two cases come before this
-rule:
+parser ([Lookahead of the grammar](#lookahead-of-the-grammar)). An operator ([Tokens](./lexical.md#tokens)) after that
+closing brace on the same line MUST be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch), because
+nothing takes the value of the form, whether the operator starts an expression or not: `if c { 1 } else { 2 } - x;`,
+`if c { 1 } else { 2 } !x;` and `if c { 1 } else { 2 } + 3;`. On the next line it starts a new statement, such as
+`- 3;`. Two cases come before this rule:
 
 1. When the next token after that closing brace is `;`, the form and the `;` are an `ExpressionStatement`.
    So `while c { };` is a program, and `if c { 1 } else { 2 };` discards the value of the `if`.

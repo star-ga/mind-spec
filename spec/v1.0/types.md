@@ -35,8 +35,8 @@ The following forms are part of the core language:
   `let t: (i64) = (5,);` is refused. The unit type is written `unit` only; `()` is the unit value, and `fn f() -> ()`
   has no derivation.
 - **Function types**: `fn(T1, ..., Tn) -> U` *(not in Core v1; specified for a later edition)*. An
-  implementation MUST refuse one with [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way). A type that starts with `(` is a tuple type, so
-  `(i64) -> i64` is not a type.
+  implementation MUST refuse one with [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way). A type that starts
+  with `(` is a tuple type, so `(i64) -> i64` is not a type.
 - **Trait objects**: none. `dyn Trait` is not a type of the language: it has no derivation and MUST be refused with
   [`E1101`](./errors.md#e1101-unexpected-token) ([Traits and generics](#traits-and-generics)).
 - **Differentiable wrappers**: `diff T` *(not in Core v1; see [Differentiable types](#differentiable-types))*.

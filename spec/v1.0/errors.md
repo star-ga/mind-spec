@@ -237,7 +237,8 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 
 ### E1007: Reserved word as a name
 - **Trigger**: a keyword of [Keywords](./lexical.md#keywords) where the grammar needs a name: `let mut = 1;`,
-  `let loop = 2;`, `let true = 5;`, `fn f(false: i64)`; and a function or an import named `tensor` (`fn tensor(x: i64) -> i64`), because `tensor` followed by `(` is always the constructor
+  `let loop = 2;`, `let true = 5;`, `fn f(false: i64)`; and a function or an import named `tensor`
+  (`fn tensor(x: i64) -> i64`), because `tensor` followed by `(` is always the constructor
 - **Required context**: the word and its location: one diagnostic at the word
 - **Example**: `E1007: 'loop' is a keyword and cannot name a binding at line 2, column 9`
 
@@ -414,8 +415,8 @@ with the narrower trigger holds.
   ([Type formation](./types.md#type-formation)); the names `usize` and `isize` (fix `u64` or `i64`); `.` after a type, where `::` follows a type
   ([Module level](./language.md#module-level)); `::` after a module is
   [`E2731`](#e2731-path-separator-after-a-module); a qualified spelling of a predeclared variant (`Option::Some(1)`,
-  fix `Some(1)`); a type alias that leads back to its own name ([Type formation](./types.md#type-formation)); in the body of a
-  [closure](./language.md#bindings-and-assignment), a local name of the function that is not its capture.
+  fix `Some(1)`); a type alias that leads back to its own name ([Type formation](./types.md#type-formation)); in the
+  body of a [closure](./language.md#bindings-and-assignment), a local name of the function that is not its capture.
 - **Suggestions**: at most one, chosen by a fixed rule: a name in scope at that place at an edit distance of 2 or
   less, the least distance first, then the first in source order. No further diagnostic follows from the
   unresolved name.

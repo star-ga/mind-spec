@@ -380,7 +380,8 @@ Conformance test runners MUST:
 4. **Report**: produce pass/fail per test with diff for failures
 
 Implementations MAY skip tests for unimplemented optional features (e.g., MLIR lowering) and the programs that they
-name for an extension, but MUST clearly document skipped tests and rationale. Skipped tests do NOT count toward pass rate.
+name for an extension, but MUST clearly document skipped tests and rationale. Skipped tests do NOT count toward pass
+rate.
 
 ### Pass criteria
 
