@@ -53,7 +53,10 @@ The class holds for every trigger of the code. The one exception is the table co
 stands in each row of [its table](#e1105-form-that-mind-writes-another-way), and its cell in the column says "by row".
 The record of a diagnostic whose class is EXACT or TYPED carries the edit (the start and the end of the replaced text,
 and the new text); a CHOICE diagnostic carries its two edits in the fixed order. A diagnostic of `E3015` whose operator
-or function has no dotted form that fits carries no edit ([its entry](#e3015-plain-operator-on-two-shapes)). A
+or function has no dotted form that fits carries no edit ([its entry](#e3015-plain-operator-on-two-shapes)). Two
+diagnostics whose code has the class NONE carry an edit, the list of the sizes behind the name of a function: `E1101`
+for a list in `<` `>` ([its entry](#e1101-unexpected-token)) and `E3013` for a size that is not declared
+([its entry](#e3013-unknown-dimension-name)). A
 conformance row whose class is EXACT or TYPED (the class of its code, or for `E1105` the class of its table row) and
 whose diagnostic carries an edit has the text after the fix (`fix`), and the gate applies the edit and checks the result
 against it. The
@@ -275,12 +278,15 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 - **Trigger**: the parser expects one token of a set and finds another, and no other E11xx code describes the
   fault; this includes every form that has no derivation, for example `5(3)` and `(f)(2)` (a value is not a function in this
   edition), `a < b < c`, `+x`, `&x`, `(T)` as a type, a type parameter of a function (`fn f<T: Get>(x: T) { }`),
-  `import a.*;` (DN-89), `a[1..3]` and `let r = 0..4;`, and a documentation comment (`///` or `//!`) in a place where
-  none stands
+  the sizes of a function in `<` `>` (`fn project<M, K>(w: Tensor<f64, [M, K]>, x: Tensor<f64, [K]>)`,
+  [Sizes of a function](./shapes.md#sizes-of-a-function)), `import a.*;` (DN-89), `a[1..3]` and `let r = 0..4;`, and a
+  documentation comment (`///` or `//!`) in a place where none stands
   ([Comments and whitespace](./lexical.md#comments-and-whitespace))
 - **Required context**: the found token text, the expected set (at most 4, in the order of the grammar), the position
-  of the found token, and the hint that a chapter names for the form
+  of the found token, and the hint that a chapter names for the form; for a list in `<` `>` whose names all stand in a
+  shape of the head of the function, the second example, with the edit that puts the list in `[` `]`
 - **Example**: ``E1101: unexpected `<`: a comparison is not an operand of a comparison; write `a < b && b < c` at line 2, column 14``
+  and `E1101: a function declares its sizes in square brackets, not in '<' '>'. Write: fn project[M, K](...)`
 
 ### E1102: Unclosed delimiter
 - **Trigger**: a `(`, `[` or `{` that has no matching closer before a closer of another kind or the end of the file
@@ -333,7 +339,7 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 | `diff` in a type position | the attribute `#[grad(g, p)]` before the function ([Source form](./autodiff.md#source-form-the-gradient-attribute)) | Core v1 refuses, unless the implementation documents the type `diff T` as an extension; there `diff i64` is [`E5005`](#e5005-non-differentiable-input) | NONE | refused with `E1001`, "expected 'tensor' after 'diff'" (`e4_x_diff`) |
 | A function type `fn(T) -> U` | a function item `fn`; Core v1 has no function values ([Type formation](./types.md#type-formation), DN-59) | Core v1 refuses | NONE | refused with `E1001`, "expected type annotation, found keyword `fn`" (`e3_dn59_fn_type`) |
 | `tensor<f32[2]>` | `Tensor<f32, [2]>` ([The tensor type](./shapes.md#the-tensor-type)) | Core v1 refuses | EXACT | accepted; the native build refuses it with `lane.type.tensor` (`e4_x_tensor_old`) |
-| `?` as a dimension | an integer literal or the name of a `const` of the type `i64` | Core v1 refuses | NONE | refused with `E1001`, "expected dimension (integer or symbol)" (`e4_x_qdim`) |
+| `?` as a dimension | an integer literal, the name of a `const` of the type `i64`, or a [size of the function](./shapes.md#sizes-of-a-function) | Core v1 refuses | NONE | refused with `E1001`, "expected dimension (integer or symbol)" (`e4_x_qdim`) |
 | `name = value` as a named argument of an attribute or of the tensor constructor | `name: value` | Core v1 refuses | EXACT | the constructor is refused with `E2003`, "unsupported call to `tensor`" (`e4_x_named_eq`) |
 | `use a.b;` where an item can start | `import a.b;` | Core v1 refuses | EXACT | with the format check, `mindc check` reports a format drift (`fmt::drift`) at 1:1 for `use std.vec;` and `use std::vec;`, and `mindc fmt` writes `import std.vec;`, which passes the check (`e5_use_dot`, `e5_use_colon`, `e5_import`); with `--no-fmt --no-lint` the check accepts the `use` line, and the image exits with 0 (`e4_h_use`) |
 | A macro call `name!(...)`: `println!("x")`, `vec![1, 2]`, `assert!(c)` | the function call `println("x")`, the array literal `[1, 2]`, the statement `assert c;` ([Macros](./language.md#macros-are-not-part-of-the-language-informative)) | Core v1 refuses | EXACT | refused with `E1001`, "macro invocation `vec!` is not supported; MIND has no macros" (`e4_h_macro_vec`, `e4_h_macro_println`) |
@@ -795,7 +801,8 @@ exclusivity analysis; those guarantees remain future work.
 
 - **Trigger**: an assignment, a compound assignment, or a method call that changes a container, whose left
   operand or receiver is not a place, or is a place whose root name is not declared with `let mut`: a name that a
-  `let` without `mut`, a parameter, the pattern of a `for` or the pattern of a `match` arm binds
+  `let` without `mut`, a parameter, the pattern of a `for` or the pattern of a `match` arm binds, or a
+  [size of the function](./shapes.md#sizes-of-a-function)
   ([Bindings and assignment](./language.md#bindings-and-assignment),
   [Changing a container](./memory.md#changing-a-container)). A store in an element of a slice parameter
   (`s[i] = v;`, `s.set(i, v);`) is no such fault: `&mut [T]` gives the right to it, and through `&[T]` it is
@@ -974,7 +981,9 @@ exclusivity analysis; those guarantees remain future work.
 - **Trigger**: a second declaration of a name in one namespace: the items of a module (all kinds together, the external
   functions and the qualifiers of the imports included), the
   parameters of a function, the fields of a struct, the variants of an enum, the functions of a `trait` or of an `impl`
-  block ([Module level](./language.md#module-level))
+  block ([Module level](./language.md#module-level)); or a size of a function with the name of another size of its list,
+  of a parameter, of a `const` of the module, or of a `let` or another binding in the body
+  ([Sizes of a function](./shapes.md#sizes-of-a-function))
 - **Required context**: the name, the location of the second declaration, and the first as a related location
 - **Example**: `E2720: 'f' is declared twice; the first declaration is at line 1, column 4, at line 3, column 4`
 
@@ -1012,9 +1021,13 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 
 ### E3003: Dimension mismatch
 - **Trigger**: Specific dimensions don't match when required (e.g., MatMul K dimension, or the channels of the input and
-  of the filter of `conv2d`)
-- **Required context**: operation, dimension name, expected extent, actual extent
-- **Example**: `E3003: MatMul contracting dimension mismatch: lhs[-1]=5, rhs[-2]=6 at line 22, column 10`
+  of the filter of `conv2d`), or two dimensions of the arguments of a call that name one size of the function differ
+  ([Sizes of a function](./shapes.md#sizes-of-a-function)); a difference of two such dimensions that is known only at
+  run time makes the [defined stop](./memory.md#the-defined-stop), whose diagnostic names this code
+- **Required context**: operation, dimension name, expected extent, actual extent; for a size of a function its name,
+  and the two values, each with the number and the name of its parameter
+- **Example**: `E3003: MatMul contracting dimension mismatch: lhs[-1]=5, rhs[-2]=6 at line 22, column 10`;
+  `E3003: the size 'K' is 3 from argument 1 (w) and 4 from argument 2 (x).`
 
 ### E3004: Invalid axis
 - **Trigger**: Axis index out of range for tensor rank, or a `mean`, `max` or `min` over an axis of extent 0, which has
@@ -1079,10 +1092,14 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 - **Example**: `E3012: the shape [9223372036854775808] is larger than 2^63 - 1 at line 1, column 21`
 
 ### E3013: Unknown dimension name
-- **Trigger**: an identifier in a shape that does not name a `const` of the type `i64` in scope
-  ([The tensor type](./shapes.md#the-tensor-type))
-- **Required context**: the name and its location
-- **Example**: `E3013: 'N' in a shape is not a const of the type i64 at line 1, column 22`
+- **Trigger**: an identifier in a shape that names neither a `const` of the type `i64` in scope nor a size of the
+  function ([The tensor type](./shapes.md#the-tensor-type), [Sizes of a function](./shapes.md#sizes-of-a-function)).
+  One diagnostic names all the missing sizes of a function, in the order of the source
+- **Required context**: the names and their locations, and the edit that declares them behind the name of the function,
+  with the sizes that are there already. For a name that no tensor parameter names, and for a shape outside of a
+  function that can declare sizes, the message names the `const` only, and there is no edit
+- **Example**: `E3013: the sizes 'M' and 'K' are not declared. Write them behind the name: fn project[M, K](...).
+  For a fixed size write: const M: i64 = 2;`
 
 ### E3014: Too many index items
 - **Trigger**: an index of a tensor with more items than the rank of the tensor, or an index of an array with more
@@ -1121,9 +1138,9 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 
 ### E3018: Slice bound or stride that is not constant
 - **Trigger**: a slice in a source that writes a start, a stop or a step that is not a constant expression, such as a
-  parameter or a binding `i` in `v[0:i]`, or a call of `conv2d` with such a stride: each of them gives a dimension of
-  the result, and every dimension of a type is known at check time
-  ([Tensor ranks and shapes](./shapes.md#tensor-ranks-and-shapes))
+  parameter, a [size of the function](./shapes.md#sizes-of-a-function) or a binding `i` in `v[0:i]`, or a call of
+  `conv2d` with such a stride: each of them gives a dimension of the result, and a dimension of a type is not a value
+  that the program computes ([Tensor ranks and shapes](./shapes.md#tensor-ranks-and-shapes))
 - **Required context**: the bound, the step or the stride and its source location, with the fix: a literal or the name
   of a `const`
 - **Example**: ``E3018: the stop `i` of a slice is not a constant expression at line 3, column 17``
