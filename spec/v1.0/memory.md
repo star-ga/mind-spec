@@ -33,7 +33,7 @@ Binding, assigning, passing and returning keep the record; none of them copies t
 `push`, the insert function of a map and the string push functions change the record in place, and a change through one
 reference is visible through every other reference to that record. A library function that changes a container and
 returns a container returns the handle that it received (`vec_push`, `map_insert`, `string_push_byte`,
-`string_push_str`, `string_push_i`). Each evaluation of a string literal creates a new string record; an implementation
+`string_push_str`, `string_push_i64`). Each evaluation of a string literal creates a new string record; an implementation
 MAY share one read-only record when no change can reach it. A function that gives a part of a string
 (`string_slice_from`) creates a new record with a copy of the bytes.
 
