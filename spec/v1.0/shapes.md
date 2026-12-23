@@ -289,7 +289,7 @@ Conforming implementations MUST maintain these invariants:
 ### Elementwise unary
 
 For **unary elementwise** operators (the prefix operator `-` and, for example,
-`tensor.relu`, `tensor.exp`, `tensor.log`) no broadcasting is required. The output shape is
+`relu`, `exp`, `log`) no broadcasting is required. The output shape is
 exactly the input shape:
 
 ```text
@@ -390,7 +390,7 @@ The following error model applies to axis-aware reductions:
 ## Matrix multiplication
 
 Core v1 defines a canonical **matrix multiplication** shape rule for
-`tensor.matmul`:
+`matmul`:
 
 - inputs must be **rank-2 or greater** tensors;
 - the trailing two dimensions participate in the matrix multiply;

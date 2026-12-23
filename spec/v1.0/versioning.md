@@ -132,7 +132,7 @@ Non-breaking changes MAY be included in minor versions (v1.0 → v1.1).
 ### Examples of non-breaking changes
 
 - Adding new IR instruction (`Div`, `Mod`, `Pow`)
-- Adding new stdlib function (`tensor.clip`, `math.clamp`)
+- Adding new stdlib function (`clip`, `clamp`)
 - Adding new error code (E3011 for new shape error case)
 - Clarifying that "rank-0 scalars" means "shape []" (was ambiguous)
 - Adding optional parameter with default value (`sum(x, axes, keepdims=false)`)
