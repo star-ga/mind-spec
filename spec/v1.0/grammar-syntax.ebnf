@@ -99,11 +99,9 @@ FieldList = Field , { "," , Field } , [ "," ] ;
 Field = Identifier , ":" , Type ;
 
 (* Trait declarations *)
-(* The ";" of a TraitItem may be missing; a formatter writes it         *)
-(* (language.md, "Statement separators").                               *)
 TraitDeclaration = "trait" , Identifier , [ TypeParameters ] , [ ":" , TraitBounds ] , "{" , { TraitItem } , "}" ;
 
-TraitItem = "fn" , Identifier , "(" , [ ParameterList ] , ")" , [ "->" , Type ] , [ ";" ] ;
+TraitItem = FunctionSignature ;
 FunctionSignature = "fn" , Identifier , "(" , [ ParameterList ] , ")" , [ "->" , Type ] , ";" ;
 
 (* Trait implementation. `impl T for S { ... }` implements the trait T  *)

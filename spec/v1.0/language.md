@@ -802,10 +802,8 @@ The separators are the ones that [`grammar-syntax.ebnf`](./grammar-syntax.ebnf) 
 after a `return`, after a loop exit, after an `assert` and after an `ExpressionStatement`, an assignment too; a
 `BlockLikeStatement` and a `defer` statement take none ([Block-like statements](#block-like-statements)). Every `match`
 arm ends with `,`, the last arm too (`MatchArm`). An item that does not end with a block (`type`, `const`, `import`,
-a function signature) ends with `;`, and an item that ends with `}` takes none. The one written form of a method
-signature in a `trait` has its `;`, and a formatter writes it; an implementation MUST also accept such a signature
-without its `;`. For every other separator, checking and building MUST
-refuse a source in which one of these separators is missing, with `E1103` at the point where the separator belongs:
+a function signature, also in a `trait`) ends with `;`, and an item that ends with `}` takes none. Checking and building
+MUST refuse a source in which one of these separators is missing, with `E1103` at the point where the separator belongs:
 `let x = 1` followed by a line `return x;`, `return x }`, `break }`, `import std.vec` with no `;` and `const K = 1` with
 no `;` are refused. `E1103` is given only when one inserted `;` or `,` repairs the place; else, and for a form that a
 chapter names with `E1101`, such as `5(3)`, the code is `E1101`, as for `return 1, 2;`. A missing separator has no
@@ -819,7 +817,7 @@ pair whose second element is a string literal, is valid too and means `assert c,
 source formatter writes. Every other tuple, such as in `assert(c, 9);` and, with a message after it, in
 `assert (c, "a"), "b";`, is not a `bool` and MUST be refused at check time with `E2001`.
 
-A source formatter MAY read a source in which one of these other separators is missing and write it with the
+A source formatter MAY read a source in which one of these separators is missing and write it with the
 separator. That reading is a repair of the text that the formatter does before it writes the strict form;
 it does not make the source without the separator a program of the language, and a checker or a build
 MUST NOT accept that source.

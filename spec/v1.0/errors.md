@@ -278,8 +278,7 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 
 ### E1103: Missing separator
 - **Trigger**: a `;` or a `,` that the grammar requires is missing: after a `let`, a `return`, a loop exit or an
-  expression statement, after a match arm, between fields, arguments or items, but not after a method signature in a
-  `trait`
+  expression statement, after a match arm, after a method signature in a `trait`, between fields, arguments or items
   ([Statement separators](./language.md#statement-separators)); and one inserted `;` or `,` repairs the place: the
   grammar derives the found token directly after it. Else, and for each example of the entry of
   [`E1101`](#e1101-unexpected-token) and each form that a chapter names with it, the code is `E1101`: `return 1, 2;`,
