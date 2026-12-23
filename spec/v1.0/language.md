@@ -597,14 +597,14 @@ and a `loop` that no `break` ends diverges, so `fn f() -> i64 { loop { return 1;
 statement is a [block-like statement](#block-like-statements) and takes no `;`.
 
 **Counting loops.** `for p in a..b B` counts from `a` up to `b`, `b` not included, and `for p in a..=b B` counts from
-`a` up to `b`, `b` included. `a` and `b` MUST have one integer type; a literal bound takes
+`a` up to `b`, `b` included. `a` and `b` MUST have one integer type. A literal bound takes
 the type of the other bound ([Type of a literal](./types.md#type-of-a-literal)). They are evaluated once, `a` first,
 before the first iteration. The loop `a..b` is empty when `b <= a`, and the loop `a..=b` is empty when `b < a`. The
 counter never overflows: a loop `a..=b` whose `b` is the largest value of the type runs its last iteration with `b` and
-ends. `..` and `..=` stand only in the header of a `for` loop and, for `..=`, in a [range
-pattern](#patterns-and-match): a range is not a value, so `let r = 0..4;` and `a[1..3]` have no derivation and MUST be
-refused with `E1101`; the message for an index names the slice form `a[1:3]`. Without `..` or `..=`, the expression
-after `in` is an ordinary expression.
+ends. `..` and `..=` stand only in the header of a `for` loop and, for `..=`, in a
+[range pattern](#patterns-and-match): a range is not a value, so `let r = 0..4;` and `a[1..3]` have no derivation and
+MUST be refused with `E1101`; the message for an index names the slice form `a[1:3]`. Without `..` or `..=`, the
+expression after `in` is an ordinary expression.
 
 A `for` loop over a container ([Records and containers](./memory.md#records-and-containers)) or a slice reads its
 length one time, at the start of the loop. For each index from 0 to that length minus 1, in order, one
@@ -919,8 +919,8 @@ refused build MUST leave no artifact. A qualified type `q.T`, a variant path `q.
 `q.S { ... }`, as a value and as a pattern, are Core v1 and follow the same rule; a `q` that is
 not an import qualifier is an unknown owner
 ([Module-qualified type ownership](./types.md#module-qualified-type-ownership)). A local binding never hides an import
-qualifier: a binding with the name of an import qualifier in scope is refused with `E2730` ([Module
-level](#module-level)).
+qualifier: a binding with the name of an import qualifier in scope is refused with `E2730`
+([Module level](#module-level)).
 
 **Implementation status (informative).** The reference resolves qualified types and enum variants by
 owner as described in [Types](./types.md) (manifest projects, `cross-module-imports`). It does not
