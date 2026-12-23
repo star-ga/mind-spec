@@ -739,11 +739,10 @@ exclusivity analysis; those guarantees remain future work.
 ### E2301: Non-final enum-variant binding collision
 
 - **Implementation status**: implemented in the reference compiler v0.10.3.
-- **Trigger**: an unguarded bare-identifier match arm occurs before the final
-  arm and its identifier collides with a registered enum variant or with the
-  name of a `const` item in scope (DN-22). Such an arm is neither a qualified
-  discriminant test nor a valid final catch-all; for a `const`, the fix is
-  `n if n == K` when its type has `==`.
+- **Trigger**: an unguarded bare-identifier match arm occurs before the final arm and its identifier collides with the
+  name of an enum variant or of a `const` item in scope (DN-22; [Patterns and match](./language.md#patterns-and-match)
+  says which enums count). Such an arm is neither a qualified discriminant test nor a valid final catch-all; for a
+  `const`, the fix is `n if n == K` when its type has `==`.
 - **Required context**: the colliding identifier and source span, with guidance
   to qualify the variant, rename the binding, or move a catch-all binding to
   the final arm. A wildcard arm remains valid under first-match semantics.
@@ -775,9 +774,9 @@ exclusivity analysis; those guarantees remain future work.
 
 - **Trigger**: a match arm, or an alternative of an or-pattern, that no value can reach, because what stands before it
   in the `match` (the earlier arms with no guard, and the earlier alternatives of its own arm) together matches every
-  value it matches, or because its range is empty (`5..=1`); this
-  includes every arm after an unguarded bare binding arm, and a bare unguarded binding arm that is not the last arm
-  and whose name is not the name of an enum variant or of a `const` item in scope (that arm is
+  value it matches, or because its range is empty (`5..=1`); this includes every arm after an unguarded bare binding
+  arm, and a bare unguarded binding arm that is not the last arm and whose name is not the name of an enum variant or
+  of a `const` item in scope, by the same count of the enums (that arm is
   [`E2301`](#e2301-non-final-enum-variant-binding-collision), and it makes no later arm `E2312`)
 - **Required context**: the arm or the alternative, its location and the earlier arms
 - **History**: the draft [RFC 0025](../../design/rfcs/0025-patterns.md) named this fault the warning `W2312`; DN-36
@@ -794,7 +793,7 @@ exclusivity analysis; those guarantees remain future work.
 ### E2314: Final binding arm that names a variant or a constant
 
 - **Trigger**: an unguarded bare-identifier arm that is the last arm and whose name is the name of an enum variant or
-  of a `const` item in scope (DN-22)
+  of a `const` item in scope (DN-22; [Patterns and match](./language.md#patterns-and-match) says which enums count)
 - **Required context**: the name and its location, with the fix: the variant pattern `E::A`, the guard
   `n if n == K` when the type has `==`, or another name for the binding
 - **Example**: ``E2314: `K` names a constant; to compare, write `n if n == K` at line 3, column 9``

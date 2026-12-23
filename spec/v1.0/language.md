@@ -835,8 +835,9 @@ a part of the pattern of a `let` or of a `for`, such as `let None = o;`, `for No
 the name rule below comes first and refuses it with
 [`E2042`](./errors.md#e2042-predeclared-name-taken-by-a-declaration-or-a-binding). The forms are:
 
-- **A name** (`IdentifierPattern`): a bare identifier always binds a new name, in every scope. The predeclared
-  variant names `Some`, `None`, `Ok` and `Err` are never bound: a bare `None` is the variant `None`.
+- **A name** (`IdentifierPattern`): a bare identifier always binds a new name, in every scope. The predeclared variant
+  names `Some`, `None`, `Ok` and `Err` are never bound: a bare `None` is the variant `None`. An arm with one of the
+  four is no bare name arm, so neither `E2301` nor `E2314` holds for it.
 - **The wildcard** `_` (`WildcardPattern`): it matches every value and binds nothing. `_` is not a name: where an
   expression stands, it has no derivation (`return _;` MUST be refused with `E1101`).
 - **A tuple** `(p1, p2)` (`TuplePattern`), **a variant** `E::A`, `E::A(p)` or `Some(p)` (`VariantPattern`), and
@@ -875,18 +876,20 @@ let r = match x {
 ```
 
 A bare unguarded name arm matches every value. When its name is the name of an enum variant or of a `const` item in
-scope, the arm MUST be refused, with `E2301` when it is not the last arm and with `E2314` when it is the last arm; the
-message gives the fix: the variant pattern `E::A` for a variant, the guard `n if n == K` for a constant whose type has
-`==`, else another name. That is the one report: no arm behind it gets `E2312` ([Error
-recovery](./errors.md#error-recovery)). Any other bare unguarded name arm that is not the last arm MUST be refused
-with `E2312`, because no later arm can run. A dead arm, which no value can reach because the arms before it together
-match every value it matches, MUST be refused with `E2312`: `_` after `true` and `false` is refused. The same holds
-for an alternative that no value can reach, and for a pattern that matches no value, such as `5..=1`. A `match` that
-does not cover every value of its operand MUST be refused with `E2311`, and the message names one missing case, chosen
-by a fixed order: the variants in declaration order, `false` before `true`, and the least integer that no arm covers.
-`match b { true => 1, }` is refused, and the message names `false`. An arm with a guard counts neither here nor among
-the arms before a dead arm, because its guard can be false: `match x { n if n >= 0 => 1, n if n < 0 => 2, }` is
-refused with `E2311`, and `5 if c => 1, 5 => 2, _ => 3,` has no dead arm.
+scope, the arm MUST be refused, with `E2301` when it is not the last arm and with `E2314` when it is the last arm (an
+enum of another module counts only when it is `pub` and this module imports that module or holds it as a module
+block); the message gives the fix: the variant pattern `E::A`, or `q.E::A` where the bare head `E` does not name that
+enum, for a variant, the guard `n if n == K` for a constant whose type has `==`, else another name. That is the one
+report: no arm behind it gets `E2312` ([Error recovery](./errors.md#error-recovery)). Any other bare unguarded name
+arm that is not the last arm MUST be refused with `E2312`, because no later arm can run. A dead arm, which no value
+can reach because the arms before it together match every value it matches, MUST be refused with `E2312`: `_` after
+`true` and `false` is refused. The same holds for an alternative that no value can reach, and for a pattern that
+matches no value, such as `5..=1`. A `match` that does not cover every value of its operand MUST be refused with
+`E2311`, and the message names one missing case, chosen by a fixed order: the variants in declaration order, `false`
+before `true`, and the least integer that no arm covers. `match b { true => 1, }` is refused, and the message names
+`false`. An arm with a guard counts neither here nor among the arms before a dead arm, because its guard can be false:
+`match x { n if n >= 0 => 1, n if n < 0 => 2, }` is refused with `E2311`, and `5 if c => 1, 5 => 2, _ => 3,` has no
+dead arm.
 
 ## Statement separators
 
@@ -1014,10 +1017,12 @@ module `m` is refused, and the fix is `m.f()`. `.` after a type MUST be refused 
 [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner), and the message gives the fix.
 
 There is no glob import (DN-89): an import names one module, and its members are reached through the import qualifier.
-`import a.*;` has no derivation and MUST be refused with `E1101`. So a new export of a dependency changes no IR byte of
-the importer. This property is a gate of the reference compiler repository: the IR bytes of an importer are equal
-before and after a new export of its dependency, and a mutant that changes one byte turns the gate red. A binding MUST NOT take the name of an import qualifier or of a module block in
-scope; such a binding MUST be refused with `E2730`.
+`import a.*;` has no derivation and MUST be refused with `E1101`. So a new export of a dependency changes no IR byte
+of an importer that stays valid. A new `pub` type can make an importer refused: where a bare name arm has the name of
+one of its variants (`E2301`, `E2314`), and where two imports then export the head of a path `E::A` (`E2002`). This
+property is a gate of the reference compiler repository: the IR bytes of an importer that stays valid are equal before
+and after a new export of its dependency, and a mutant that changes one byte turns the gate red. A binding MUST NOT
+take the name of an import qualifier or of a module block in scope; such a binding MUST be refused with `E2730`.
 
 ### Numbers of variants
 
