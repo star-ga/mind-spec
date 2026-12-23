@@ -28,7 +28,7 @@ The file core-v1-forms.md lists the status of each form.
 (* Lookahead. Every choice of this grammar is decided by at most three  *)
 (* tokens, with three stated exceptions, each decided by one token and  *)
 (* a rule of the text: the tail Expression of a Block (Block), a        *)
-(* RecordBody in the head of if, while, for and match (PathTail), and   *)
+(* RecordBody in the head of if, while, for and match (NamePath), and   *)
 (* the reading of a statement start (Statement).                        *)
 
 (* Module structure. Module level holds items only. Attributes come    *)
@@ -421,9 +421,9 @@ PostfixOperator = IndexOperator
 
 (* NOT IN CORE v1: the alternative of MemberOperator with               *)
 (* TypeArguments (a generic method, `e.m::<A>(x)`). A "::" or a         *)
-(* RecordBody in the PathTail of a MemberOperator needs an import       *)
+(* RecordBody in the NamePath of a MemberOperator needs an import       *)
 (* qualifier before the ".": `q.E::A(x)`, `q.S { f: e }`.               *)
-MemberOperator = "." , Identifier , ( PathTail | "::" , TypeArguments , CallOperator ) ;
+MemberOperator = "." , ( NamePath | Identifier , "::" , TypeArguments , CallOperator ) ;
 
 CallOperator = "(" , [ ArgumentList ] , ")" ;
 ArgumentList = Expression , { "," , Expression } , [ "," ] ;
@@ -472,8 +472,7 @@ PrimaryExpression = Literal
 (* head of if, while, for and match, an identifier followed by "{"      *)
 (* starts the Block, and a record literal there is written in           *)
 (* parentheses.                                                         *)
-NamePath = Identifier , PathTail ;
-PathTail = [ "::" , Identifier ] , [ CallOperator | RecordBody ] ;
+NamePath = Identifier , [ "::" , Identifier ] , [ CallOperator | RecordBody ] ;
 RecordBody = "{" , [ FieldInit , { "," , FieldInit } , [ "," ] ] , "}" ;
 FieldInit = Identifier , ":" , Expression ;
 
