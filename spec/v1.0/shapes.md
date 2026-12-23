@@ -226,9 +226,9 @@ returns 0.
     removes the dimensions that are the number 1 and keeps a size.
 - **One body.** The module holds one body of the function for all values of its sizes, and the body reads each size from
   its tensor at entry. The comparison and the stop are instructions of the module, so the hash of the module covers
-  them ([Compile-time evidence chain](./model-artifact.md#compile-time-evidence-chain-rfc-0016)). An implementation MAY
-  make a copy of the body for one value as an optimization. The copy MUST give the same result, and the evidence MUST
-  NOT name it.
+  them; this edition does not name them in [Core IR](./ir.md) yet ([Compile-time evidence
+  chain](./model-artifact.md#compile-time-evidence-chain-rfc-0016)). An implementation MAY make a copy of the body for
+  one value as an optimization. The copy MUST give the same result, and the evidence MUST NOT name it.
 
 ```mind
 fn project[M, K](w: Tensor<f64, [M, K]>, x: Tensor<f64, [K]>) -> Tensor<f64, [M]> {

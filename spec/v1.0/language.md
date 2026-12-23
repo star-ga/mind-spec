@@ -493,7 +493,7 @@ by its name, the kind of the item that it stands before, and its argument form. 
 |------|------|---------------|---------|--------|
 | `raw_memory` | a function declaration | none, or `(sealed)` | [Raw memory](./memory.md#raw-memory) | Core v1 |
 | `test` | a function declaration at module level with no parameter and the result type `unit` | none | the function is a test | Core v1 |
-| `grad` | a function declaration `f` | `(g, p1, ..., pk)`: identifiers, `p1` to `pk` parameters of `f` | declares the function `g` with the parameters of `f`; the result of `g` is the gradient of `f` with respect to `p1` to `pk` | Core v1 |
+| `grad` | a function declaration `f` | `(g, p1, ..., pk)`: identifiers, `p1` to `pk` parameters of `f` | declares the function `g` with the sizes and the parameters of `f`; the result of `g` is the gradient of `f` with respect to `p1` to `pk` | Core v1 |
 | `repr` | a `struct` declaration | `(C)` | [Struct layout attribute](./ffi.md#struct-layout-attribute) | extension |
 | `requires` | the module line `module m;` | `(mind_spec: "M.N")` | [Versioning](./versioning.md) | extension |
 | `bimap` | an `enum` or a `const` declaration at the top level of a file | none | derives the functions of a two-way table, below | extension |

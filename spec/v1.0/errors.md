@@ -1104,10 +1104,10 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
   function ([The tensor type](./shapes.md#the-tensor-type), [Sizes of a function](./shapes.md#sizes-of-a-function)).
   One diagnostic names all the missing sizes of a function, in the order of the source
 - **Required context**: the names and their locations, and the edit that declares them behind the name of the function,
-  with the sizes that are there already. The edit leaves out a name that no parameter would give a value; the message
-  names the `const` only for it, and for a shape outside of a function that can declare sizes. The edit leaves out a
-  name that the function or the module declares as something else, such as a parameter `n: i64` or `const N: i32 = 3;`,
-  too, and the message says what the name is. With no name left there is no edit
+  with the sizes that are there already. The message always ends with the form of the `const`, as in the example.
+  The edit leaves out a name that no parameter would give a value, a name in a shape outside of a function that can
+  declare sizes, and a name that the function or the module declares as something else, such as a parameter `n: i64` or
+  `const N: i32 = 3;`; for the last one the message says what the name is. With no name left there is no edit
 - **Example**: `E3013: the sizes 'M' and 'K' are not declared. Write them behind the name: fn project[M, K](...).
   For a fixed size write: const M: i64 = 2;`
 
