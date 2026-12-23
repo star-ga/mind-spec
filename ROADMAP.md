@@ -295,3 +295,9 @@ P1 review proposal · BACKLOG / NOT_RUN. Existing priorities and approval gates 
 Non-normative question for future RFC review, conditional on a demonstrated gap. Can existing contracts express the input size and encoding, cost unit, resource owner, initial knowledge, allowed preprocessing, error tolerance and worst-case or expected quantifier? Compare bounds only when these agree or a checked conversion is supplied.
 
 Review two exact fixed-length one-way decoding examples with four possible symbols. One bit cannot distinguish all four without side information. It suffices if the receiver already has the high bit. A conformance proposal must distinguish those contracts and reject equality as evidence of a strict contradiction. No syntax or normative change proposed.
+
+## Multifidelity KAN qualification (2026-12-22)
+
+Proposed P0 research · NOT_RUN. Existing priorities, release gates and owner holds remain unchanged.
+
+Extend the deferred numerical compatibility vectors only after a compiler gap is reproduced. For a frozen composite approximator, record domain, basis, knots, coefficient scale, rounding, accumulator bounds, blend order and out-of-range behavior. Cover knot ties, one-unit neighbors, negative halfway products, saturation and unsupported profiles. Separate exact replay of the encoded graph from deviation against a reference function. Core v1 stays frozen. Any normative change requires an RFC.
