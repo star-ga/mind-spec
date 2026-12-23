@@ -45,12 +45,59 @@ A dimension of a type is known at check time, or it is a size that the function 
 check time when each item of its list is an integer literal, alone or after a unary `-`, the name of a `const`, or a
 size of the function: `zeros([2])` has the shape `[2]`, and `zeros([N])` with a size `N` has the shape `[N]`.
 A dimension that a program computes at run time (for example `zeros([n])` with a parameter `n`) is a value, not a
-dimension of a type.
+dimension of a type; the next section gives its rules.
 
 The verifier rejects tensors with a negative dimension; a negative dimension that
 is known only at run time makes the defined stop. Scalars remain
 rank-0 tensors with an empty `[]` shape and therefore have no dimension to
 check.
+
+### Dimensions known only at run time
+
+At check time each dimension of a tensor is a number, a [size of the function](#sizes-of-a-function), or known only at
+run time. Each dimension of a shape is decided alone. In the result of an operation a dimension is a number or a size in
+these cases:
+
+- an item of a shape list, or the count of `eye` or `linspace`, that is an integer literal, the name of a `const` or a
+  size: `zeros([n, 3])` with a parameter `n` has the second dimension 3;
+- an axis that the operation keeps as it is, such as one that a slice does not name or names with `:`, that a
+  reduction, `transpose` or `expand_dims` leaves, or that `concat` does not join;
+- an axis of a slice item whose start and stop are both written: `x[0:2]` has the dimension 2;
+- a dimension that is computed from numbers only.
+
+Every other dimension is known only at run time: the one of `zeros([n])`, of `x[1:]` and `x[0:]` on the shape `[N]`, of
+`flatten(w)` on the shape `[M, K]`, and of the marker `-1` in a `reshape` of a shape with a size. No type can write such
+a dimension, and a tensor that has one is valid.
+
+**Comparison.** Two dimensions that are each a number or a size are compared at check time, and only for them a rule
+refuses two shapes. When one of the two is known only at run time, the program compares their values when it runs the
+operator, the function, the call, the `return`, the binding or the assignment that needs them equal. A difference makes
+the [defined stop](./memory.md#the-defined-stop), whose diagnostic names
+[`E3003`](./errors.md#e3003-dimension-mismatch), and for an axis of `squeeze` that is not 1
+[`E3009`](./errors.md#e3009-squeeze-dimension-not-1). The result has the one of the two that is a number or a size:
+`p + r` on the shape `[N]` and a dimension known only at run time has the shape `[N]`. When both are known only at run
+time, so is the dimension of the result.
+
+**Places.** A place, such as a binding, a field or an element, has the dimensions of its type, written or inferred:
+after `let mut t = x;` with an `x` of the shape `[N]`, `t = x[1:];` compares and stops. A place whose dimension is known
+only at run time takes every value for it. The values of an `if` or a `match` and the elements of an array literal are
+not compared with each other for a dimension that is known only at run time in one of them; it is so in the whole.
+
+**Expansion.** A dotted operator and the batch dimensions of `matmul` decide at check time which dimension expands. A
+dimension that is known only at run time is never taken as 1, also when its value is 1. So `t .+ t` on `let t = x[1:];`
+expands no operand and is refused with [`E3016`](./errors.md#e3016-dotted-operator-with-no-expansion); the program
+writes `t + t`.
+
+**Extent.** A rule that refuses a program where the type gives an extent, as for the
+[index bounds](./ir.md#index-bounds) and the [empty axes](./ir.md#empty-axes), needs a number. For a size and for a
+dimension known only at run time the program checks the value when it runs: `x[5]` and `mean(x)` on the shape `[N]` are
+valid, and they make the defined stop where `N` is below 6 or is 0.
+
+**Reshape.** The two counts of elements of a `reshape` are products of dimensions. Two products of the same numbers and
+sizes, in any order, are equal, and two different counts that are numbers MUST be refused with
+[`E3007`](./errors.md#e3007-element-count-mismatch). Every other pair is compared when the `reshape` runs, as for
+`reshape(x, [N, 8])` on the shape `[M]`. A difference, and a marker `-1` that cannot be computed because another entry
+is 0 or the division has a rest, make the defined stop, whose diagnostic names `E3007`.
 
 ## The tensor type
 
@@ -141,16 +188,21 @@ returns 0.
   `Option` or a `Vec`, as a parameter or in a tuple, can be empty. A size that no parameter gives a value MUST be
   refused at its declaration with [`E3019`](./errors.md#e3019-size-with-no-value):
   `fn linspace[N](a: f64, b: f64) -> Tensor<f64, [N]>` is refused, and with one more parameter `like: Tensor<f64, [N]>`
-  it is valid.
-- **Comparison.** Every other dimension that names the size is compared with the value, and one inside an `Option` or a
-  `Vec` is compared when a tensor is there. When both numbers are known at check time and differ, the call MUST be
-  refused with [`E3003`](./errors.md#e3003-dimension-mismatch). Else the program compares them before the first step of
-  the body, and a difference makes the [defined stop](./memory.md#the-defined-stop) with the exit status 77, whose
-  diagnostic names `E3003`. An argument whose size is known only at run time is valid: `mean_of(zeros([n], f64))` with a
+  it is valid. An argument of another rank than its parameter MUST be refused with
+  [`E2001`](./errors.md#e2001-type-mismatch), and a [tensor literal](#tensor-literals) of another depth with
+  [`E3010`](./errors.md#e3010-invalid-shape-in-literal).
+- **Comparison.** Every other dimension that names the size is compared with the value. Two different numbers, two
+  different sizes of the calling function, and a size and a number MUST be refused at check time with
+  [`E3003`](./errors.md#e3003-dimension-mismatch). When one of the two is
+  [known only at run time](#dimensions-known-only-at-run-time), the program compares them before the first step of the
+  body, and a difference makes the [defined stop](./memory.md#the-defined-stop) with the exit status 77, whose
+  diagnostic names `E3003`. A dimension inside an `Option` or a `Vec` is always compared at that time, and only when a
+  tensor is there. An argument whose size is known only at run time is valid: `mean_of(zeros([n], f64))` with a
   parameter `n` reads `N` from the tensor.
 - **Calls.** A call never writes a size: `scale[3](a, 2.0)` and `scale::<3>(a, 2.0)` have no derivation and MUST be
-  refused with `E1101`. In a call and in a body `name[N]` is an index. In the type of a call, the dimension that gave
-  the value stands for the size: `scale(a, 2.0)` has the type `Tensor<f64, [3]>`.
+  refused with `E1101`. In a call and in a body `name[N]` is an index. In the type of a call, the number or the size
+  that an argument has there stands for the size: `scale(a, 2.0)` has the type `Tensor<f64, [3]>`. When every argument
+  has a dimension known only at run time there, so has the call.
 - **Shapes in the body.** A body is checked once, for all values of its sizes, and the shapes in it are decided at check
   time by name: two dimensions are equal when they are one number or one size. So `p .+ q` MUST be refused with
   [`E3001`](./errors.md#e3001-broadcasting-failure) on the shapes `[N]` and `[M]`, and with
@@ -187,7 +239,8 @@ With an `x` of the shape `[4]` the value 3 of `K` from `w` differs from the 4 of
 An array literal whose expected type is `Tensor<D, S>` is a tensor literal. Its nesting depth is the rank, and the
 lengths of its nested lists are the dimensions; they MUST equal the shape `S`, else the literal MUST be refused at
 check time with [`E3010`](./errors.md#e3010-invalid-shape-in-literal). As an argument, a literal gives a
-[size of the called function](#sizes-of-a-function) its value or is compared with it, as every other tensor is:
+[size of the called function](#sizes-of-a-function) its value or is compared with it, with
+[`E3003`](./errors.md#e3003-dimension-mismatch) for a difference, as every other tensor is:
 `mean_of([1.0, 2.0, 3.0])` is valid, and `N` is 3. A ragged literal, whose nested lists at one depth have different
 lengths, MUST be refused with `E3010` as well. A cast of a value of another type to a tensor type,
 written with a type name (`e as V` after `type V = Tensor<f32, [2]>;`), MUST be refused with
@@ -405,8 +458,8 @@ A binary elementwise operation has two source forms, and the form says whether t
   need one dtype and one shape on two tensors; the output has that shape. A scalar operand extends to the shape of the
   tensor operand. A plain operator or such a function on two tensors of different shapes MUST be refused at check time
   with [`E3015`](./errors.md#e3015-plain-operator-on-two-shapes); where the two shapes broadcast together, the fix of
-  the operator is the dotted operator. [Sizes of a function](#sizes-of-a-function) gives the rule for a dimension that
-  is a size of the function.
+  the operator is the dotted operator. A dimension that is known only at run time is compared when the
+  operator or the function runs ([Dimensions known only at run time](#dimensions-known-only-at-run-time)).
 - **Dotted operators** `.+`, `.-`, `.*`, `./` and `.%` broadcast. The operands share a dtype, and the output shape is
   the broadcasted shape of the two inputs:
 

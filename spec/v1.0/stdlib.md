@@ -348,7 +348,8 @@ These functions map directly to IR operations from ir.md#shape-manipulation:
 
 - **`squeeze(input: Tensor<T>, axes: [i64] = all) -> Tensor<T>`**
   - Semantics: ir.md#shape-manipulation Squeeze
-  - Default: removes all dimensions of size 1
+  - Default: removes all dimensions that are the number 1 at check time
+    ([Dimensions known only at run time](./shapes.md#dimensions-known-only-at-run-time))
   - With axes: removes only specified dimensions (MUST have size 1)
 
 - **`flatten(input: Tensor<T>) -> Tensor<T>`**

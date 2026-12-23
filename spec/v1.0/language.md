@@ -144,10 +144,11 @@ let low_set = x & 3 == 2;
 
 A plain arithmetic operator (`+`, `-`, `*`, `/`, `%`) on two tensors needs one dtype and one shape; a scalar operand
 extends to the shape of the tensor operand. A plain operator on two tensors of different shapes MUST be refused at
-check time with [`E3015`](./errors.md#e3015-plain-operator-on-two-shapes); where the shapes broadcast together, the fix
-is the dotted operator. The dotted operators `.+`, `.-`, `.*`, `./` and `.%` broadcast the shapes of their operands by
-the [broadcasting rules](./shapes.md#broadcasting); they have the precedence of their plain operators. A dotted
-operator on two numbers or tensors MUST be refused at check time with
+check time with [`E3015`](./errors.md#e3015-plain-operator-on-two-shapes)
+([Dimensions known only at run time](./shapes.md#dimensions-known-only-at-run-time) are compared at run time); where the
+shapes broadcast together, the fix is the dotted operator. The dotted operators `.+`, `.-`, `.*`, `./` and `.%`
+broadcast the shapes of their operands by the [broadcasting rules](./shapes.md#broadcasting); they have the precedence
+of their plain operators. A dotted operator on two numbers or tensors MUST be refused at check time with
 [`E3016`](./errors.md#e3016-dotted-operator-with-no-expansion) when it expands no operand: on two tensors of one shape,
 with a scalar operand, or on two scalars; the fix is the plain operator. Two shapes that do not broadcast together MUST
 be refused with [`E3001`](./errors.md#e3001-broadcasting-failure) under a dotted operator. When more than one code fits

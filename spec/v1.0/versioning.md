@@ -301,7 +301,7 @@ features; no implementation currently claims the GPU profile.)
 
 - **Core v2.0.0** (future): Major revision
   - Control flow in IR (loops, branches)
-  - Dynamic shapes
+  - Types that write a dynamic dimension
   - Additional dtypes (f16, bf16, complex)
   - Breaking changes to IR format
 

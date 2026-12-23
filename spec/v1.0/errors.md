@@ -1022,8 +1022,9 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 ### E3003: Dimension mismatch
 - **Trigger**: Specific dimensions don't match when required (e.g., MatMul K dimension, or the channels of the input and
   of the filter of `conv2d`), or two dimensions of the arguments of a call that name one size of the function differ
-  ([Sizes of a function](./shapes.md#sizes-of-a-function)); a difference of two such dimensions that is known only at
-  run time makes the [defined stop](./memory.md#the-defined-stop), whose diagnostic names this code
+  ([Sizes of a function](./shapes.md#sizes-of-a-function)); a difference of two dimensions
+  of which one is [known only at run time](./shapes.md#dimensions-known-only-at-run-time) makes the
+  [defined stop](./memory.md#the-defined-stop), whose diagnostic names this code
 - **Required context**: operation, dimension name, expected extent, actual extent; for a size of a function its name,
   and the two values, each with the number and the name of its parameter
 - **Example**: `E3003: MatMul contracting dimension mismatch: lhs[-1]=5, rhs[-2]=6 at line 22, column 10`;
@@ -1052,7 +1053,9 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 ### E3007: Element count mismatch
 - **Trigger**: Reshape preserves element count but new shape has different product, or a reshape whose marker `-1`
   cannot be computed because another entry of the new shape is 0 or a second marker
-  ([Shape manipulation](./ir.md#shape-manipulation))
+  ([Shape manipulation](./ir.md#shape-manipulation)); a fault that is
+  [known only at run time](./shapes.md#dimensions-known-only-at-run-time) makes the
+  [defined stop](./memory.md#the-defined-stop), whose diagnostic names this code
 - **Required context**: original shape, new shape, original count, new count
 - **Example**: `E3007: Reshape element count mismatch: [2, 3] (6 elements) to [2, 4] (8 elements) at line 10, column 5`
 
@@ -1062,14 +1065,17 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 - **Example**: `E3008: Transpose permutation [0, 2, 2] has duplicate axis 2 for rank-3 tensor at line 20, column 8`
 
 ### E3009: Squeeze dimension not 1
-- **Trigger**: Squeeze attempted on dimension with extent ≠ 1
+- **Trigger**: Squeeze attempted on dimension with extent ≠ 1, also on a size of the function; for a dimension
+  [known only at run time](./shapes.md#dimensions-known-only-at-run-time) the
+  [defined stop](./memory.md#the-defined-stop) names this code
 - **Required context**: axis, actual extent, tensor shape
 - **Example**: `E3009: Squeeze axis 1 has extent 3, must be 1 in shape [2, 3, 1] at line 14, column 12`
 
 ### E3010: Invalid shape in literal
 - **Trigger**: Tensor literal shape doesn't match declared shape, or a ragged tensor literal, whose nested lists at one
   depth have different lengths ([Tensor literals](./shapes.md#tensor-literals)); the same faults of a fixed-array
-  literal are [`E2001`](#e2001-type-mismatch)
+  literal are [`E2001`](#e2001-type-mismatch), and a length that differs from a size of the called function is
+  [`E3003`](#e3003-dimension-mismatch)
 - **Required context**: declared shape, inferred shape from data
 - **Example**: `E3010: Tensor literal shape mismatch: declared [2, 3], inferred [2, 2] at line 8, column 10`
 
@@ -1078,7 +1084,7 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
   (`index(t, [5])`), or a slice bound, outside its axis
   that is an integer literal alone or after a unary `-`, with or
   without parentheses around it (one pair or more), or a slice bound that is any constant expression (`a[0:2 + 3]` on
-  the extent 4), where it is negative or the type gives the extent of the axis
+  the extent 4), where it is negative or the type gives the extent of the axis as a number
   ([Index bounds](./ir.md#index-bounds)); no other index or bound
 - **Required context**: the index or the bound, the extent of the axis where the type gives it, source location
 - **Example**: `E3011: index 4 is outside the axis of extent 4 at line 3, column 12`
@@ -1122,7 +1128,9 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 
 ### E3016: Dotted operator with no expansion
 - **Trigger**: a dotted operator `.+`, `.-`, `.*`, `./` or `.%` whose two operands are numbers or tensors and that
-  expands no operand: its operands are two tensors of one shape, or one operand is a scalar, or both are scalars
+  expands no operand: its operands are two tensors of one shape, or one operand is a scalar, or both are scalars, or a
+  dimension could expand only by a value that is
+  [known only at run time](./shapes.md#dimensions-known-only-at-run-time)
   ([Tensor operators and broadcasting](./language.md#tensor-operators-and-broadcasting), DN-81). An operand of
   another type is [`E2005`](#e2005-invalid-dtype-for-operation)
   ([Order of codes in an operator expression](#order-of-codes-in-an-operator-expression))

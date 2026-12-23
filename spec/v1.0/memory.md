@@ -46,13 +46,13 @@ An index outside the container, also the `i` of `xs.set(i, v)` and of `xs.get(i)
 [Index bounds](./ir.md#index-bounds). An index or a slice bound that is outside its axis MUST be refused at check time
 with [`E3011`](./errors.md#e3011-index-outside-its-axis) exactly when it is an integer literal alone or after a unary
 `-` ([Literals](./lexical.md#literals)), with or without parentheses around it (one pair or more), or, for a slice
-bound, any constant expression, and it is negative or the type gives the extent of the axis; every other index or slice
-bound that is outside its axis makes the [defined stop](#the-defined-stop) at run time with
+bound, any constant expression, and it is negative or the type gives the extent of the axis as a number; every other
+index or slice bound that is outside its axis makes the [defined stop](#the-defined-stop) at run time with
 [`E6001`](./errors.md#e6001-out-of-bounds-index), and an implementation refuses no other index or slice bound at check
 time for its value. So `xs[-1]`, `xs.get(-1)` and `xs.set(-1, 1)` are refused on every container, and `xs[5]` on a
 `Vec<i64>` of two elements makes the defined stop. A slice bound and a slice step in a source are constant expressions
-([Indexing a tensor](./shapes.md#indexing-a-tensor)). A slice of a fixed array or of a `Vec<T>` is a copy
-([Tuple index](./language.md#tuple-index)).
+([Indexing a tensor](./shapes.md#indexing-a-tensor)). A slice of a fixed array or of a `Vec<T>` is a copy ([Tuple
+index](./language.md#tuple-index)).
 
 A slice parameter (`&[T]` or `&mut [T]`,
 [Slice call implementation boundary](./types.md#slice-call-implementation-boundary)) is an extension: the Core v1
@@ -188,13 +188,12 @@ library function whose description states no result for it
 ([Index bounds](./ir.md#index-bounds)), a `for` loop that reaches an element that is no longer there
 ([Loops](./language.md#loops)), a negative dimension that is known only at run time
 ([Index bounds](./ir.md#index-bounds)), a tensor whose shape is known only at run time and is too large
-([The tensor type](./shapes.md#the-tensor-type)), two values that differ in a comparison of the sizes of a function
-([Sizes of a function](./shapes.md#sizes-of-a-function)), a reduction with no value over an empty axis
-([Empty axes](./ir.md#empty-axes)), an integer division or remainder by zero
-([Integer division and remainder](./language.md#integer-division-and-remainder)), `unwrap` or `expect` on a `None` or an
-`Err`, and a false `assert`
-([Control flow and assertions](./stdlib.md#control-flow-and-assertions)). At the defined stop the program ends at
-the failed check: no later step of the program and no [`defer`](./language.md#defer) runs, and `main` returns no value.
-The implementation writes a diagnostic with the source location and, where the check has a code, that code. The process
-ends with the exit status 79 when the cause is an integer division or remainder by zero, and with 77 for every other cause, the same on
-every substrate. The stop is at the same step of the program on every substrate.
+([The tensor type](./shapes.md#the-tensor-type)), two dimensions or two counts of elements that differ in a comparison
+at run time ([Dimensions known only at run time](./shapes.md#dimensions-known-only-at-run-time)), a reduction with no
+value over an empty axis ([Empty axes](./ir.md#empty-axes)), an integer division or remainder by zero ([Integer division
+and remainder](./language.md#integer-division-and-remainder)), `unwrap` or `expect` on a `None` or an `Err`, and a false
+`assert` ([Control flow and assertions](./stdlib.md#control-flow-and-assertions)). At the defined stop the program ends
+at the failed check: no later step of the program and no [`defer`](./language.md#defer) runs, and `main` returns no
+value. The implementation writes a diagnostic with the source location and, where the check has a code, that code. The
+process ends with the exit status 79 when the cause is an integer division or remainder by zero, and with 77 for every
+other cause, the same on every substrate. The stop is at the same step of the program on every substrate.
