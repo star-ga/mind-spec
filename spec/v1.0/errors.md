@@ -611,18 +611,18 @@ exclusivity analysis; those guarantees remain future work.
   controls, in `cross_module_enum_variant_lowering`, are compiled with the
   `mlir-build` and `cross-module-imports` features on a unix host.
 - **Trigger**: a bare identifier in value position whose only meaning is a
-  function of the current module or a function-only standard-surface export.
+  function of the current module or a function-only standard-surface export,
+  or that names a [closure](./language.md#bindings-and-assignment)
+  (`let g = f;`, `h(f)`, `return f;`).
   Function values are not part of the executable subset. A function type
   `fn(T) -> U` is [`E1105`](#e1105-form-that-mind-writes-another-way). Member-access
   receivers such as `sha256.hash(...)` are not affected.
-- **Required context**: the function name and the source location of the
-  reference.
+- **Required context**: the name and the source location of the reference.
 - **Limit**: the reference classifies identifiers only inside function bodies;
   a module-level `const` or `let` initializer is not checked by this rule. A
   function name that resolves only through another project module's exports is
   not classified by the reference, which does not report `E2037` for it.
-- **Check/build**: the reference refuses the build rather than lowering the
-  module.
+- **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E2037`.
 - **Example**: ``E2037: `null` is a function, not a value: first-class functions are not yet supported``
 
 ### E2042: Predeclared name taken by a declaration or a binding
