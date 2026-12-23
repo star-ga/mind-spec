@@ -665,7 +665,8 @@ exclusivity analysis; those guarantees remain future work.
 
 ### E2311: Match not exhaustive
 
-- **Trigger**: a `match` that does not cover every value of its operand ([Patterns and match](./language.md#patterns-and-match))
+- **Trigger**: a `match` whose arms with no guard do not cover every value of its operand
+  ([Patterns and match](./language.md#patterns-and-match))
 - **Required context**: one missing case, chosen by a fixed order: the variants in declaration order, `false` before
   `true`, the least uncovered integer
 - **Example**: ``E2311: `match` does not cover `false` at line 1, column 30``
@@ -673,8 +674,8 @@ exclusivity analysis; those guarantees remain future work.
 ### E2312: Arm that no value can reach
 
 - **Trigger**: a match arm, or an alternative of an or-pattern, that no value can reach, because what stands before it
-  in the `match` (the earlier arms, and the earlier alternatives of its own arm) together matches every value it
-  matches, or because its range is empty (`5..=1`); this
+  in the `match` (the earlier arms with no guard, and the earlier alternatives of its own arm) together matches every
+  value it matches, or because its range is empty (`5..=1`); this
   includes every arm after an unguarded bare binding arm, and a bare unguarded binding arm that is not the last arm
   and whose name is not the name of an enum variant or of a `const` item in scope (that arm is
   [`E2301`](#e2301-non-final-enum-variant-binding-collision), and it makes no later arm `E2312`)

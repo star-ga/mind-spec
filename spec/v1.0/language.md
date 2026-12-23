@@ -788,7 +788,9 @@ together match every value it matches, MUST be refused with `E2312`: `_` after `
 holds for an alternative that no value can reach, and for a pattern that matches no value, such as `5..=1`. A `match`
 that does not cover every value of its operand MUST be refused with `E2311`, and the message names one missing case,
 chosen by a fixed order: the variants in declaration order, `false` before `true`, and the least integer that no arm
-covers. `match b { true => 1, }` is refused, and the message names `false`.
+covers. `match b { true => 1, }` is refused, and the message names `false`. An arm with a guard counts neither here nor
+among the arms before a dead arm, because its guard can be false: `match x { n if n >= 0 => 1, n if n < 0 => 2, }` is
+refused with `E2311`, and `5 if c => 1, 5 => 2, _ => 3,` has no dead arm.
 
 ## Statement separators
 
