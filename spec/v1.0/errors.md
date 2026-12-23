@@ -49,16 +49,17 @@ code has one fix class, in the column "Fix class", with the exceptions below:
 - **CHOICE**: two candidates, in a fixed order.
 - **NONE**: no rewrite; the message names the form to write.
 
-The class holds for every trigger of the code, with four exceptions. The class of the table code of habit forms,
+The class holds for every trigger of the code, with five exceptions. The class of the table code of habit forms,
 `E1105`, stands in each row of [its table](#e1105-form-that-mind-writes-another-way), and its cell in the column says
-"by row". The other three are of the class NONE, and one diagnostic of each carries an edit: `E2001` the cast of an
-enum value where an `i64` is expected ([its entry](#e2001-type-mismatch)), and the others the list of the sizes behind
-the name of a function, `E1101` for a list in `<` `>` ([its entry](#e1101-unexpected-token)) and `E3013` for a size
-that is not declared ([its entry](#e3013-unknown-dimension-name)). The record of a diagnostic whose class is EXACT or
-TYPED carries the edit (the start and the end of the replaced text, and the new text); a CHOICE diagnostic carries its
-two edits in the fixed order. A diagnostic of `E3015` whose operator or function has no dotted form that fits carries
-no edit ([its entry](#e3015-plain-operator-on-two-shapes)). A conformance row whose class is EXACT or TYPED (the class
-of its code, or for `E1105` the class of its table row), or whose code is `E1101`, `E2001` or `E3013`, and whose
+"by row". The other four are of the class NONE, and one diagnostic of each carries an edit: `E2001` the cast of an
+enum value where an `i64` is expected ([its entry](#e2001-type-mismatch)), `E2007` the empty list of a variant with no
+payload ([its entry](#e2007-arity-mismatch)), and the others the list of the sizes behind the name of a function,
+`E1101` for a list in `<` `>` ([its entry](#e1101-unexpected-token)) and `E3013` for a size that is not declared ([its
+entry](#e3013-unknown-dimension-name)). The record of a diagnostic whose class is EXACT or TYPED carries the edit (the
+start and the end of the replaced text, and the new text); a CHOICE diagnostic carries its two edits in the fixed
+order. A diagnostic of `E3015` whose operator or function has no dotted form that fits carries no edit ([its
+entry](#e3015-plain-operator-on-two-shapes)). A conformance row whose class is EXACT or TYPED (the class of its code,
+or for `E1105` the class of its table row), or whose code is `E1101`, `E2001`, `E2007` or `E3013`, and whose
 diagnostic carries an edit has the text after the fix (`fix`), and the gate applies the edit and checks the result
 against it. The check command with the fix mode is the entry for tools and agents: release 0.10.4 has it as
 `mindc check --fix`, and on a `let` with no `;` it inserts the `;` (probe `e4_b_fix_semi`).
@@ -513,8 +514,12 @@ with the narrower trigger holds.
 - **Example**: `E2006: Type 'MyStruct' does not implement 'Differentiable' at line 25, column 5`
 
 ### E2007: Arity mismatch
-- **Trigger**: Function, closure, method or enum variant called with wrong number of arguments (`o.unwrap_or()`)
-- **Required context**: name of the function, closure, method or variant, expected arity, actual arity, call location
+- **Trigger**: Function, closure, method or enum variant called with wrong number of arguments (`o.unwrap_or()`); a
+  variant with a payload that stands as a value with no list (`E::B` with `enum E { A, B(i64), }`); a variant with no
+  payload that has an empty list, as a value or in a `match` arm (`E::A()`, `None()`): this diagnostic carries the
+  edit that takes the list out, `E::A` or `None`
+- **Required context**: name of the function, closure, method or variant, expected arity, actual arity, or for a
+  variant that a list is missing or stands where none belongs, and the location of the call or of the variant
 - **Example**: `E2007: Function 'matmul' expects 2 arguments, found 3 at line 18, column 12`
 
 ### E2008: Operator not defined for tensor operands
@@ -743,9 +748,9 @@ exclusivity analysis; those guarantees remain future work.
   name of an enum variant or of a `const` item in scope (DN-22; [Patterns and match](./language.md#patterns-and-match)
   says which enums count). Such an arm is neither a qualified discriminant test nor a valid final catch-all; for a
   `const`, the fix is `n if n == K` when its type has `==`.
-- **Required context**: the colliding identifier and source span, with guidance
-  to qualify the variant, rename the binding, or move a catch-all binding to
-  the final arm. A wildcard arm remains valid under first-match semantics.
+- **Required context**: the colliding identifier and source span, with guidance to write the variant pattern, `E::A`
+  or `E::B(_)`, rename the binding, or move a catch-all binding to the final arm. A wildcard arm remains valid under
+  first-match semantics.
 - **Check/build contract**: checking and artifact-producing builds MUST refuse
   the same source with `E2301`; a refused build MUST terminate as a user error
   and leave no artifact.
@@ -794,7 +799,7 @@ exclusivity analysis; those guarantees remain future work.
 
 - **Trigger**: an unguarded bare-identifier arm that is the last arm and whose name is the name of an enum variant or
   of a `const` item in scope (DN-22; [Patterns and match](./language.md#patterns-and-match) says which enums count)
-- **Required context**: the name and its location, with the fix: the variant pattern `E::A`, the guard
+- **Required context**: the name and its location, with the fix: the variant pattern, `E::A` or `E::B(_)`, the guard
   `n if n == K` when the type has `==`, or another name for the binding
 - **Example**: ``E2314: `K` names a constant; to compare, write `n if n == K` at line 3, column 9``
 
@@ -899,9 +904,9 @@ exclusivity analysis; those guarantees remain future work.
 
 ### E2409: Callee is not a function
 
-- **Trigger**: a call `x(args)` whose name `x` resolves to a value that is neither a function nor a
-  closure ([Bindings and assignment](./language.md#bindings-and-assignment)), such as a parameter or the binding in
-  `let f = 1; f(2)`; Core v1 has no function values
+- **Trigger**: a call `x(args)` whose name `x` resolves to a value that is neither a function, a closure nor a
+  predeclared variant ([Bindings and assignment](./language.md#bindings-and-assignment)), such as a parameter or the
+  binding in `let f = 1; f(2)`; Core v1 has no function values
 - **Required context**: the name, what it resolves to, and the location of the call
 - **Example**: ``E2409: `f` is a value of the type `i64`, not a function, at line 2, column 12``
 
@@ -1403,7 +1408,7 @@ pub struct CompilerError {
 The record of a diagnostic whose fix class is EXACT or TYPED (the class of its code, or for `E1105` the class of its
 table row) also carries its edit: the start and the end of the replaced text and the new text, with the one case of
 `E3015` that has no edit ([Code table](#code-table)). A CHOICE diagnostic carries its two edits in the fixed order,
-and a NONE diagnostic carries none, with the three exceptions `E1101`, `E2001` and `E3013` of the code table.
+and a NONE diagnostic carries none, with the four exceptions `E1101`, `E2001`, `E2007` and `E3013` of the code table.
 
 ## Error recovery
 

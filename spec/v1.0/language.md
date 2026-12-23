@@ -788,27 +788,33 @@ value, and the name rule refuses the source at check time. The grammar has no ra
 `x.f` (`MemberOperator` with no call) is the field `f` of the value `x`. `x.m(a)` (`MemberOperator` with a
 `CallOperator`) is a method call: it calls the method `m` of the type of `x` with the receiver `x` and the arguments
 `a`, for example `o.unwrap_or(0)` on an `Option<i64>` ([`core` module](./stdlib.md#pattern-matching-support)). One
-token after the name decides between the two: a `(` makes the method call. When `x` is an import qualifier, `x.m(a)` is
-the call of the member `m` of that module ([Module-qualified references](#module-qualified-references)). `a.b`
+token after the name decides between the two: a `(` makes the method call. When `x` is an import qualifier, `x.m(a)`
+is the call of the member `m` of that module ([Module-qualified references](#module-qualified-references)). `a.b`
 resolves to a member of a module when `a` is an import qualifier, else to a method or to a field of the type of `a`.
 The methods of a type are the ones that the [Standard Library](./stdlib.md) or, for a slice, its
 [section](./types.md#slice-call-implementation-boundary) gives for it, such as `5.abs()`, and the functions of its
-`impl` blocks. `impl T for S { fn get(p: S) -> i64 { ... } }` (`ImplDeclaration`) implements the trait `T` for the type
-`S` ([Traits and generics](./types.md#traits-and-generics)). The first parameter is the receiver: for a value `p` of the
-type `S`, `p.get()` calls `get` with `p`. A free function is no method of the type of its first parameter. A method call
-whose `m` is not a method of the type of `x` MUST be refused at check time with `E2410` ("no such method"):
-`5.nosuchmethod()` is refused. A field access `x.f` whose `f` is not a field of the type of `x` MUST be refused at check
-time with `E2002`, unless `x` is an import qualifier. A wrong number of arguments of a function, a closure, a method or
-a variant is [`E2007`](./errors.md#e2007-arity-mismatch). A generic method takes its type arguments as `e.m::<A>(x)`
-(`MemberOperator`); this form is not in Core v1 ([Core v1 scope](#core-v1-scope)). A call of a function has no
-type-argument list: `id::<i64>(5)` has no derivation and MUST be refused with `E1101`; a later decision on generics can
-give it a form. A call writes no size either ([Sizes of a function](./shapes.md#sizes-of-a-function)).
+`impl` blocks. `impl T for S { fn get(p: S) -> i64 { ... } }` (`ImplDeclaration`) implements the trait `T` for the
+type `S` ([Traits and generics](./types.md#traits-and-generics)). The first parameter is the receiver: for a value `p`
+of the type `S`, `p.get()` calls `get` with `p`. A free function is no method of the type of its first parameter. A
+method call whose `m` is not a method of the type of `x` MUST be refused at check time with `E2410` ("no such
+method"): `5.nosuchmethod()` is refused. A field access `x.f` whose `f` is not a field of the type of `x` MUST be
+refused at check time with `E2002`, unless `x` is an import qualifier. A wrong number of arguments of a function, a
+closure, a method or a variant is [`E2007`](./errors.md#e2007-arity-mismatch). In an expression and in a pattern, a
+variant has a list exactly when it has a payload. With `enum E { A, B(i64), }`, `E::A()` as a value or in a `match`
+arm MUST be refused with `E2007`, and the message gives the edit `E::A`; the same holds for `None()` with the edit
+`None`. The value `E::B` is `E2007` too, and the pattern `E::B` in a `match` arm does not fit and is `E2001`. Every
+other wrong list in a `match` arm, such as `E::A(x)`, `E::B()` or `Some(x, y)`, does not fit either and is `E2001`. A
+generic method takes its type arguments as `e.m::<A>(x)` (`MemberOperator`); this form is not in Core v1 ([Core v1
+scope](#core-v1-scope)). A call of a function has no type-argument list: `id::<i64>(5)` has no derivation and MUST be
+refused with `E1101`; a later decision on generics can give it a form. A call writes no size either ([Sizes of a
+function](./shapes.md#sizes-of-a-function)).
 
 A call follows only a function name, the name of a [closure binding](#bindings-and-assignment), a variant path
-(`E::A(x)`) or a method name (`NamePath` and `MemberOperator` of the grammar). Core v1 has no function values, so a call
-of any other expression has no derivation and MUST be refused with `E1101`, with the message "a value is not a function
-in this edition": `5(3)`, `f(1)(2)`, `(f)(2)` and `(x.m)(a)` are refused. A call of a name that is bound to another
-value, as in `let f = 1; f(2)`, MUST be refused with [`E2409`](./errors.md#e2409-callee-is-not-a-function).
+(`E::A(x)`), a predeclared variant name (`Some(x)`) or a method name (`NamePath` and `MemberOperator` of the grammar).
+Core v1 has no function values, so a call of any other expression has no derivation and MUST be refused with `E1101`,
+with the message "a value is not a function in this edition": `5(3)`, `f(1)(2)`, `(f)(2)` and `(x.m)(a)` are refused.
+A call of a name that is bound to another value, as in `let f = 1; f(2)`, MUST be refused with
+[`E2409`](./errors.md#e2409-callee-is-not-a-function).
 
 ## Record literals
 
@@ -837,7 +843,8 @@ the name rule below comes first and refuses it with
 
 - **A name** (`IdentifierPattern`): a bare identifier always binds a new name, in every scope. The predeclared variant
   names `Some`, `None`, `Ok` and `Err` are never bound: a bare `None` is the variant `None`. An arm with one of the
-  four is no bare name arm, so neither `E2301` nor `E2314` holds for it.
+  four is no bare name arm, so neither `E2301` nor `E2314` holds for it: a bare `Some`, `Ok` or `Err` there is a
+  variant without its list, which is `E2001`.
 - **The wildcard** `_` (`WildcardPattern`): it matches every value and binds nothing. `_` is not a name: where an
   expression stands, it has no derivation (`return _;` MUST be refused with `E1101`).
 - **A tuple** `(p1, p2)` (`TuplePattern`), **a variant** `E::A`, `E::A(p)` or `Some(p)` (`VariantPattern`), and
@@ -853,10 +860,12 @@ the name rule below comes first and refuses it with
   pattern has no leading `|`: `| 1 => 2,` has no derivation and MUST be refused with `E1101`.
 
 A pattern that does not fit the type of its value MUST be refused with [`E2001`](./errors.md#e2001-type-mismatch) at
-every site: `let (a, b, c) = (1, 2);` is refused. `Some`, `None`, `Ok` and `Err` are the only spellings of those
-variants: `Option::Some(1)` MUST be refused with
-[`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner), and a binding or a declaration that takes one of these
-names, such as `let None = 1;`, MUST be refused with `E2042`.
+every site, except where this section or [`E2007`](./errors.md#e2007-arity-mismatch) names another code:
+`let (a, b, c) = (1, 2);` is refused. A refutable pattern in a `let` or in a `for` is `E2310` also when it does not
+fit or has an empty list, as in `let Some(a, b) = o;` and `let None() = o;`; a bare predeclared variant name there is
+`E2042`. `Some`, `None`, `Ok` and `Err` are the only spellings of those variants: `Option::Some(1)` MUST be refused
+with [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner), and a binding or a declaration that takes one of
+these names, such as `let None = 1;`, MUST be refused with `E2042`.
 
 **Match.** `match e { arms }` (`MatchExpression`) tries its arms in order. Every arm ends with `,`, the last one too
 (`MatchArm`): `0 => { 1 } _ => 2,` MUST be refused with `E1103`, at the point where the `,` belongs. An arm is a
@@ -879,17 +888,17 @@ A bare unguarded name arm matches every value. When its name is the name of an e
 scope, the arm MUST be refused, with `E2301` when it is not the last arm and with `E2314` when it is the last arm (an
 enum of another module counts only when it is `pub` and this module imports that module or holds it as a module
 block); the message gives the fix: the variant pattern `E::A`, or `q.E::A` where the bare head `E` does not name that
-enum, for a variant, the guard `n if n == K` for a constant whose type has `==`, else another name. That is the one
-report: no arm behind it gets `E2312` ([Error recovery](./errors.md#error-recovery)). Any other bare unguarded name
-arm that is not the last arm MUST be refused with `E2312`, because no later arm can run. A dead arm, which no value
-can reach because the arms before it together match every value it matches, MUST be refused with `E2312`: `_` after
-`true` and `false` is refused. The same holds for an alternative that no value can reach, and for a pattern that
-matches no value, such as `5..=1`. A `match` that does not cover every value of its operand MUST be refused with
-`E2311`, and the message names one missing case, chosen by a fixed order: the variants in declaration order, `false`
-before `true`, and the least integer that no arm covers. `match b { true => 1, }` is refused, and the message names
-`false`. An arm with a guard counts neither here nor among the arms before a dead arm, because its guard can be false:
-`match x { n if n >= 0 => 1, n if n < 0 => 2, }` is refused with `E2311`, and `5 if c => 1, 5 => 2, _ => 3,` has no
-dead arm.
+enum, for a variant, with one `_` for each part of its payload, as in `E::B(_)`, the guard `n if n == K` for a
+constant whose type has `==`, else another name. That is the one report: no arm behind it gets `E2312` ([Error
+recovery](./errors.md#error-recovery)). Any other bare unguarded name arm that is not the last arm MUST be refused
+with `E2312`, because no later arm can run. A dead arm, which no value can reach because the arms before it together
+match every value it matches, MUST be refused with `E2312`: `_` after `true` and `false` is refused. The same holds
+for an alternative that no value can reach, and for a pattern that matches no value, such as `5..=1`. A `match` that
+does not cover every value of its operand MUST be refused with `E2311`, and the message names one missing case, chosen
+by a fixed order: the variants in declaration order, `false` before `true`, and the least integer that no arm covers.
+`match b { true => 1, }` is refused, and the message names `false`. An arm with a guard counts neither here nor among
+the arms before a dead arm, because its guard can be false: `match x { n if n >= 0 => 1, n if n < 0 => 2, }` is
+refused with `E2311`, and `5 if c => 1, 5 => 2, _ => 3,` has no dead arm.
 
 ## Statement separators
 
