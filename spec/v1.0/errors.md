@@ -328,7 +328,7 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 | `use a.b;` where an item can start | `import a.b;` | Core v1 refuses | EXACT | with the format check, `mindc check` reports a format drift (`fmt::drift`) at 1:1 for `use std.vec;` and `use std::vec;`, and `mindc fmt` writes `import std.vec;`, which passes the check (`e5_use_dot`, `e5_use_colon`, `e5_import`); with `--no-fmt --no-lint` the check accepts the `use` line, and the image exits with 0 (`e4_h_use`) |
 | A macro call `name!(...)`: `println!("x")`, `vec![1, 2]`, `assert!(c)` | the function call `println("x")`, the array literal `[1, 2]`, the statement `assert c;` ([Macros](./language.md#macros-are-not-part-of-the-language-informative)) | Core v1 refuses | EXACT | refused with `E1001`, "macro invocation `vec!` is not supported; MIND has no macros" (`e4_h_macro_vec`, `e4_h_macro_println`) |
 | A reference type `&T` or `&mut T` where `T` is not a slice type: `fn f(x: &i64)` | the type `T`: Core v1 has no references, and a value is passed by value; the slice types `&[T]` and `&mut [T]` are an extension ([Slice call implementation boundary](./types.md#slice-call-implementation-boundary)) | Core v1 refuses | NONE | accepted; the native build refuses `&i64` and `&mut i64` with `lane.type.reference` (`e4_h_ref_type`, `e4_h_ref_mut`) |
-| A closure bar `\|x: i64\| x + 1` | a function item `fn`; Core v1 has no function values. The one closure form of [Bindings and assignment](./language.md#bindings-and-assignment) is an extension | Core v1 refuses | NONE | refused with `E1001`, "expected ';', found Some(':')" (`e4_h_closure`) |
+| A closure bar `\|x: i64\| x + 1` | a function item `fn`, or the one closure form of [Bindings and assignment](./language.md#bindings-and-assignment); Core v1 has no function values | Core v1 refuses | NONE | refused with `E1001`, "expected ';', found Some(':')" (`e4_h_closure`) |
 | `if let P = e { B }` | `match e { P => { B }, _ => { }, }` | Core v1 refuses | EXACT | refused with `E1001`, "expected '{', found Some('S')" (`e4_h_if_let`) |
 | The postfix question mark: `?` directly after an operand (`g()?`) | `match e { Ok(v) => v, Err(x) => return Err(x), }`, and the same with `Some` and `None` for an `Option` | Core v1 refuses | NONE | accepted for `g()?` on a `Result<i64, i64>`; the native build refuses it with `lane.type.generic` (`e4_h_question`) |
 | An inherent impl block `impl S { fn get(s: S) -> i64 { } }` | functions at module level, `fn get(s: S) -> i64` | Extension ([Core v1 Forms](./core-v1-forms.md)); not `E1105` | NONE | refused with `E1001`, "expected `for` in `impl Trait for Type`" (`e4_h_impl`) |
@@ -731,8 +731,10 @@ exclusivity analysis; those guarantees remain future work.
 - **Required context**: the left operand or the receiver, the location of the assignment or of the call and, for
   a place, the location of the binding of its root, with the fix: declare the root with `let mut`, or change a
   place.
-- **Also**: a place whose root is a `const` item, the target of a compound assignment that is not a place, and a
-  container whose root is not declared with `let mut` as the argument for a parameter of the type `&mut [T]`.
+- **Also**: a place whose root is a `const` item, an assignment to the capture of a
+  [closure binding](./language.md#bindings-and-assignment) in its body, the target of a compound assignment that is not
+  a place, and a container whose root is not declared with `let mut` as the argument for a parameter of the type
+  `&mut [T]`.
 - **Example**: `E2402: cannot assign to 'x', which is not declared with 'let mut', at line 3, column 5`;
   `E2402: cannot change 'xs' by 'push': 'xs' is not declared with 'let mut', at line 3, column 5`
 - **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E2402`.

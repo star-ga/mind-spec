@@ -239,9 +239,10 @@ Statement = LetStatement
 (* (language.md, "Bindings and assignment").                       *)
 LetStatement = "let" , [ "mut" ] , Pattern , [ ":" , Type ] , "=" , ( Expression | ClosureExpression ) , ";" ;
 
-(* NOT IN CORE v1: ClosureExpression, one capture and one parameter. It *)
-(* stands only behind `let f =`, with a name for the pattern, no "mut"  *)
-(* and no type (language.md, "Bindings and assignment").                *)
+(* ClosureExpression: one capture and one parameter. It stands only     *)
+(* behind `let f =` in the body of a function, with a name for the      *)
+(* pattern, no "mut" and no type (language.md, "Bindings and            *)
+(* assignment").                                                        *)
 ClosureExpression = "|" , Identifier , ";" , Identifier , ":" , Type , "|" , "->" , Type , Block ;
 
 (* Patterns. `p | q` tries the alternatives from left to right, and    *)

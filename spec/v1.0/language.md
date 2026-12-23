@@ -466,8 +466,8 @@ specification but are not required for Core v1 conformance.
 
 [`grammar-syntax.ebnf`](./grammar-syntax.ebnf) marks every form that is written for a later edition
 with the words "NOT IN CORE v1". Read without its marked parts, the grammar is the Core v1 grammar.
-The marked forms are: function types (`fn(T) -> U`), function expressions (`fn(x: T) -> U { }`), the
-[closure binding](#bindings-and-assignment), the type `diff T`, module blocks (`module m { }`), the bounds of a
+The marked forms are: function types (`fn(T) -> U`), function expressions (`fn(x: T) -> U { }`),
+the type `diff T`, module blocks (`module m { }`), the bounds of a
 `trait` (`trait T: U { }`), type parameters on `struct`, `enum`, `trait` and `type` declarations, type arguments on
 user-declared types, and the type arguments of a method call (`e.m::<A>(x)`). A marked form is not part of Core v1: a
 conforming implementation refuses it or documents it as an extension. A function type and the type `diff T` MUST be
@@ -566,12 +566,14 @@ before the `=`, and the place
 [Evaluation order](#evaluation-order). The rules of `op` for the types of its operands apply.
 
 **Closure binding.** `let f = |n; x: i64| -> i64 { x + n };` (`ClosureExpression`) binds a closure with one capture,
-`n`, and one parameter, `x`, and `f(3)` calls it. It is not in Core v1 ([Core v1 scope](#core-v1-scope)); these rules
-hold for an implementation that provides it. It is a statement of the body of a function, and the parameter has another
-name than the capture; every other closure bar MUST be refused with
+`n`, and one parameter, `x`, and `f(3)` calls it. It is a statement of the body of a function, and the parameter has
+another name than the capture; every other closure bar MUST be refused with
 [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way). The capture has the type `bool` or an integer type whose
 values all fit `i64`; a capture of another type MUST be refused at check time with
-[`E2001`](./errors.md#e2001-type-mismatch).
+[`E2001`](./errors.md#e2001-type-mismatch). The parameter and the result can have any type. The capture takes the value
+that the name has when the `let` runs, and a later change of the name is not seen: after `let mut n: i64 = 5;`, this
+`let` and `n = 1;`, `f(3)` is 8. An assignment to the capture in the body MUST be refused at check time with
+[`E2402`](./errors.md#e2402-invalid-target-of-a-change).
 
 **Statement types.** `e;` evaluates `e` and discards its value; only the tail expression of a block gives the block its
 value. A `push` as the tail of a block of the type `unit` is a statement
@@ -955,9 +957,8 @@ documentation MUST NOT present these as complete:
   general parametric-polymorphism surface (no multi-parameter generics, no user-defined generic
   containers such as a user-defined `Table<K, V>`); trait bounds in a type-parameter list are specified in
   [Types](./types.md) but not implemented.
-- **Closures / first-class functions**: **one form only**, the [closure binding](#bindings-and-assignment), as an
-  extension. Function values and
-  higher-order functions are future extensions (see
+- **Closures / first-class functions**: **one form only**, the [closure binding](#bindings-and-assignment).
+  Function values and higher-order functions are future extensions (see
   [Future Extensions](./future-extensions.md)); the compiler rejects fn-as-value use fail-loud. Since
   v0.10.3 a bare name of a function of the current module, or of a function-only
   standard-surface export, used as a value is refused with
