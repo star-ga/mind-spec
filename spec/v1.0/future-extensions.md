@@ -39,7 +39,7 @@ document may present them as shipped:
 
 - **Closures and first-class function values** — no closure beyond the
   [one form](./language.md#bindings-and-assignment) of the language, no
-  higher-order functions. The compiler rejects fn-as-value use fail-loud rather than miscompiling.
+  higher-order functions. The compiler rejects the name of a function as a value fail-loud rather than miscompiling.
   Since v0.10.3 a bare name of a function of the current module, or of a function-only
   standard-surface export, used as a value is refused with
   [`E2037`](./errors.md#e2037-function-name-used-as-a-value) (`1def5dde`, v0.10.3); see that

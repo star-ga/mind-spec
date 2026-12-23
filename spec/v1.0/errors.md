@@ -604,7 +604,8 @@ exclusivity analysis; those guarantees remain future work.
 
 ### E2037: Function name used as a value
 
-- **Implementation status**: implemented in the reference compiler v0.10.3;
+- **Implementation status**: implemented for the name of a function in the
+  reference compiler v0.10.3;
   additive Core v1 catalog entry targeted for specification 1.7.0. It does not
   declare that release. Reference compiler
   commit `1def5dde`; the rule does not depend on the `cross-module-imports`

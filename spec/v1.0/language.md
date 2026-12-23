@@ -977,7 +977,7 @@ documentation MUST NOT present these as complete:
 - **Closures / first-class functions**: **one form only**, the [closure binding](#bindings-and-assignment).
   The refusal of another closure does not have the code `E1105` yet.
   Function values and higher-order functions are future extensions (see
-  [Future Extensions](./future-extensions.md)); the compiler rejects fn-as-value use fail-loud. Since
+  [Future Extensions](./future-extensions.md)); the compiler rejects the name of a function as a value fail-loud. Since
   v0.10.3 a bare name of a function of the current module, or of a function-only
   standard-surface export, used as a value is refused with
   [`E2037`](./errors.md#e2037-function-name-used-as-a-value) (`1def5dde`, v0.10.3); see that
