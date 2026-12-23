@@ -1049,11 +1049,13 @@ with a payload in some variant have numbers by the same rules, and in this editi
 
 `pub` before an item makes the item visible outside its module (`ModuleItem`); an item without `pub` is visible only
 in its module. An item without `pub` takes part in no lookup of a name in another module: it hides no `pub` item of
-the same name there, and it makes none ambiguous. `pub` is a keyword, and it stands after the attributes of the item
-and before the word that starts a named item: a function, a `type`, a `struct`, an `enum`, a `const`, a `trait` or a
-module block (`pub fn f() -> i64 { 1 }`). There is no export list: `export` is a reserved word that no rule spells, so
-`export { f }` and `export f;` MUST be refused. `pub` stands only before a named item: `pub import a.b;` has no
-derivation and MUST be refused with `E1101`.
+the same name there, and it makes none ambiguous. An `impl` block has no name and takes no `pub`: its functions are
+methods of its type in every module, and [`E2702`](./errors.md#e2702-duplicate-impl) and
+[`E2705`](./errors.md#e2705-method-that-two-traits-give-to-one-type) count the blocks of all modules. `pub` is a
+keyword, and it stands after the attributes of the item and before the word that starts a named item: a function, a
+`type`, a `struct`, an `enum`, a `const`, a `trait` or a module block (`pub fn f() -> i64 { 1 }`). There is no export
+list: `export` is a reserved word that no rule spells, so `export { f }` and `export f;` MUST be refused. `pub` stands
+only before a named item: `pub import a.b;` has no derivation and MUST be refused with `E1101`.
 
 ### Module-qualified references
 

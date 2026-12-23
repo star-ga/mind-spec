@@ -600,8 +600,8 @@ Static traits are part of Core v1: a `trait` declares method signatures, `impl T
   and has the type `S` of `impl T for S`, whatever type the signature names there. A signature in a `trait` with no
   parameter, `trait T { fn get() -> i64; }`, MUST be refused at check time with
   [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way).
-- Trait implementations MUST be coherent: for any type and trait pair there MAY be at most one
-  implementation in scope.
+- Trait implementations MUST be coherent: for any type and trait pair there MUST be at most one implementation in the
+  program, whatever module holds it.
 - Two traits, or a trait and the [standard library](./stdlib.md), MUST NOT give one type a method of the same name: the
   later `impl`, not the call, MUST be refused at check time with
   [`E2705`](./errors.md#e2705-method-that-two-traits-give-to-one-type). Two blocks in two modules have no order, and the
@@ -616,9 +616,10 @@ Static traits are part of Core v1: a `trait` declares method signatures, `impl T
 - A method call gives a generic method its type arguments with `e.m::<A>(x)` (`MemberOperator`)
   *(not in Core v1)*.
 
-Trait resolution MUST respect lexical scoping. The reference
-implementation uses a Rust-level trait-based plugin architecture internally for backend selection;
-this is an implementation detail, not a MIND-language trait feature.
+The name of a trait in an `impl` block resolves as every other name does. A method call needs no trait in scope: the
+functions of an `impl` block are methods of its type in every module ([Visibility](./language.md#visibility)). The
+reference implementation uses a Rust-level trait-based plugin architecture internally for backend selection; this is
+an implementation detail, not a MIND-language trait feature.
 
 ## Differentiable types
 
