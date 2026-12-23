@@ -625,10 +625,10 @@ MUST be refused. Every other statement ends with its `;` ([Statement separators]
 **Reading rule.** Where a statement can start and the next token starts one of the six forms (`if`, `match`, `{`,
 `while`, `for` or `loop`), the form is read as a `BlockLikeStatement` and ends at its closing brace (for an `if` with
 `else`, the closing brace of its last block); what follows starts a new statement. This is a one-token rule of the
-parser ([Lookahead of the grammar](#lookahead-of-the-grammar)). A binary operator after that closing brace on the same
-line MUST be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch), because nothing takes the value of
-the form, also when the operator starts no expression: `if c { 1 } else { 2 } - x;` and
-`if c { 1 } else { 2 } + 3;`. On the next line it starts a new statement, such as `- 3;`. Two cases come before this
+parser ([Lookahead of the grammar](#lookahead-of-the-grammar)). An operator ([Tokens](./lexical.md#tokens)) after that closing
+brace on the same line MUST be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch), because nothing
+takes the value of the form, whether the operator starts an expression or not: `if c { 1 } else { 2 } - x;`,
+`if c { 1 } else { 2 } !x;` and `if c { 1 } else { 2 } + 3;`. On the next line it starts a new statement, such as `- 3;`. Two cases come before this
 rule:
 
 1. When the next token after that closing brace is `;`, the form and the `;` are an `ExpressionStatement`.
