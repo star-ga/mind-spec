@@ -177,7 +177,8 @@ returns 0.
 - **Kind.** A size is a value of the type `i64` that never changes: `N = 5;` MUST be refused at check time with
   [`E2402`](./errors.md#e2402-invalid-target-of-a-change). In the body it stands as a value (`N as f64`,
   `while i < N { }`) and as a dimension (`let t: Tensor<f64, [N]> = x;`, `zeros([N])`, `reshape(x, [N, 8])`). It is not
-  a constant expression: it is no length of an array type (`[i64; N]`) and no value of a `const`, and the slice
+  a constant expression: it is no length of an array type (`[i64; N]` is refused with
+  [`E2001`](./errors.md#e2001-type-mismatch)), and the slice
   `x[0:N]` MUST be refused with [`E3018`](./errors.md#e3018-slice-bound-or-stride-that-is-not-constant).
 - **Names.** A size MUST NOT have the name of a `const` of the module, of a parameter of the function, of another size
   of the list or of a binding in the body; the second declaration of the name MUST be refused at check time with
