@@ -619,7 +619,11 @@ MUST be refused. Every other statement ends with its `;` ([Statement separators]
 **Reading rule.** Where a statement can start and the next token starts one of the six forms (`if`, `match`, `{`,
 `while`, `for` or `loop`), the form is read as a `BlockLikeStatement` and ends at its closing brace (for an `if` with
 `else`, the closing brace of its last block); what follows starts a new statement. This is a one-token rule of the
-parser ([Lookahead of the grammar](#lookahead-of-the-grammar)). Two cases come before this rule:
+parser ([Lookahead of the grammar](#lookahead-of-the-grammar)). A binary operator after that closing brace on the same
+line MUST be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch), because nothing takes the value of
+the form, also when the operator starts no expression: `if c { 1 } else { 2 } - x;` and
+`if c { 1 } else { 2 } + 3;`. On the next line it starts a new statement, such as `- 3;`. Two cases come before this
+rule:
 
 1. When the next token after that closing brace is `;`, the form and the `;` are an `ExpressionStatement`.
    So `while c { };` is a program, and `if c { 1 } else { 2 };` discards the value of the `if`.
@@ -627,15 +631,15 @@ parser ([Lookahead of the grammar](#lookahead-of-the-grammar)). Two cases come b
    that block and gives the block its value: `fn f(c: bool) -> i64 { if c { 1 } else { 2 } }` returns 1 or 2.
 
 To use such a form as an operand at the start of a statement, the program writes parentheses:
-`(if c { 1 } else { 2 }) + x;`. Without them, `if c { 1 } else { 2 } - x;` is the statement
-`if c { 1 } else { 2 }` and then the statement `- x;`.
+`(if c { 1 } else { 2 }) + x;`. The diagnostic of an operator on the same line, as in
+`fn f(c: bool) -> i64 { if c { 1 } else { 2 } - 3 }`, MUST name the form with parentheses,
+`(if c { 1 } else { 2 }) - 3`.
 
 **Unit rule.** A `BlockLikeStatement` that is not the tail MUST have the type `unit`; otherwise the source
 MUST be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch). A value is discarded only by
 an `ExpressionStatement` with `;`. So `if c { 1 } else { 2 } return 0;` is refused, and
-`if c { 1 } else { 2 }; return 0;` is valid. For a form that a `-` follows, as in
-`fn f(c: bool) -> i64 { if c { 1 } else { 2 } - 3 }`, the diagnostic MUST name the form with parentheses,
-`(if c { 1 } else { 2 }) - 3`.
+`if c { 1 } else { 2 }; return 0;` is valid. The unit rule is not enforced yet: the reference implementation accepts
+the first of the two.
 
 ## Loop exits
 

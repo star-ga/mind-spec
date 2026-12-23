@@ -301,7 +301,8 @@ DeferStatement = "defer" , Block ;
 
 (* A block-like statement is one of the six forms if, match, block,   *)
 (* while, for and loop, standing as a statement with no ";" after it. *)
-(* It ends at its closing brace; what follows starts a new statement.  *)
+(* It ends at its closing brace; what follows starts a new statement,  *)
+(* but a binary operator on the same line is refused with E2001.       *)
 (* A ";" directly after that brace makes the form an                  *)
 (* ExpressionStatement, and a form that only the closing brace of the *)
 (* enclosing block follows is the tail Expression of that block. A    *)

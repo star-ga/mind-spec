@@ -100,7 +100,8 @@ MIND has no operator `:=`. The text `:=` is the two tokens `:` and `=`, no rule 
 puts `=` directly after `:`, and an implementation MUST refuse a source such as `x := 1;` with
 [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way).
 
-Whitespace and comments separate tokens but are otherwise discarded.
+Whitespace and comments separate tokens but are otherwise discarded; only the reading rule of
+[Block-like statements](./language.md#block-like-statements) sees a line end between two tokens.
 
 ### Identifiers
 
