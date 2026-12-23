@@ -305,8 +305,9 @@ messages when inference requires additional annotations.
 
 A context expects a type in each place that [Implicit change of a number type](#implicit-change-of-a-number-type)
 lists, and in these: every other argument whose parameter type is known, the other operand of a binary operator, the
-other bound of a `for` range, and the operand of a cast when the operand is a floating-point literal and the target
-type is a floating-point type (rule 5).
+other bound of a `for` range, another value of the same `if` or `match`, another element of the same array literal, and
+the operand of a cast when the operand is a floating-point literal and the target type is a floating-point type
+(rule 5).
 
 1. An integer literal takes the integer type that its context expects. With no expected type, it has the type
    `i64`: in `let a = 5;` the type of `a` is `i64`.
@@ -362,6 +363,11 @@ to `f64`, which holds every value), a floating-point type to an integer, and `f6
 `i64`, `let y: i32 = x;` is refused and `let y: i32 = x as i32;` is valid. An operator is not one of these places
 ([Operand and condition types](./language.md#operand-and-condition-types)), and a type that contains a number type does
 not change with it: a `Vec<i32>` is not a `Vec<i64>`.
+
+At every other place, such as a `let` with no type, two number types among the values that an `if` or a `match` can
+give, or among the elements of an array literal, MUST be refused at check time with
+[`E2001`](./errors.md#e2001-type-mismatch): `let y = if c { a } else { b };` and `[a, b]` with an `i32` `a` and an `i64`
+`b`. In `if c { a } else { 1 }` the 1 is an `i32` ([Type of a literal](#type-of-a-literal)).
 
 ### Struct literal bindings
 

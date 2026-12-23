@@ -376,6 +376,8 @@ with the narrower trigger holds.
   at every pattern site (`let (a, b, c) = (1, 2);`, DN-36); a block-like statement that is not the tail and whose type is not `unit`;
   a binary operator after the closing brace of a [block-like statement](./language.md#block-like-statements) on the same
   line (`if c { 1 } else { 2 } + 3;`);
+  two number types among the values of an `if` or a `match`, or among the elements of an array literal, where no type is
+  written ([Implicit change of a number type](./types.md#implicit-change-of-a-number-type));
   a `const` initializer that is not a constant expression; an array repeat `[v; n]` whose `v` is or holds a
   container or a struct value; a fixed-array literal with a wrong count of elements or with rows of different lengths; a
   record literal that leaves out a field of its struct or names one field twice; a record pattern that leaves out a field
