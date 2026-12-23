@@ -601,7 +601,8 @@ inside it, its pattern is a name with no `mut` and no type, and the parameter ha
 other closure bar, also in an inner block, as an argument, as a result or in an expression, MUST be refused with
 [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way). The capture has the type `bool` or an integer type whose
 values all fit `i64`; a capture of another type MUST be refused at check time with
-[`E2001`](./errors.md#e2001-type-mismatch). The parameter and the result can have any type. The capture takes the value
+[`E2001`](./errors.md#e2001-type-mismatch). The parameter and the result can have any type. The body has the
+result type of the closure, and a `return` in it ends the call of the closure. The capture takes the value
 that the name has when the `let` runs, and a later change of the name is not seen: after `let mut n: i64 = 5;`, this
 `let` and `n = 1;`, `f(3)` is 8. An assignment to the capture in the body MUST be refused at check time with
 [`E2402`](./errors.md#e2402-invalid-target-of-a-change). The name of a closure is no value: `let g = f;`, `h(f)`,
