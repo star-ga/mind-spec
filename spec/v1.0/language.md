@@ -536,7 +536,8 @@ nested, such as `let ((a, b), c) = ((1, 2), 3);`. `let mut p = e;` binds every n
 `let` of the same name is a new binding and not an assignment, so `let x = 1; let x = 2;` is valid.
 
 **Scope.** A binding of a `let` holds from the end of the statement to the end of its block, a binding of a `match` arm
-in the guard and the body of the arm, and a binding of a `for` in one pass of the loop. After that the outer name is
+in the guard and the body of the arm, and a binding of a `for` in one pass of the loop; the body of a closure sees only
+its capture of them. After that the outer name is
 seen again: `let x = 4; if c { let x = 90; } return x;` returns 4.
 
 Assignment is a statement and has no value: `p = e;` and `p op= e;` (`ExpressionStatement` with an
@@ -574,7 +575,9 @@ values all fit `i64`; a capture of another type MUST be refused at check time wi
 that the name has when the `let` runs, and a later change of the name is not seen: after `let mut n: i64 = 5;`, this
 `let` and `n = 1;`, `f(3)` is 8. An assignment to the capture in the body MUST be refused at check time with
 [`E2402`](./errors.md#e2402-invalid-target-of-a-change). The name of a closure is no value: `let g = f;`, `h(f)` and
-`return f;` MUST be refused at check time with [`E2037`](./errors.md#e2037-function-name-used-as-a-value).
+`return f;` MUST be refused at check time with [`E2037`](./errors.md#e2037-function-name-used-as-a-value). The body sees
+the parameter, the capture, its own bindings and the names of the module; another local name of the function MUST be
+refused at check time with [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner).
 
 **Statement types.** `e;` evaluates `e` and discards its value; only the tail expression of a block gives the block its
 value. A `push` as the tail of a block of the type `unit` is a statement
