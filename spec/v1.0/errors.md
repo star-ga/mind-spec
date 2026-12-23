@@ -376,8 +376,8 @@ with the narrower trigger holds.
 - **Also**: a condition, or an operand of `&&`, `||` or `!`, that is not a `bool` (`if 5 { }`, `true && 5`, `!5`); an
   operand of the type `unit` where the operator takes another type (`1 + ()`); a pattern that does not fit its value,
   at every pattern site (`let (a, b, c) = (1, 2);`, DN-36); a block-like statement that is not the tail and whose type is not `unit`;
-  an operator after the closing brace of a [block-like statement](./language.md#block-like-statements) on the same
-  line (`if c { 1 } else { 2 } + 3;`);
+  an operator, `(` or `[` after the closing brace of a [block-like statement](./language.md#block-like-statements) on
+  the same line (`if c { 1 } else { 2 } + 3;`, `if c { } (3);`);
   two number types among the values of an `if` or a `match`, or among the elements of an array literal, also at one
   place inside them, where no type is written ([Implicit change of a number type](./types.md#implicit-change-of-a-number-type));
   a `const` initializer that is not a constant expression; an array repeat `[v; n]` whose `v` is or holds a
