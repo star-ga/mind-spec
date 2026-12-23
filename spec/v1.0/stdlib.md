@@ -602,14 +602,13 @@ so this resolution is the default behaviour of a shipped `mindc`; building with
 
   A `Map<i64, i64>` value is a [container record](./memory.md#records-and-containers). Its capacity
   grows as the capacity of a `Vec` does. Signature:
-  `map_insert(m: Map<i64, i64>, key: i64, value: i64) -> Map<i64, i64>` (adds the pair
-  to the record of `m` in place and returns `m`). `map_insert` is currently insert-at-tail (append) semantics;
-  it does not yet update an existing key's value in place.
+  `map_insert(m: Map<i64, i64>, key: i64, value: i64) -> Map<i64, i64>` (changes the record of `m` in place and
+  returns `m`). A map holds one pair for one key: when `m` holds no pair with the key, `map_insert` adds the pair at the
+  end; when it holds one, that pair gets the new value and keeps its place in the order, and `map_len` stays the same.
 
-  > **Planned (not yet shipped).** Key removal, in-place key update, and an
-  > explicit free function — e.g. `map_remove`, an updating `map_insert`,
-  > `map_free` — are on the RFC 0005 roadmap but are **not** present in the
-  > reference implementation as of v0.10.0. The bucket-hash index (today the
+  > **Planned (not yet shipped).** Key removal and an explicit free function —
+  > e.g. `map_remove`, `map_free` — are on the RFC 0005 roadmap but are **not**
+  > present in the reference implementation as of v0.10.0. The bucket-hash index (today the
   > lookup is a deterministic linear scan over insertion order) lands once
   > `loop` codegen matures. A conforming implementation MAY ship these, but
   > MUST NOT present them as part of the current shipped surface.
