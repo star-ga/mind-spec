@@ -500,6 +500,13 @@ The four print functions write these bytes. The trailing newline of `println` an
 | an infinity | `inf` or `-inf` |
 | a NaN | `NaN`, for every NaN |
 
+The text of a finite floating-point value has no exponent and at least one digit on each side of the `.`: `1000.0`,
+`0.0000001`. It has the fewest significant digits that read back to the same bits; of two such texts it is the one
+nearer to the value, and of two that are as near the one whose last digit is even. `debug` writes a LF, CR, TAB, NUL,
+`\` or `"` of a `String` as `\n`, `\r`, `\t`, `\0`, `\\` or `\"`, every other
+[forbidden code point](./lexical.md#source-text) as `\u{HEX}` with upper-case digits and no leading zero, and every
+other character as it is.
+
 ## Pure-MIND standard surface (RFC 0005, normative)
 
 > **Status:** stable (mind-spec v1.0, ratified by mindc 0.4.2).
