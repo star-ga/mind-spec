@@ -524,8 +524,6 @@ with the narrower trigger holds.
 
 ### E2032: Unsupported slice call ABI
 
-- **Implementation status**: implemented in the reference compiler v0.10.3; see the
-  [slice call boundary](./types.md#slice-call-implementation-boundary).
 - **Trigger**: a slice of an element type that the implementation does not
   support (the language allows each element type), a call argument for a slice
   parameter without proven compatible dynamic-array provenance (`f(6)` for a parameter `Vec<i64>` is
@@ -639,7 +637,6 @@ exclusivity analysis; those guarantees remain future work.
 
 ### E2300: Collection mutation in expression position
 
-- **Implementation status**: implemented in the reference compiler v0.10.3.
 - **Trigger**: a `push` on a container that stands neither as a statement nor in the update
   `xs = xs.push(value)` of the same place: a nested expression, a call argument, the receiver of another call
   (`xs.push(1).push(2);` has this one code, for the inner push), a condition, a match
