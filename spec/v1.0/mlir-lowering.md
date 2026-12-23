@@ -90,6 +90,8 @@ that ships with the public compiler. The rules cover only the stable, publicly i
   order and canonical operand ordering rules.
 - The textual form is stable **within a compiler release**. Future releases MAY evolve op selections
   or attributes but MUST preserve semantics for the defined Core v1 operations.
+- A check that fails at run time, and a call of `panic` or `unreachable`, ends the program with the
+  [defined stop](./memory.md#the-defined-stop) and its exit status, as on every other backend.
 - **Reference build driver and library-routine names (informative).** When the reference build driver
   compiles emitted MLIR into an object, a shared library or an executable through the external LLVM
   toolchain, it marks every `func.func` definition with the passthrough attribute `"nobuiltin"`: it

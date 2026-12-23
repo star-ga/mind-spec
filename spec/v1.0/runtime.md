@@ -97,6 +97,8 @@ this specification. Implementations MAY optimise freely provided they preserve t
 - **Backend selection errors**: runtimes MUST surface structured errors when a requested backend
   target (e.g. `BackendTarget::Gpu`) is unavailable or feature-gated, and MUST apply the stable
   error semantics described above for the GPU profile.
+- **Defined stop**: on every backend target a program ends at the [defined stop](./memory.md#the-defined-stop) with the
+  same exit status.
 
 ## Distributed execution
 

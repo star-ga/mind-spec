@@ -37,6 +37,9 @@ A Core v1 source writes a gradient with the function attribute `#[grad(g, p1, ..
 - The value of `g` is the reverse-mode gradient that this chapter defines over the Core IR of `f`. `g` is a function
   of the IR with a fixed signature, so its result is bit-identical on every backend by the same rule as every other
   function.
+- A call of a user function in `f` is replaced by the body of that function, so the gradient goes through the call. An
+  implementation that does not provide this MUST refuse the source at check time with
+  [`E5001`](./errors.md#e5001-unsupported-operation).
 
 An attribute that breaks one of these rules MUST be refused at check time.
 
@@ -173,6 +176,12 @@ provide complete mathematical formulations for each Core v1 operation.
   - Gradient: ∇\_x L = (1/N) · ExpandToOriginalShape(∇\_y L, shape(x), axes, keepdims)
   - Same expansion as Sum, but scaled by reciprocal of reduced element count
 
+- **`prod: y = prod(x, axes, keepdims)`** (a library function, [Reductions](./stdlib.md#reductions))
+  - Forward: y = ∏\_{i ∈ axes} x\_i
+  - Local derivative: ∂y/∂x\_j is the product of the other elements x\_i with i ≠ j, and not the quotient y / x\_j, so
+    it is right when an element is 0
+  - Gradient: ∇\_x L = ExpandToOriginalShape(∇\_y L, shape(x), axes, keepdims) ⊙ ∂y/∂x
+
 ### Shape manipulation
 
 - **`Reshape: y = Reshape(x, new_shape)`**
@@ -236,7 +245,8 @@ provide complete mathematical formulations for each Core v1 operation.
     - If batch dimensions were broadcast, reduce gradient appropriately
 
 - **`Conv2d: y = Conv2d(input, filter, strides, padding)`**
-  - Forward: 2D convolution NHWC format
+  - Forward: 2D convolution NHWC format, with a filter that is not flipped
+    ([Linear and tensor algebra](./ir.md#linear-and-tensor-algebra))
   - Gradient for `input`:
     - ∇\_{input} L = Conv2dBackwardInput(∇\_y L, filter, input\_shape, strides, padding)
     - Convolves gradient with flipped filter to distribute gradients back to input positions
@@ -247,7 +257,7 @@ provide complete mathematical formulations for each Core v1 operation.
 
 ### Activation and elementwise unary operations
 
-- **`Relu: y = Relu(x) = max(0, x)`**
+- **`Relu: y = Relu(x)`**
   - Forward: `y[i] = x[i] if x[i] > 0 else 0`
   - Local derivative: ∂y/∂x = 1 if x > 0 else 0 (the value at x = 0 is 0)
   - Gradient: ∇\_x L = ∇\_y L ⊙ (x > 0)
@@ -272,12 +282,16 @@ provide complete mathematical formulations for each Core v1 operation.
 
 ### Unsupported operations
 
-The following operations trigger `AutodiffError::UnsupportedOp` (E5001):
+The following operations trigger `AutodiffError::UnsupportedOp`, and the source MUST be refused at check time with
+[`E5001`](./errors.md#e5001-unsupported-operation):
 
 - **`Div`**: Division autodiff is NOT implemented. Use `Mul` with reciprocal if differentiable division
   is required.
 
-Any other instruction not listed above MUST also trigger `AutodiffError::UnsupportedOp`. Implementations
+Any other instruction not listed above MUST also trigger `AutodiffError::UnsupportedOp`. A library function is
+differentiable when this chapter has its rule or its entry in the [Standard Library](./stdlib.md) gives its derivative,
+as for `sigmoid`; every other library function MUST be refused in the same way. An implementation that does not provide
+a gradient that this specification gives MUST refuse it in the same way. Implementations
 extending Core v1 with additional operations MUST document their derivative rules or explicitly mark
 them as non-differentiable.
 
