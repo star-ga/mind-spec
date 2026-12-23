@@ -381,12 +381,13 @@ These functions map directly to IR operations from ir.md#shape-manipulation:
 ### Reductions
 
 - **`sum(input: Tensor<T>, axes: [i64] = all, keepdims: bool = false) -> Tensor<T>`**
-  - Semantics: ir.md#reductions Sum; gives 0 over an [empty axis](./ir.md#empty-axes)
+  - Semantics: ir.md#reductions Sum, in the [order of a sum](./ir.md#order-of-a-sum); gives 0 over an
+    [empty axis](./ir.md#empty-axes)
   - Default: sum over all axes (produces scalar)
   - With axes: sum over specified axes
 
 - **`mean(input: Tensor<T>, axes: [i64] = all, keepdims: bool = false) -> Tensor<T>`**
-  - Semantics: ir.md#reductions Mean
+  - Semantics: ir.md#reductions Mean, in the [order of a sum](./ir.md#order-of-a-sum)
   - Divides by product of reduced dimension extents; no value over an [empty axis](./ir.md#empty-axes)
 
 - **`max(input: Tensor<T>, axes: [i64] = all, keepdims: bool = false) -> Tensor<T>`**
@@ -407,7 +408,7 @@ These functions map directly to IR operations from ir.md#shape-manipulation:
 ### Linear algebra
 
 - **`dot(lhs: Tensor<T>, rhs: Tensor<T>) -> Tensor<T>`**
-  - Semantics: ir.md#linear-and-tensor-algebra Dot
+  - Semantics: ir.md#linear-and-tensor-algebra Dot, with a rank-1 operand in the [order of a sum](./ir.md#order-of-a-sum)
   - Supports all rank combinations from ir.md
 
 - **`matmul(lhs: Tensor<T>, rhs: Tensor<T>) -> Tensor<T>`**
@@ -436,7 +437,7 @@ These functions map directly to IR operations from ir.md#shape-manipulation:
   - Output range: (0, 1)
 
 - **`softmax(input: Tensor<T>, axis: i64 = -1) -> Tensor<T>`**
-  - Softmax function: softmax(x)ᵢ = exp(xᵢ) / Σⱼ exp(xⱼ)
+  - Softmax function: softmax(x)ᵢ = exp(xᵢ) / Σⱼ exp(xⱼ), where Σ has the [order of a sum](./ir.md#order-of-a-sum)
   - Normalizes to probability distribution (sums to 1 along axis)
   - Differentiable: Jacobian computed via ∂softmax/∂x = diag(softmax) - softmax ⊗ softmax
 
@@ -908,8 +909,9 @@ Conforming implementations MUST:
 3. **Report errors consistently**: Use error codes from errors.md where applicable
 4. **Preserve determinism**: Same inputs MUST produce same outputs for a program that keeps the address rules of
    [Address validity](./memory.md#address-validity). Scalar IEEE-754 arithmetic (+ − × ÷ √) and integer/Q16.16
-   operations are **bit-exact** (zero tolerance) on the strict path; the numeric-tolerance allowance below applies only
-   to transcendental functions and vector/SIMD reductions, whose cross-substrate bit-identity is on the roadmap.
+   operations are **bit-exact** (zero tolerance) on the strict path, and so are `sum`, `mean`, `dot`, `matmul` and
+   `conv2d` ([Order of a sum](./ir.md#order-of-a-sum)); the numeric-tolerance allowance below applies only to `prod` and
+   to transcendental functions, whose cross-substrate bit-identity is on the roadmap.
 5. **Document extensions**: Any additional functions MUST be clearly marked as extensions
 
 Implementations MAY:
@@ -920,15 +922,16 @@ Implementations MAY:
 
 ## Numeric precision
 
-The tolerances below bound **transcendental functions** (`sin`, `exp`, `log`, …) and
-**vector/SIMD reductions**, where a correctly-rounded / canonical-reduction
-implementation is on the roadmap. **Scalar** IEEE-754 arithmetic (+ − × ÷ √) is
+The tolerances below bound `prod` and the **transcendental functions** (`sin`, `exp`, `log`, …), where a
+correctly-rounded implementation is on the roadmap. **Scalar** IEEE-754 arithmetic (+ − × ÷ √) is
 correctly-rounded and **bit-exact** (zero tolerance) on the strict no-FMA path —
 run-to-run bit-identical and verified byte-identical across x86_64 + ARM64 on real hardware (CPU measured). GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026).
 
 - **Scalar + − × ÷ √ (`f32`/`f64`)**: bit-exact (0 tolerance) on the strict path
-- **f32 transcendental / vector-reduction operations**: Error MUST be within 1e-6 relative tolerance or 1e-9 absolute
-- **f64 transcendental / vector-reduction operations**: Error MUST be within 1e-12 relative tolerance or 1e-15 absolute
+- **`sum`, `mean`, `dot`, `matmul`, `conv2d` (`f32`/`f64`)**: bit-exact (0 tolerance), in the order
+  that [Core IR](./ir.md#order-of-a-sum) gives
+- **f32 `prod` and transcendental operations**: Error MUST be within 1e-6 relative tolerance or 1e-9 absolute
+- **f64 `prod` and transcendental operations**: Error MUST be within 1e-12 relative tolerance or 1e-15 absolute
 - **Value of a floating-point operation**: within these tolerances, each operation gives the value of IEEE 754, NaN and
   the infinities included: `1.0 / abs(-0.0)` is infinity, and `atan2(-0.0, -1.0)` is -π. The exceptions are the order
   of [`min` and `max`](#basic-arithmetic), the bits of a NaN ([Canonical NaN](./types.md#canonical-nan)), and what this
@@ -939,7 +942,7 @@ run-to-run bit-identical and verified byte-identical across x86_64 + ARM64 on re
     literals only is refused ([Type of a literal](./types.md#type-of-a-literal))
   - A division or a remainder by zero makes the [defined stop](./memory.md#the-defined-stop)
 
-Implementation evidence (informative): the reference implementation's fixed-order strict `f32` dot (length 4093) and 64×64 matrix-vector kernels carry committed output hashes that are identical for x86_64 AVX2 and ARM64 NEON (RFC 0015 section 5A.3, `c8efcf9a`); this covers those fixtures only and does not remove the tolerance allowance above for other vector reductions or transcendental functions. GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026); that result is for one program, not for these kernels.
+Implementation evidence (informative): the reference implementation's fixed-order strict `f32` dot (length 4093) and 64×64 matrix-vector kernels carry committed output hashes that are identical for x86_64 AVX2 and ARM64 NEON (RFC 0015 section 5A.3, `c8efcf9a`); this covers those fixtures only. GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026); that result is for one program, not for these kernels.
 
 ## Versioning
 

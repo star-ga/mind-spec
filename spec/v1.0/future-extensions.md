@@ -159,7 +159,7 @@ BCI and neuroscience applications have stricter determinism requirements than ty
 
 1. **Bitwise reproducibility** (target for this profile): Same input data produces identical decoder outputs across:
    - Compiler versions (MIND 1.x series)
-   - Hardware targets — bit-identical today for the integer / Q16.16 fixed-point path on the proven CPU substrate set (x86 and ARM); scalar IEEE-754 `f64`/`f32` runs on the strict no-FMA path run-to-run bit-identical and verified byte-identical on x86_64 + ARM64 hardware (CPU measured); GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026); RISC-V coverage and full `f32`/`f64` **vector-reduction** bitwise reproducibility are roadmap targets for this profile
+   - Hardware targets — bit-identical today for the integer / Q16.16 fixed-point path on the proven CPU substrate set (x86 and ARM); scalar IEEE-754 `f64`/`f32` runs on the strict no-FMA path run-to-run bit-identical and verified byte-identical on x86_64 + ARM64 hardware (CPU measured); GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026); each `f32`/`f64` sum that [Order of a sum](./ir.md#order-of-a-sum) names MUST have one order on every target; RISC-V coverage is a roadmap target for this profile
    - Runtime configurations (single-threaded, multi-threaded with same seed)
 
 2. **Regulatory compliance**: FDA Class III medical devices require:
@@ -172,7 +172,7 @@ BCI and neuroscience applications have stricter determinism requirements than ty
    - Verification against reported metrics (no floating-point drift across platforms)
 
 **Proposed guarantee**:
-> MIND Core v1 with `--deterministic` flag guarantees bitwise-identical IR, MLIR, and LLVM output for identical source and compiler version. Scalar IEEE-754 `f32`/`f64` arithmetic (+ − × ÷ √) on the strict no-FMA path is bit-exact (0 ULP) and run-to-run bit-identical; the 1-ULP allowance applies to transcendental functions and vector reductions, whose canonical/correctly-rounded implementations are on the roadmap.
+> MIND Core v1 with `--deterministic` flag guarantees bitwise-identical IR, MLIR, and LLVM output for identical source and compiler version. Scalar IEEE-754 `f32`/`f64` arithmetic (+ − × ÷ √) on the strict no-FMA path is bit-exact (0 ULP) and run-to-run bit-identical; the 1-ULP allowance applies to transcendental functions, whose correctly-rounded implementations are on the roadmap.
 
 #### 5. Integration with Existing Features
 

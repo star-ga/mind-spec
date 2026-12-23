@@ -176,7 +176,7 @@ provide complete mathematical formulations for each Core v1 operation.
   - Implementation: uses `ExpandDims` if keepdims=false, then broadcasts gradient to input shape
 
 - **`Mean: y = Mean(x, axes, keepdims)`**
-  - Forward: y = (1/N) Σ\_{i ∈ axes} x\_i where N = ∏\_{axis ∈ axes} shape(x)\[axis\]
+  - Forward: y = (Σ\_{i ∈ axes} x\_i) / N where N = ∏\_{axis ∈ axes} shape(x)\[axis\]
   - Local derivative: ∂y/∂x\_j = 1/N for all j
   - Gradient: ∇\_x L = (1/N) · ExpandToOriginalShape(∇\_y L, shape(x), axes, keepdims)
   - Same expansion as Sum, but scaled by reciprocal of reduced element count

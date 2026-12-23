@@ -54,7 +54,8 @@ Runtimes that implement the **GPU profile** MUST, in addition:
 
 - Support at least one GPU device (or device group) and expose a `Gpu` backend target.
 - Preserve Core v1 determinism guarantees for a given module and input set, modulo implementation
-  limits documented by the runtime.
+  limits documented by the runtime. No such limit changes the [order of a sum](./ir.md#order-of-a-sum) or a
+  [bit-exact](./stdlib.md#numeric-precision) result.
 - Report unsupported or unavailable GPU backends via a **stable error surface**:
   - If the selected GPU backend is not compiled in or not available at runtime, a
     backend-selection error MUST be reported and execution MUST NOT proceed.

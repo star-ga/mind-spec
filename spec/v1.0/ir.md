@@ -180,6 +180,7 @@ steps, whose length is not the rank, and a list of strides whose length is not 2
     - Negative axis indices are supported: `-1` refers to the last axis, `-2` to second-to-last, etc.
       Internally normalized via `axis = axis + rank` when `axis < 0`
   - **Empty axis**: the sum is 0 ([Empty axes](#empty-axes))
+  - **Order** of a floating-point sum: [Order of a sum](#order-of-a-sum)
 - **`Mean(input, axes: [i32], keepdims: bool) -> ValueId`**
   - Computes the arithmetic mean of tensor elements along specified axes.
   - **Shape rules**: same as `Sum` (see above)
@@ -189,6 +190,7 @@ steps, whose length is not the rank, and a list of strides whose length is not 2
     - NOT by the count of axes
     - Example: `Mean([2, 3, 4], axes=[1,2]) divides by 3*4=12`
     - An integer `Mean` divides the sum as an integer `Div` does, toward zero
+  - **Order**: same as `Sum`, then one division ([Order of a sum](#order-of-a-sum))
   - **Verification**: same as `Sum`
   - **Empty axis**: no value ([Empty axes](#empty-axes))
 
@@ -199,6 +201,41 @@ An axis of extent 0 that a reduction reduces is an **empty axis**. Over an empty
 functions `mean`, `max` and `min` ([Reductions](./stdlib.md#reductions)) have no value over an empty axis: such a
 reduction MUST be refused at check time with [`E3004`](./errors.md#e3004-invalid-axis) when the type gives the shape of
 the input, and makes the [defined stop](./memory.md#the-defined-stop) at run time otherwise.
+
+#### Order of a sum
+
+A floating-point addition rounds, so the order of the additions decides the value. `Sum`, the sum in `Mean`, a `Dot`
+with a rank-1 operand and the sum in the library function `softmax`
+([Activation functions](./stdlib.md#activation-functions)) MUST give the value of this order, on every target. It holds
+for each position of the result alone, over the elements that are reduced to this position, in row-major order of their
+indices (the last axis changes fastest); the elements of a `Dot` are the products, in ascending order of the contracted
+index.
+
+1. **Blocks.** The elements are cut, from the first on, into blocks of 4096; the last block has the 1 to 4096 elements
+   that are left.
+2. **Lanes.** The first `8 * q` elements of a block of `m` elements, with `q = floor(m / 8)`, go to 8 lanes. Lane `k`,
+   from 0 to 7, starts with +0.0 and adds the elements `k`, `8 + k`, `16 + k` and so on, in this order.
+3. **Block sum.** The block sum starts with lane 0, adds the lanes 1 to 7 in this order, and then the elements of the
+   block from `8 * q` on in their order.
+4. **Join.** The sum of one block is its block sum. The sum of `b` blocks, with `b` above 1, is the sum of the first
+   `p` blocks plus the sum of the other `b - p` blocks, where `p` is the largest power of two below `b`; both sums
+   follow this step.
+
+The sum of no elements is +0.0. Each product and each addition is rounded to the dtype, to nearest, ties to even, with
+no wider type and no fused multiply-add. A floating-point `Mean` then divides once by the count of the elements,
+converted to the dtype as `as` converts it ([Casts](./language.md#casts)).
+
+A sum is never -0.0: the sum of elements that are all -0.0 is +0.0. Up to 15 elements the sum is that of a loop that
+starts with 0.0 and adds the elements from left to right. An integer sum wraps, so every order gives the same value.
+
+Two examples on `f32`:
+
+- 16 elements, `x[0]` is 16777216.0, `x[8]` is -16777216.0, and the others are 1.0: lane 0 is 0.0, the other lanes are
+  2.0, and the sum is 14.0. From left to right it is 7.0.
+- 12289 elements, `x[0]` is 16777216.0, `x[4096]`, `x[8192]` and `x[12288]` are 1.0, and the others are 0.0: the sum is
+  `(16777216.0 + 1.0) + (1.0 + 1.0)`, which is 16777218.0. From left to right it is 16777216.0.
+
+**Implementation status (informative).** The order in the reference implementation has not been measured.
 
 ### Shape manipulation
 
@@ -320,6 +357,7 @@ makes the defined stop, whose diagnostic names `E3006`.
     - Rank-2 × Rank-1: \[m, n\] · \[n\] → \[m\] (matrix-vector product)
     - Rank-1 × Rank-2: \[m\] · \[m, n\] → \[n\] (vector-matrix product)
     - Rank-2 × Rank-2: delegates to MatMul
+  - **Order** with a rank-1 operand: [Order of a sum](#order-of-a-sum)
   - **Dtype rules**: both operands MUST have the same dtype; output has the same dtype.
   - **Verification**: inner dimensions MUST match; mismatches are verification failures.
 - **`MatMul(lhs, rhs) -> ValueId`**
@@ -329,6 +367,8 @@ makes the defined stop, whose diagnostic names `E3006`.
     - `lhs: [...batch_lhs, M, K]`
     - `rhs: [...batch_rhs, K, N]`
     - `output: [...Broadcast(batch_lhs, batch_rhs), M, N]`
+  - **Order**: each output element starts with +0.0 and adds its products from left to right, in ascending order of the
+    index on K, with the rounding of [Order of a sum](#order-of-a-sum)
   - **Dtype rules**: both operands MUST have the same dtype; output has the same dtype.
   - **Verification**:
     - Both inputs MUST have rank ≥ 2
@@ -352,6 +392,7 @@ makes the defined stop, whose diagnostic names `E3006`.
   - **Semantics**: the filter is not flipped. `output[n, i, j, c]` is the sum over all `h`, `w` and `k` of
     `input[n, i * stride_h + h - pad_top, j * stride_w + w - pad_left, k] * filter[h, w, k, c]`, where a position
     outside the input counts as 0. The image `[1, 2, 3]` of height 1 and the filter `[2, 5]` give `[12, 19]`.
+    Each output element adds its products as `MatMul` does, in row-major order of `[h, w, k]`.
     - `Valid` padding: `pad_top` and `pad_left` are 0
     - `Same` padding: the padding of the height is `max(0, (H_out - 1) * stride_h + H_k - H_in)`, and `pad_top` is half
       of it, rounded down, so an odd pad goes to the end (the bottom, and for the width the right); `pad_left` follows

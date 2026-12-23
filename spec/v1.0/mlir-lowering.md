@@ -70,19 +70,23 @@ that ships with the public compiler. The rules cover only the stable, publicly i
 - `MatMul` lowers to `linalg.matmul` in **destination-passing style**:
   - A `tensor.empty` destination is created with the inferred result shape.
   - The destination is passed via `outs` and the filled tensor is the operation result.
+- Every later lowering MUST keep the order and the rounding of [`MatMul`](./ir.md#linear-and-tensor-algebra), with no
+  fused multiply-add. A `Dot` with a rank-1 operand keeps the [order of a sum](./ir.md#order-of-a-sum) in the same way.
 
 ### Convolution
 
 - `Conv2d` lowers to `linalg.conv_2d_nhwc_hwcf` with **NHWC** input and **HWCF** filter.
 - Destination-passing mirrors matmul: allocate with `tensor.empty`, feed through `outs`.
 - Verification ensures input and filter channels match before lowering.
+- Every later lowering MUST keep the order and the rounding of [`Conv2d`](./ir.md#linear-and-tensor-algebra), with no
+  fused multiply-add.
 
 ### Elementwise and reductions
 
 - Elementwise `BinOp` instructions lower to MLIR arithmetic ops on broadcasted tensors using MLIR
   canonical broadcasting utilities.
-- `Sum` and `Mean` lower to reduction patterns that preserve `keepdims` semantics; `Mean` divides by
-  the reduced element count explicitly.
+- `Sum` and `Mean` lower to reduction patterns that preserve `keepdims` semantics and the
+  [order of a sum](./ir.md#order-of-a-sum); `Mean` divides by the reduced element count explicitly.
 
 ## Determinism and stability
 
