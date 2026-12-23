@@ -207,7 +207,8 @@ Dimension = [ "-" ] , IntegerLiteral | Identifier ;
 TupleType = "(" , Type , "," , [ TypeList ] , ")" ;
 TypeList = Type , { "," , Type } , [ "," ] ;
 
-(* The length of an array is an integer literal or a const name. *)
+(* The length of an array is an integer literal or the name of a const *)
+(* of type i64.                                                        *)
 ArrayType = "[" , Type , ";" , ArrayLength , "]" ;
 ArrayLength = IntegerLiteral | Identifier ;
 
@@ -492,9 +493,9 @@ ParenExpression = "(" , [ Expression , [ "," , [ ExpressionList ] ] ] , ")" ;
 ExpressionList = Expression , { "," , Expression } , [ "," ] ;
 
 (* `[a, b]` lists the elements; `[v; n]` holds n copies of one         *)
-(* evaluation of v, with n an integer literal or a const name; v is and *)
-(* holds no container and no struct value (types.md, "Fixed-array       *)
-(* literal cardinality").                                               *)
+(* evaluation of v, with n an integer literal or the name of a const   *)
+(* of type i64; v is and holds no container and no struct value        *)
+(* (types.md, "Fixed-array literal cardinality").                      *)
 ArrayExpression = "[" , [ Expression , ( ";" , ArrayLength | { "," , Expression } , [ "," ] ) ] , "]" ;
 
 (* "tensor" directly followed by "(" is always the constructor. *)

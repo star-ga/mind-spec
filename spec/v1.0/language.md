@@ -956,11 +956,12 @@ payload list may end with `,`.
 
 A **constant expression** is a literal, the name of a constant, a variant with no payload, or one of these forms made
 of constant expressions only: a unary operator, a binary operator, a cast, parentheses around one, an array literal, a
-tuple, a record literal, a field of a record and a place of a tuple. Every other form is none, such as an index, an
-`if`, a `match`, a block and a call. Its value is the one that the same expression has in the body of a function, and
-it is computed at check time. Where the source needs a constant expression, one whose evaluation divides an integer by
-zero, with `/` or `%`, has no value and MUST be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch):
-`const A: i64 = 7 / 0;` is refused, also when nothing uses `A`.
+repeat form `[v; n]`, a tuple, a record literal, a field of a record and a place of a tuple. Every other form is none,
+such as an index, an `if`, a `match`, a block and a call. Its value is the one that the same expression has in the
+body of a function, and it is computed at check time. Where the source needs a constant expression, one that has no
+other fault and whose evaluation divides an integer by zero (`/`, `%`, `./` or `.%`) has no value and MUST be refused
+at check time with [`E2001`](./errors.md#e2001-type-mismatch): `const A: i64 = 7 / 0;` is refused, also when nothing
+uses `A`, and `const Z: [i64; 4] = [0; 4];` is valid.
 
 The initializer of a `const` is a constant expression: `const K: i64 = f();`, `const K: i64 = [4, 5][0];` and
 `const K: i64 = if true { 4 } else { 5 };` MUST be refused at check time with `E2001`, and with
