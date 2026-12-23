@@ -303,7 +303,8 @@ messages when inference requires additional annotations.
 ### Type of a literal
 
 A context expects a type in each place that [Implicit change of a number type](#implicit-change-of-a-number-type)
-lists, and in these: every other argument whose parameter type is known, the other operand of a binary operator, the
+lists, and in these: every other argument whose parameter type is known, another
+argument for the same type parameter (`max(x, 0.0)`), the other operand of a binary operator, the
 other bound of a `for` range, another value of the same `if` or `match` and another element of the same array literal,
 also at one place inside them, and the operand of a cast when the operand is a floating-point literal and the target
 type is a floating-point type (rule 5). When both operands of an arithmetic or a bit operator are literals or are made
