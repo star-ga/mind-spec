@@ -638,7 +638,7 @@ nothing takes the value of the form, whether the operator starts an expression o
    that block and gives the block its value: `fn f(c: bool) -> i64 { if c { 1 } else { 2 } }` returns 1 or 2.
 
 To use such a form as an operand at the start of a statement, the program writes parentheses:
-`(if c { 1 } else { 2 }) + x;`. The diagnostic of an operator on the same line, as in
+`(if c { 1 } else { 2 }) + x;`. The diagnostic of a binary operator on the same line, as in
 `fn f(c: bool) -> i64 { if c { 1 } else { 2 } - 3 }`, MUST name the form with parentheses,
 `(if c { 1 } else { 2 }) - 3`.
 
