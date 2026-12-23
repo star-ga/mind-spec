@@ -69,9 +69,10 @@ and a `TypeArgument` is a type or a `Shape`.
   [`E3013`](./errors.md#e3013-unknown-dimension-name). `?` is not a dimension and MUST be refused with
   [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way). A negative dimension is refused with
   [`E3006`](./errors.md#e3006-negative-dimension).
-- **Size.** Each dimension, and the count of elements of the shape (the product of its dimensions), MUST be at most
-  2^63 - 1; a larger one MUST be refused at check time with [`E3012`](./errors.md#e3012-shape-too-large). A tensor that
-  is made at run time with a size in bytes above 2^63 - 1 makes the [defined stop](./memory.md#the-defined-stop).
+- **Size.** Each dimension, the count of elements of the shape (the product of its dimensions) and the size of the
+  tensor in bytes MUST be at most 2^63 - 1. A larger one MUST be refused with
+  [`E3012`](./errors.md#e3012-shape-too-large) when the shape is known at check time; a shape that is known only at run
+  time makes the [defined stop](./memory.md#the-defined-stop) with [`E6004`](./errors.md#e6004-allocation-failure).
 - **Rank 0.** `Tensor<D, []>` is the type `D`: a rank-0 tensor and a scalar of the dtype `D` are one type.
 
 ```mind

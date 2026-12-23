@@ -1068,7 +1068,8 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 - **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E3011`.
 
 ### E3012: Shape too large
-- **Trigger**: a dimension, or the count of elements of a shape, above 2^63 - 1
+- **Trigger**: a dimension, the count of elements of a shape, or the size in bytes of its tensor, above 2^63 - 1, when
+  the shape is known at check time; a shape that is known only at run time is [`E6004`](#e6004-allocation-failure)
   ([The tensor type](./shapes.md#the-tensor-type))
 - **Required context**: the shape and its location
 - **Example**: `E3012: the shape [9223372036854775808] is larger than 2^63 - 1 at line 1, column 21`
@@ -1241,7 +1242,9 @@ E6xxx errors occur during backend execution or while producing a runnable artifa
 - **Example**: `E6003: Operation 'Conv2d' not supported on backend 'Cpu'`
 
 ### E6004: Allocation failure
-- **Trigger**: Failed to allocate tensor (out of memory, size too large)
+- **Trigger**: Failed to allocate tensor (out of memory, size too large); a shape that is known only at run time and is
+  larger than [The tensor type](./shapes.md#the-tensor-type) allows makes the
+  [defined stop](./memory.md#the-defined-stop) with this code
 - **Required context**: requested shape/dtype, backend, available memory (if applicable)
 - **Example**: `E6004: Failed to allocate tensor [10000, 10000, f32] on Gpu: out of memory`
 
