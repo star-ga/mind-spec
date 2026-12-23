@@ -526,11 +526,11 @@ with the narrower trigger holds.
 
 - **Trigger**: a slice of an element type that the implementation does not
   support (the language allows each element type), a call argument for a slice
-  parameter without proven compatible dynamic-array provenance (`f(6)` for a parameter `Vec<i64>` is
+  parameter that is not proven to be compatible (`f(6)` for a parameter `Vec<i64>` is
   [`E2001`](#e2001-type-mismatch), and a slice with too few rights is
-  [`E2033`](#e2033-borrowed-slice-capability-violation)), or a slice/array result that is not
+  [`E2033`](#e2033-borrowed-slice-capability-violation)), or a slice or `Vec<T>` result that is not
   proven on every required path, or the scalar result of `set` assigned back
-  to an owned array (`xs = xs.set(index, value)`, see the
+  to a `Vec<T>` (`xs = xs.set(index, value)`, see the
   [slice call boundary](./types.md#slice-call-implementation-boundary)).
   Explicit slice-typed local bindings are also outside the current lowering
   boundary.
@@ -590,8 +590,8 @@ exclusivity analysis; those guarantees remain future work.
   check only in builds with the `std-surface` feature, which is a default
   feature. An indexed destination whose array, fixed-array or slice type the
   checker cannot establish is not checked, and the check runs only inside
-  function bodies. Struct-field arrays and parameters typed as a fixed array,
-  `array<T>` or a slice are checked; a local `let` fixed-array binding
+  function bodies. Struct-field arrays and parameters typed as a fixed array
+  or a slice are checked; a local `let` fixed-array binding
   initialised from an array literal (for example
   `let xs: [u8; 4] = [0, 0, 0, 0]`) is not recorded, so a store into it is not
   checked. The compiler controls `fixed_array_narrow_assignment_types` and
@@ -644,7 +644,7 @@ exclusivity analysis; those guarantees remain future work.
   ([Changing a container](./memory.md#changing-a-container)). A push that is the tail of a block of the type `unit`
   is a statement. The arguments of an allowed push are still
   checked for nested violations. Separate result-type rules still apply, so assigning the
-  scalar result of `set` back to an array is `E2032`.
+  scalar result of `set` back to a `Vec<T>` is `E2032`.
 - **Required context**: the mutating call, its collection receiver, a source span, and guidance to write the push as a
   statement or as the update of the same place. The decision is type-aware, so an equally named user-defined method on a
   non-collection receiver is not refused.

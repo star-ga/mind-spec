@@ -512,8 +512,8 @@ transfers, including `break` and `continue` paths.
 
 The compiler MUST refuse an unproven or incompatible call-boundary layout
 with `E2032` before artifact emission. This includes an unsupported element
-form, an explicit slice-typed local binding, a scalar/map/opaque integer
-argument, an incompatible `Vec<T>` value or array literal, and a slice or `Vec<T>` result that is not
+form, an explicit slice-typed local binding, for a slice parameter a scalar, map or opaque integer
+argument or an incompatible `Vec<T>` value or array literal, and a slice or `Vec<T>` result that is not
 proven on every required path. Each element type `T` is
 allowed in the language; an implementation that does not provide slices of an element
 type MUST refuse them with `E2032`. Opaque integer and map
