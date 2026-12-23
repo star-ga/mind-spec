@@ -706,8 +706,8 @@ rules:
 1. **Bundled stdlib is registered first.** The compiler prepends the four
    pure-MIND modules to the user's parsed module list before constructing
    the module table.
-2. **No shadowing.** A user file whose module path is `std.<name>` MUST be
-   refused with [`E2720`](./errors.md#e2720-duplicate-name).
+2. **No shadowing.** `std` at the head of an import always names the standard library. A project file with such a path
+   is the module `crate.std.<name>` ([Project layout](./package.md#project-layout)).
 3. **Per-arg signature matching (Phase B).** When an imported function
    is invoked, the compiler matches arguments against the declared parameter
    types of the imported `fn` by the rules of

@@ -61,8 +61,8 @@ shared-dep = "1.0"
   the folder of that file.
 - **Modules.** One file is one module. The name of the module is the path of the file from the source root, with `.`
   between the segments and without `.mind`, and `import a.b;` names the module of the file `src/a/b.mind`. The name is
-  the same with and without a list `sources` in a table `[targets.<name>]`. A file whose module name is `std.<name>`
-  MUST be refused with [`E2720`](./errors.md#e2720-duplicate-name): these names belong to the standard library.
+  the same with and without a list `sources` in a table `[targets.<name>]`. `std` at the head of an import always
+  names the standard library, so the file `src/std/vec.mind` is the module `crate.std.vec`.
 - **Exports.** `[exports] c_abi` is a list of names of `pub` functions, as in `c_abi = ["infer"]`. An entry that is
   not a C-style identifier is refused with [`E6010`](./errors.md#e6010-invalid-manifest-export).
 

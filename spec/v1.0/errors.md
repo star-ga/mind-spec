@@ -903,9 +903,7 @@ exclusivity analysis; those guarantees remain future work.
 - **Trigger**: a second declaration of a name in one namespace: the items of a module (all kinds together, the external
   functions and the qualifiers of the imports included), the
   parameters of a function, the fields of a struct, the variants of an enum, the functions of a `trait` or of an `impl`
-  block ([Module level](./language.md#module-level));
-  or a file of a project whose module name is `std.<name>`, a name of the standard library
-  ([Manifest format](./package.md#manifest-format-mindtoml))
+  block ([Module level](./language.md#module-level))
 - **Required context**: the name, the location of the second declaration, and the first as a related location
 - **Example**: `E2720: 'f' is declared twice; the first declaration is at line 1, column 4, at line 3, column 4`
 
