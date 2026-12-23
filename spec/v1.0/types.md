@@ -556,13 +556,14 @@ Static traits are part of Core v1: a `trait` declares method signatures, `impl T
   ([`E2703`](./errors.md#e2703-method-that-the-trait-does-not-declare)).
 - Trait implementations MUST be coherent: for any type and trait pair there MAY be at most one
   implementation in scope.
+- Two traits MUST NOT give one type a method of the same name: the later `impl`, not the call, MUST be refused at check
+  time with [`E2705`](./errors.md#e2705-method-that-two-traits-give-to-one-type).
 - A trait bound of a type parameter is written in the type-parameter list only (`<T: Bound>`, `TypeParameter` of
   [`grammar-syntax.ebnf`](./grammar-syntax.ebnf)). There is no `where` clause: `where` is a reserved word that no rule
   spells, so `fn f<T>(x: T) -> T where T: Numeric` has no derivation.
 - A method call gives a generic method its type arguments with `e.m::<A>(x)` (`MemberOperator`).
 
-Trait resolution MUST respect lexical scoping. A call `p.m()` for which two traits that the type of `p` implements
-declare `m` MUST be refused at check time. The reference
+Trait resolution MUST respect lexical scoping. The reference
 implementation uses a Rust-level trait-based plugin architecture internally for backend selection;
 this is an implementation detail, not a MIND-language trait feature.
 

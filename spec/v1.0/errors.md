@@ -117,6 +117,7 @@ a `let` with no `;` it inserts the `;` (probe `e4_b_fix_semi`).
 | [`E2701`](#e2701-impl-of-an-undeclared-trait) | Impl of an undeclared trait | in force | NONE |
 | [`E2702`](#e2702-duplicate-impl) | Duplicate impl | in force | NONE |
 | [`E2703`](#e2703-method-that-the-trait-does-not-declare) | Method that the trait does not declare | in force | NONE |
+| [`E2705`](#e2705-method-that-two-traits-give-to-one-type) | Method that two traits give to one type | in force | NONE |
 | [`E2707`](#e2707-trait-method-missing-from-an-impl) | Trait method missing from an impl | in force | NONE |
 | [`E2720`](#e2720-duplicate-name) | Duplicate name | in force | NONE |
 | [`E2730`](#e2730-binding-that-hides-a-module-name) | Binding that hides a module name | in force | NONE |
@@ -873,6 +874,15 @@ exclusivity analysis; those guarantees remain future work.
 - **Trigger**: an `impl Trait for Type` block defines a method that the trait does not declare.
 - **Required context**: the method name, the trait name and the source location of the method.
 - **Example**: `E2703: Method 'extra' is not declared in trait 'T' at line 11, column 5`
+- **Scope**: as for E2701.
+
+### E2705: Method that two traits give to one type
+
+- **Trigger**: an `impl Trait for Type` block gives the type a method whose name an earlier `impl` of another trait
+  gives it too, also when no call names the method.
+- **Required context**: the method name, the type name, the two trait names and the source location of the method in the
+  later block.
+- **Example**: `E2705: Method 'get' of type 'P' comes from trait 'A' and from trait 'B' at line 12, column 5`
 - **Scope**: as for E2701.
 
 ### E2707: Trait method missing from an impl
