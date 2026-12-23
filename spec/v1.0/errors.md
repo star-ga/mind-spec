@@ -49,19 +49,19 @@ code has one fix class, in the column "Fix class", with the exceptions below:
 - **CHOICE**: two candidates, in a fixed order.
 - **NONE**: no rewrite; the message names the form to write.
 
-The class holds for every trigger of the code, with three exceptions. The class of the table code of habit forms,
+The class holds for every trigger of the code, with four exceptions. The class of the table code of habit forms,
 `E1105`, stands in each row of [its table](#e1105-form-that-mind-writes-another-way), and its cell in the column says
-"by row". The other two are of the class NONE, and one diagnostic of each carries an edit, the list of the sizes behind
-the name of a function: `E1101` for a list in `<` `>` ([its entry](#e1101-unexpected-token)) and `E3013` for a size that
-is not declared ([its entry](#e3013-unknown-dimension-name)).
-The record of a diagnostic whose class is EXACT or TYPED carries the edit (the start and the end of the replaced text,
-and the new text); a CHOICE diagnostic carries its two edits in the fixed order. A diagnostic of `E3015` whose operator
-or function has no dotted form that fits carries no edit ([its entry](#e3015-plain-operator-on-two-shapes)). A
-conformance row whose class is EXACT or TYPED (the class of its code, or for `E1105` the class of its table row), or
-whose code is `E1101` or `E3013`, and whose diagnostic carries an edit has the text after the fix (`fix`), and the gate
-applies the edit and checks the result against it. The
-check command with the fix mode is the entry for tools and agents: release 0.10.4 has it as `mindc check --fix`, and on
-a `let` with no `;` it inserts the `;` (probe `e4_b_fix_semi`).
+"by row". The other three are of the class NONE, and one diagnostic of each carries an edit: `E2001` the cast of an
+enum value where an `i64` is expected ([its entry](#e2001-type-mismatch)), and the others the list of the sizes behind
+the name of a function, `E1101` for a list in `<` `>` ([its entry](#e1101-unexpected-token)) and `E3013` for a size
+that is not declared ([its entry](#e3013-unknown-dimension-name)). The record of a diagnostic whose class is EXACT or
+TYPED carries the edit (the start and the end of the replaced text, and the new text); a CHOICE diagnostic carries its
+two edits in the fixed order. A diagnostic of `E3015` whose operator or function has no dotted form that fits carries
+no edit ([its entry](#e3015-plain-operator-on-two-shapes)). A conformance row whose class is EXACT or TYPED (the class
+of its code, or for `E1105` the class of its table row), or whose code is `E1101`, `E2001` or `E3013`, and whose
+diagnostic carries an edit has the text after the fix (`fix`), and the gate applies the edit and checks the result
+against it. The check command with the fix mode is the entry for tools and agents: release 0.10.4 has it as
+`mindc check --fix`, and on a `let` with no `;` it inserts the `;` (probe `e4_b_fix_semi`).
 
 | Code | Name | Status | Fix class |
 |------|------|--------|-----------|
@@ -183,8 +183,9 @@ When more than one of these codes fits one arithmetic operator expression, plain
 code of this order holds:
 
 1. [`E2001`](#e2001-type-mismatch), an operand of the type `unit` ([The unit value](./types.md#the-unit-value));
-2. [`E2005`](#e2005-invalid-dtype-for-operation), the operand kind: an operand of the type `bool`, a tuple type or a
-   struct type; under `==` and `!=` only an operand of a type that has no `==`, such as a struct or a `Vec`;
+2. [`E2005`](#e2005-invalid-dtype-for-operation), the operand kind: an operand of the type `bool`, a tuple type, a
+   struct type or an enum type; under `==` and `!=` only an operand of a type that has no `==`, such as a struct or a
+   `Vec`;
 3. [`E2004`](#e2004-dtype-mismatch-in-binary-operation), the element type: two operands of different dtypes;
 4. [`E3015`](#e3015-plain-operator-on-two-shapes), two different shapes with no dotted operator;
 5. [`E3001`](#e3001-broadcasting-failure), a dotted operator on two shapes that do not broadcast together;
@@ -387,9 +388,11 @@ with the narrower trigger holds.
   [`E2408`](#e2408-literal-out-of-range) come first
 - **Required context**: expression location, expected type, actual type
 - **Example**: `E2001: Type mismatch at line 15, column 10: expected 'f32', found 'i32'`
-- **Number types**: a change between two number types without `as` that the table of
-  [Implicit change of a number type](./types.md#implicit-change-of-a-number-type) does not list, at one of the places
-  of that section; the message names both types
+- **Number types**: a change between two number types without `as` that the table of [Implicit change of a number
+  type](./types.md#implicit-change-of-a-number-type) does not list, at one of the places of that section; the message
+  names both types. An enum value at one of these places where an integer is expected is this code too; where the
+  place expects an `i64` and the enum has no payload in any variant, the diagnostic carries the edit `E::B as i64`, as
+  for `let x: i64 = E::B;` ([Numbers of variants](./language.md#numbers-of-variants))
 - **Also**: a condition, or an operand of `&&`, `||` or `!`, that is not a `bool` (`if 5 { }`, `true && 5`, `!5`); an
   operand of the type `unit` where the operator takes another type (`1 + ()`); a pattern that does not fit its value,
   at every pattern site (`let (a, b, c) = (1, 2);`, DN-36); a block-like statement that is not the tail and whose type is not `unit`;
@@ -522,13 +525,13 @@ with the narrower trigger holds.
 
 ### E2016: Invalid cast
 
-- **Trigger**: a cast `e as T` whose pair of types is not a row of the cast table
-  ([Casts](./language.md#casts)), for example an integer or a float cast to `bool`; or a tensor constructor
-  `tensor(e, dtype: D)` where the table gives no cast from the element type of `e` to `D`
-  ([Tensor operations](./language.md#tensor-operations)); or a cast to a tensor type
-  ([Tensor literals](./shapes.md#tensor-literals)) that is not the type of `e`.
-- **Required context**: the type of `e`, the type `T` and the location, with the fix: for a cast to `bool`,
-  the comparison `e != 0`.
+- **Trigger**: a cast `e as T` whose pair of types is not a row of the cast table ([Casts](./language.md#casts)), for
+  example an integer or a float cast to `bool`, an integer cast to an enum, or an enum with a payload in some variant
+  cast to an integer; or a tensor constructor `tensor(e, dtype: D)` where the table gives no cast from the element
+  type of `e` to `D`, or where the element is an enum value ([Tensor operations](./language.md#tensor-operations)); or
+  a cast to a tensor type ([Tensor literals](./shapes.md#tensor-literals)) that is not the type of `e`.
+- **Required context**: the type of `e`, the type `T` and the location, with the fix: for a cast to `bool`, the
+  comparison `e != 0`; for a cast from or to an enum, a `match`.
 - **Example**: `E2016: no cast from 'i64' to 'bool'; write 'x != 0' at line 2, column 13`
 - **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E2016`.
 
@@ -1399,9 +1402,8 @@ pub struct CompilerError {
 
 The record of a diagnostic whose fix class is EXACT or TYPED (the class of its code, or for `E1105` the class of its
 table row) also carries its edit: the start and the end of the replaced text and the new text, with the one case of
-`E3015` that has no edit
-([Code table](#code-table)). A CHOICE diagnostic carries its two edits in the
-fixed order, and a NONE diagnostic carries none, with the two exceptions `E1101` and `E3013` of the code table.
+`E3015` that has no edit ([Code table](#code-table)). A CHOICE diagnostic carries its two edits in the fixed order,
+and a NONE diagnostic carries none, with the three exceptions `E1101`, `E2001` and `E3013` of the code table.
 
 ## Error recovery
 

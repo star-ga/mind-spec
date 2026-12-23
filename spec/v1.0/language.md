@@ -200,8 +200,8 @@ There is no truth value of a value that is not a `bool`. The condition of `if`, 
 be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch): `if 5 { }`, `!5` and `true && 5` are refused.
 
 The arithmetic operators (`+`, `-`, `*`, `/`, `%` and the dotted operators) take numbers and tensors; an operand of
-the type `bool`, a tuple type or a struct type MUST be refused at check time with
-[`E2005`](./errors.md#e2005-invalid-dtype-for-operation) (`true + 1`).
+the type `bool`, a tuple type, a struct type or an enum type MUST be refused at check time with
+[`E2005`](./errors.md#e2005-invalid-dtype-for-operation) (`true + 1`, `E::A + 1`).
 
 `==` and `!=` compare two values of one type, and `a != b` is `!(a == b)`:
 
@@ -232,10 +232,12 @@ every value of the other (`a + b` and `a < b` for an `i32` and an `i64`), and tw
 [`E2408`](./errors.md#e2408-literal-out-of-range), and `y * 2` for an `f64` is `E2001`.
 
 A prefix `-` takes a number, or a tensor element by element. On an operand of an unsigned integer type it MUST be
-refused at check time with `E2005`; `0 - x` writes the wrapping subtraction. A `-` before a literal makes one negative
-value, so `let a: u8 = -1;` is `E2408`. `~e` is the bitwise complement of an integer `e` and has its type;
-`!` takes a `bool` only. The unary operators are `-`, `!` and `~`: there is no unary `+`, and Core v1 has no
-references, so `+x` and `&x` have no derivation and MUST be refused with `E1101`.
+refused at check time with `E2005`; `0 - x` writes the wrapping subtraction. An operand of every other type, such as
+an `enum`, is `E2005` too, but one of the type `unit` is `E2001`. A prefix operator binds tighter than `as`:
+`-E::A as i64` is `(-E::A) as i64` and is refused, and `-(E::A as i64)` is the negative of the number. A `-` before a
+literal makes one negative value, so `let a: u8 = -1;` is `E2408`. `~e` is the bitwise complement of an integer `e`
+and has its type; `!` takes a `bool` only. The unary operators are `-`, `!` and `~`: there is no unary `+`, and Core
+v1 has no references, so `+x` and `&x` have no derivation and MUST be refused with `E1101`.
 
 ### Floating-point comparisons
 
@@ -342,17 +344,19 @@ substrate. An integer type is one of the primitive integer types: `i8`, `i16`, `
 | 5 | `f64` | `f32` | The value rounded to the nearest `f32`, ties to even. A value whose rounded magnitude is greater than the largest finite `f32` (an overflow) gives the infinity of its sign. NaN gives the canonical NaN. |
 | 6 | `bool` | integer type | `false` gives 0, and `true` gives 1. |
 | 7 | any type, a tensor type too | the same type | The identity: the value of `e`. |
+| 8 | an `enum` with no payload in any variant | integer type | The [number](#numbers-of-variants) of the variant as an `i64`, then row 1. With the number 300 of `E::A`, `E::A as i64` is 300 and `E::A as u8` is 44. |
 
 **The type of a cast.** The type after `as` is a primitive type name or a name, also a qualified one, with no
 type-argument list (`CastType`). A `<` after a cast is therefore always a comparison: `x as i64 < y` and `x as T < y`
 compare the cast with `y`. A cast to a type with type arguments, such as `x as Option<i64>`, and a cast to a
 parenthesised type, such as `3 as (i64)`, have no derivation and MUST be refused with `E1101`.
 
-A cast that the table does not list MUST be refused at check time with
-[`E2016`](./errors.md#e2016-invalid-cast). An integer or a float has no cast to `bool`: the program writes a
-comparison, such as `x != 0`. Rows 1 and 7 give the same value for an integer type cast to itself. A cast
-between `f32` and `f64` (rows 4 and 5) is a place where the bits of a NaN are seen, and row 7 is none
-([Canonical NaN](./types.md#canonical-nan)).
+A cast that the table does not list MUST be refused at check time with [`E2016`](./errors.md#e2016-invalid-cast). An
+integer or a float has no cast to `bool`: the program writes a comparison, such as `x != 0`. An `enum` with a payload
+in some variant has no cast to a number, as it has no `==`, and nothing but the `enum` itself has a cast to an `enum`:
+`255 as E` is refused. Rows 1 and 7 give the same value for an integer type cast to itself. A cast between `f32` and
+`f64` (rows 4 and 5) is a place where the bits of a NaN are seen, and row 7 is none ([Canonical
+NaN](./types.md#canonical-nan)).
 
 ### Grammar reference
 
@@ -432,16 +436,17 @@ Surface syntax maps to the Core IR instruction set:
   that expands no operand MUST be refused at check time with
   [`E3016`](./errors.md#e3016-dotted-operator-with-no-expansion). When more than one code fits, the
   [order of the catalog](./errors.md#order-of-codes-in-an-operator-expression) holds.
-- **Tensor constructor**: `tensor(e)` and `tensor(e, dtype: D)` (`TensorConstructor`) make a tensor from the
-  value of `e`. Its shape is the shape of `e`: a scalar `e` gives rank 0, and an array literal gives its
-  dimensions (`tensor([[1, 2], [3, 4]])` has the shape `[2, 2]`), and a tensor `e` gives its shape. With a dtype
-  argument the dtype is `D`; without one it is the type of a scalar `e`, the element type of an array `e` at every
-  nesting level, or the dtype of a tensor `e`, which MUST be a dtype (`i32`, `i64`, `f32` or `f64`); another type,
-  such as `bool`, a tuple, a struct or `String`, MUST be refused at check time with
-  [`E2005`](./errors.md#e2005-invalid-dtype-for-operation). The dtype argument is not an expected type for `e`.
-  When `D` differs from the element type of `e`, each element is converted as `as` converts it where the
-  [cast table](#casts) gives a cast from that type to `D` (`tensor(3, dtype: f32)` holds `3.0`); where the table
-  gives no such cast, the constructor MUST be refused at check time with [`E2016`](./errors.md#e2016-invalid-cast).
+- **Tensor constructor**: `tensor(e)` and `tensor(e, dtype: D)` (`TensorConstructor`) make a tensor from the value of
+  `e`. Its shape is the shape of `e`: a scalar `e` gives rank 0, and an array literal gives its dimensions
+  (`tensor([[1, 2], [3, 4]])` has the shape `[2, 2]`), and a tensor `e` gives its shape. With a dtype argument the
+  dtype is `D`; without one it is the type of a scalar `e`, the element type of an array `e` at every nesting level,
+  or the dtype of a tensor `e`, which MUST be a dtype (`i32`, `i64`, `f32` or `f64`); another type, such as `bool`, a
+  tuple, a struct or `String`, MUST be refused at check time with
+  [`E2005`](./errors.md#e2005-invalid-dtype-for-operation). The dtype argument is not an expected type for `e`. When
+  `D` differs from the element type of `e`, each element is converted as `as` converts it where the [cast
+  table](#casts) gives a cast from that type to `D` (`tensor(3, dtype: f32)` holds `3.0`); where the table gives no
+  such cast, or the element is an enum value (`tensor([E::A], dtype: i64)`), the constructor MUST be refused at check
+  time with [`E2016`](./errors.md#e2016-invalid-cast).
 - **Reductions**: `sum(x, axes, keepdims)` and `mean(x, axes, keepdims)` lower to `Sum`/`Mean`.
 - **Shape ops**: `reshape`, `transpose`, `expand_dims`, and `squeeze` mirror their IR counterparts.
 - **Indexing**: slicing/index expressions lower to `Index`, `Slice`, or `Gather` depending on syntax.
