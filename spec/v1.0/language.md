@@ -696,7 +696,7 @@ MUST be refused at check time with [`E2005`](./errors.md#e2005-invalid-dtype-for
 
 The start, the end and the step that a slice writes are constant expressions, and the step is above 0
 ([Indexing a tensor](./shapes.md#indexing-a-tensor)); an omitted part is always valid. `a[0:n]` with a parameter `n` is
-refused with [`E3018`](./errors.md#e3018-slice-bound-that-is-not-constant), and `a[::-1]` with
+refused with [`E3018`](./errors.md#e3018-slice-bound-or-stride-that-is-not-constant), and `a[::-1]` with
 [`E3017`](./errors.md#e3017-slice-step-or-stride).
 
 Inside the brackets of an index and outside any nested pair of `(` and `)`, `[` and `]`, or `{` and `}`, the text `::`

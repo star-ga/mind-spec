@@ -117,7 +117,7 @@ parts, [Tuple index](./language.md#tuple-index)) keeps it. An index of an array 
 
 The start, the stop and the step that a slice writes MUST be constant expressions, as the initializer of a `const` is
 ([Module level](./language.md#module-level)), because they give a dimension of the type of the result: `t[0:i]` with a
-parameter `i` is refused at check time with [`E3018`](./errors.md#e3018-slice-bound-that-is-not-constant), and
+parameter `i` is refused at check time with [`E3018`](./errors.md#e3018-slice-bound-or-stride-that-is-not-constant), and
 `t[::-1]`, whose step is not positive, with [`E3017`](./errors.md#e3017-slice-step-or-stride)
 ([Tuple index](./language.md#tuple-index)). The lists of the function `slice` and the strides of `conv2d`
 follow the same rules.

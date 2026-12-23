@@ -139,7 +139,7 @@ a `let` with no `;` it inserts the `;` (probe `e4_b_fix_semi`).
 | [`E3015`](#e3015-plain-operator-on-two-shapes) | Plain operator on two shapes | in force | by trigger |
 | [`E3016`](#e3016-dotted-operator-with-no-expansion) | Dotted operator with no expansion | in force | TYPED |
 | [`E3017`](#e3017-slice-step-or-stride) | Slice step or stride | in force | NONE |
-| [`E3018`](#e3018-slice-bound-that-is-not-constant) | Slice bound that is not constant | in force | NONE |
+| [`E3018`](#e3018-slice-bound-or-stride-that-is-not-constant) | Slice bound or stride that is not constant | in force | NONE |
 | [`E4001`](#e4001-ssa-violation-use-before-definition) | SSA violation (use before definition) | in force | NONE |
 | [`E4002`](#e4002-ssa-violation-multiple-definitions) | SSA violation (multiple definitions) | in force | NONE |
 | [`E4003`](#e4003-undefined-output) | Undefined output | in force | NONE |
@@ -1048,7 +1048,7 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 - **Example**: `E3017: the step -1 of a slice is not positive at line 3, column 15`
 - **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E3017`.
 
-### E3018: Slice bound that is not constant
+### E3018: Slice bound or stride that is not constant
 - **Trigger**: a slice in a source that writes a start, a stop or a step that is not a constant expression, such as a
   parameter or a binding `i` in `v[0:i]`, or a call of `conv2d` with such a stride: each of them gives a dimension of
   the result, and every dimension of a type is known at check time
