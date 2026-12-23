@@ -316,7 +316,7 @@ expected:
       dtype: "f32"
       shape: [2, 3]
       values: [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]
-      tolerance: 1e-6  # Optional, for prod and transcendental functions (MUST NOT exceed global maximum tolerance)
+      tolerance: 1e-6  # Optional, for transcendental functions (MUST NOT exceed global maximum tolerance)
 
   # For error cases:
   error:
@@ -346,7 +346,7 @@ For **CPU baseline** conformance, implementations MUST pass tests covering:
   * Constants: ConstI64, ConstF32, ConstF64, ConstTensor
   * Binary ops: Add, Sub, Mul, Div
   * Reductions: Sum, Mean (with all keepdims and axes combinations)
-  * [Order of a sum](./ir.md#order-of-a-sum): its two examples, elements that are all -0.0, and inputs whose value
+  * [Order of a sum](./ir.md#order-of-a-sum): its three examples, elements that are all -0.0, and inputs whose value
     changes with the number of lanes, with the block size and with the join
   * Shape ops: Reshape, Transpose, ExpandDims, Squeeze
   * Indexing: Index, Slice, Gather
@@ -370,7 +370,7 @@ For **GPU profile** conformance, implementations additionally MUST pass:
 
 - All CPU baseline tests executed on GPU backend
 - Backend selection tests demonstrating E6002 error when GPU unavailable
-- GPU-specific numeric precision tests for `prod` and transcendental functions (if GPU numerics differ from CPU)
+- GPU-specific numeric precision tests for transcendental functions (if GPU numerics differ from CPU)
 
 ### Test execution
 
@@ -417,7 +417,7 @@ Implementations claiming conformance MUST publish:
 3. **Test results**: Pass/fail report for all tests (or link to public CI)
 4. **Programs left out of the count**: Their number, and each program with its form ([Conformance verification](#conformance-verification))
 5. **Deviations**: Any known deviations from specification (SHOULD be zero for conformance claim)
-6. **Numeric precision**: Floating-point tolerance used for the results of `prod` and of transcendental functions (MUST be ≤ 1e-6 for f32, ≤ 1e-12 for f64). Scalar IEEE-754 arithmetic (+ − × ÷ √) and integer/Q16.16 operations are bit-exact (0 tolerance) on the strict path, and so are `sum`, `mean`, `dot`, `matmul` and `conv2d` ([Order of a sum](./ir.md#order-of-a-sum)); the tolerance applies only to `prod` and transcendental functions.
+6. **Numeric precision**: Floating-point tolerance used for the results of transcendental functions (MUST be ≤ 1e-6 for f32, ≤ 1e-12 for f64). Scalar IEEE-754 arithmetic (+ − × ÷ √) and integer/Q16.16 operations are bit-exact (0 tolerance) on the strict path, and so are `sum`, `mean`, `prod`, `dot`, `matmul` and `conv2d` ([Order of a sum](./ir.md#order-of-a-sum)); the tolerance applies only to transcendental functions.
 
 ### Compliance statement template
 
@@ -432,7 +432,7 @@ Implementations claiming conformance MUST publish:
 - Failed: 0
 - Left out of the count: 0
 
-Numeric tolerances (prod, transcendental functions): f32=1e-6, f64=1e-12
+Numeric tolerances (transcendental functions): f32=1e-6, f64=1e-12
 
 Link to test results: [URL to CI or test report]
 ```

@@ -401,7 +401,8 @@ These functions map directly to IR operations from ir.md#shape-manipulation:
   - Not differentiable
 
 - **`prod(input: Tensor<T>, axes: [i64] = all, keepdims: bool = false) -> Tensor<T>`**
-  - Product of elements over specified axes; gives 1 over an [empty axis](./ir.md#empty-axes)
+  - Product of elements over specified axes, in the [order of a sum](./ir.md#order-of-a-sum); gives 1 over an
+    [empty axis](./ir.md#empty-axes)
   - Differentiable: the gradient uses the product of the other elements and no quotient, so it is right when an element
     is 0 ([Reductions](./autodiff.md#reductions))
 
@@ -909,9 +910,9 @@ Conforming implementations MUST:
 3. **Report errors consistently**: Use error codes from errors.md where applicable
 4. **Preserve determinism**: Same inputs MUST produce same outputs for a program that keeps the address rules of
    [Address validity](./memory.md#address-validity). Scalar IEEE-754 arithmetic (+ − × ÷ √) and integer/Q16.16
-   operations are **bit-exact** (zero tolerance) on the strict path, and so are `sum`, `mean`, `dot`, `matmul` and
-   `conv2d` ([Order of a sum](./ir.md#order-of-a-sum)); the numeric-tolerance allowance below applies only to `prod` and
-   to transcendental functions, whose cross-substrate bit-identity is on the roadmap.
+   operations are **bit-exact** (zero tolerance) on the strict path, and so are `sum`, `mean`, `prod`, `dot`,
+   `matmul` and `conv2d`, each in its [order](./ir.md#order-of-a-sum); the numeric-tolerance allowance below applies
+   only to transcendental functions, whose cross-substrate bit-identity is on the roadmap.
 5. **Document extensions**: Any additional functions MUST be clearly marked as extensions
 
 Implementations MAY:
@@ -922,16 +923,16 @@ Implementations MAY:
 
 ## Numeric precision
 
-The tolerances below bound `prod` and the **transcendental functions** (`sin`, `exp`, `log`, …), where a
+The tolerances below bound the **transcendental functions** (`sin`, `exp`, `log`, …), where a
 correctly-rounded implementation is on the roadmap. **Scalar** IEEE-754 arithmetic (+ − × ÷ √) is
 correctly-rounded and **bit-exact** (zero tolerance) on the strict no-FMA path —
 run-to-run bit-identical and verified byte-identical across x86_64 + ARM64 on real hardware (CPU measured). GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026).
 
 - **Scalar + − × ÷ √ (`f32`/`f64`)**: bit-exact (0 tolerance) on the strict path
-- **`sum`, `mean`, `dot`, `matmul`, `conv2d` (`f32`/`f64`)**: bit-exact (0 tolerance), in the order
+- **`sum`, `mean`, `prod`, `dot`, `matmul`, `conv2d` (`f32`/`f64`)**: bit-exact (0 tolerance), in the order
   that [Core IR](./ir.md#order-of-a-sum) gives
-- **f32 `prod` and transcendental operations**: Error MUST be within 1e-6 relative tolerance or 1e-9 absolute
-- **f64 `prod` and transcendental operations**: Error MUST be within 1e-12 relative tolerance or 1e-15 absolute
+- **f32 transcendental operations**: Error MUST be within 1e-6 relative tolerance or 1e-9 absolute
+- **f64 transcendental operations**: Error MUST be within 1e-12 relative tolerance or 1e-15 absolute
 - **Value of a floating-point operation**: within these tolerances, each operation gives the value of IEEE 754, NaN and
   the infinities included: `1.0 / abs(-0.0)` is infinity, and `atan2(-0.0, -1.0)` is -π. The exceptions are the order
   of [`min` and `max`](#basic-arithmetic), the bits of a NaN ([Canonical NaN](./types.md#canonical-nan)), and what this

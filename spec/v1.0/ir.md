@@ -221,19 +221,25 @@ index.
    `p` blocks plus the sum of the other `b - p` blocks, where `p` is the largest power of two below `b`; both sums
    follow this step.
 
-The sum of no elements is +0.0. Each product and each addition is rounded to the dtype, to nearest, ties to even, with
-no wider type and no fused multiply-add. A floating-point `Mean` then divides once by the count of the elements,
-converted to the dtype as `as` converts it ([Casts](./language.md#casts)).
+The library function `prod` ([Reductions](./stdlib.md#reductions)) MUST give the value of the same four steps with a
+multiplication in place of each addition and 1.0 in place of the +0.0 at the start of a lane.
+
+The sum of no elements is +0.0, and the `prod` of no elements is 1.0. Each product and each addition is rounded to the
+dtype, to nearest, ties to even, with no wider type and no fused multiply-add. A floating-point `Mean` then divides once
+by the count of the elements, converted to the dtype as `as` converts it ([Casts](./language.md#casts)).
 
 A sum is never -0.0: the sum of elements that are all -0.0 is +0.0. Up to 15 elements the sum is that of a loop that
-starts with 0.0 and adds the elements from left to right. An integer sum wraps, so every order gives the same value.
+starts with 0.0 and adds the elements from left to right, and a `prod` that of a loop that starts with 1.0. An integer
+sum or product wraps, so every order gives the same value.
 
-Two examples on `f32`:
+Three examples on `f32`:
 
 - 16 elements, `x[0]` is 16777216.0, `x[8]` is -16777216.0, and the others are 1.0: lane 0 is 0.0, the other lanes are
   2.0, and the sum is 14.0. From left to right it is 7.0.
 - 12289 elements, `x[0]` is 16777216.0, `x[4096]`, `x[8192]` and `x[12288]` are 1.0, and the others are 0.0: the sum is
   `(16777216.0 + 1.0) + (1.0 + 1.0)`, which is 16777218.0. From left to right it is 16777216.0.
+- 16 elements of a `prod`, `x[0]` and `x[1]` are 2^100, `x[8]` is 2^-100, and the others are 1.0: lane 0 is 1.0, lane 1
+  is 2^100, and the product is 2^100. From left to right it is infinity.
 
 **Implementation status (informative).** The order in the reference implementation has not been measured.
 
