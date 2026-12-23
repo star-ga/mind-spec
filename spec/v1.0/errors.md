@@ -1098,8 +1098,7 @@ text only: the same fault in a source has a code of E2xxx or E3xxx.
 - **Example**: `E4007: Slice %8 starts/ends/steps length mismatch: 3/3/2 for rank-3 tensor`
 
 ### E4008: Invalid slice step
-- **Trigger**: Slice step is zero or below; a step of zero or below that is known only at run time makes the
-  [defined stop](./memory.md#the-defined-stop), whose diagnostic names this code
+- **Trigger**: Slice step is zero or below
 - **Required context**: ValueId, dimension, step value
 - **Example**: `E4008: Slice %10 has zero step at dimension 1`
 

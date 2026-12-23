@@ -269,13 +269,12 @@ the input, and makes the [defined stop](./memory.md#the-defined-stop) at run tim
   - **Verification**:
     - Lengths of `starts`, `ends`, and `steps` MUST all equal input rank
     - All `steps[i]` MUST be positive
-    - Length mismatch, or a step of zero or below, is a verification failure
+    - Length mismatch, or a step of zero or below ([`E4008`](./errors.md#e4008-invalid-slice-step)), is a verification
+      failure
   - **Runtime behaviour**:
     - Bounds: [Index bounds](#index-bounds)
-    - Negative `steps` (reverse slicing) are NOT supported. A step of zero or below that is an operand of an IR text and
-      is known only at run time makes the [defined stop](./memory.md#the-defined-stop), whose diagnostic names
-      [`E4008`](./errors.md#e4008-invalid-slice-step). In a source the step is constant and is checked at check time
-      ([Indexing a tensor](./shapes.md#indexing-a-tensor))
+    - Negative `steps` (reverse slicing) are NOT supported. In a source the step is constant and is checked at check
+      time ([Indexing a tensor](./shapes.md#indexing-a-tensor))
     - Empty slices (where ends\[i\] ≤ starts\[i\] for positive step) produce size-0 dimensions
 - **`Gather(input, indices: tensor<i32|i64>) -> ValueId`**
   - Gathers elements from input using an index tensor.
