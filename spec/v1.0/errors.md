@@ -42,21 +42,21 @@ specification repository asserts that this table and the entries of this chapter
 names, and that a code that a chapter or a conformance row names is a code of this table.
 
 **Fix classes (DN-88).** The repair table is permanent: a refused form keeps its repair in every later edition. Each
-code has one fix class, in the column "Fix class", with the two exceptions below:
+code has one fix class, in the column "Fix class", with the one exception below:
 
 - **EXACT**: one rewrite, found from the tokens alone.
 - **TYPED**: one rewrite, and the checker must know a type or the kind of a name to find it.
 - **CHOICE**: two candidates, in a fixed order.
 - **NONE**: no rewrite; the message names the form to write.
 
-The class holds for every trigger of the code. The first exception is the table code of habit forms, `E1105`: its class
+The class holds for every trigger of the code. The one exception is the table code of habit forms, `E1105`: its class
 stands in each row of [its table](#e1105-form-that-mind-writes-another-way), and its cell in the column says "by row".
-The second exception is `E3015`: its class is TYPED where its entry gives an edit and NONE elsewhere, and its cell in
-the column says "by trigger".
 The record of a diagnostic whose class is EXACT or TYPED carries the edit (the start and the end of the replaced text,
-and the new text); a CHOICE diagnostic carries its two edits in the fixed order. A conformance row whose class is EXACT
-or TYPED (the class of its code, for `E1105` the class of its table row, for `E3015` the class of its trigger) carries
-the text after the fix (`fix`), and the gate applies the edit and checks the result against it. The
+and the new text); a CHOICE diagnostic carries its two edits in the fixed order. A diagnostic of `E3015` whose operator
+or function has no dotted form that fits carries no edit ([its entry](#e3015-plain-operator-on-two-shapes)). A
+conformance row whose class is EXACT or TYPED (the class of its code, or for `E1105` the class of its table row) and
+whose diagnostic carries an edit has the text after the fix (`fix`), and the gate applies the edit and checks the result
+against it. The
 check command with the fix mode is the entry for tools and agents: release 0.10.4 has it as `mindc check --fix`, and on
 a `let` with no `;` it inserts the `;` (probe `e4_b_fix_semi`).
 
@@ -142,7 +142,7 @@ a `let` with no `;` it inserts the `;` (probe `e4_b_fix_semi`).
 | [`E3012`](#e3012-shape-too-large) | Shape too large | in force | NONE |
 | [`E3013`](#e3013-unknown-dimension-name) | Unknown dimension name | in force | NONE |
 | [`E3014`](#e3014-too-many-index-items) | Too many index items | in force | NONE |
-| [`E3015`](#e3015-plain-operator-on-two-shapes) | Plain operator on two shapes | in force | by trigger |
+| [`E3015`](#e3015-plain-operator-on-two-shapes) | Plain operator on two shapes | in force | TYPED |
 | [`E3016`](#e3016-dotted-operator-with-no-expansion) | Dotted operator with no expansion | in force | TYPED |
 | [`E3017`](#e3017-slice-step-or-stride) | Slice step or stride | in force | NONE |
 | [`E3018`](#e3018-slice-bound-or-stride-that-is-not-constant) | Slice bound or stride that is not constant | in force | NONE |
@@ -1336,9 +1336,9 @@ pub struct CompilerError {
 }
 ```
 
-The record of a diagnostic whose fix class is EXACT or TYPED (the class of its code, for `E1105` the class of its
-table row, for `E3015` the class of its trigger) also carries its edit: the start and the end of the replaced text and
-the new text
+The record of a diagnostic whose fix class is EXACT or TYPED (the class of its code, or for `E1105` the class of its
+table row) also carries its edit: the start and the end of the replaced text and the new text, with the one case of
+`E3015` that has no edit
 ([Code table](#code-table)). A CHOICE diagnostic carries its two edits in the
 fixed order, and a NONE diagnostic carries none.
 

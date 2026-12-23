@@ -328,8 +328,8 @@ expected:
     # OR, where no rule of the specification fixes the point of the diagnostic:
     # location: "not fixed by the text"
     count: 1  # The number of diagnostics: required for a lexical or a syntax code (E1xxx)
-  fix:  # Required when the fix class is EXACT or TYPED: of the code, or for E1105 of its table row and for E3015 of
-        # its trigger (errors.md, "Code table")
+  fix:  # Required when the fix class is EXACT or TYPED: of the code, or for E1105 of its table row (errors.md, "Code
+        # table"); a diagnostic of E3015 that carries no edit has none
     class: "EXACT"
     source: |
       # The source text after the edit of the diagnostic
