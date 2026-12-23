@@ -155,9 +155,17 @@ returns 0.
   time by name: two dimensions are equal when they are one number or one size. So `p .+ q` MUST be refused with
   [`E3001`](./errors.md#e3001-broadcasting-failure) on the shapes `[N]` and `[M]`, and with
   [`E3016`](./errors.md#e3016-dotted-operator-with-no-expansion) on two tensors of the shape `[N]`; on the shapes
-  `[N, 1]` and `[1, M]` it is valid and has the shape `[N, M]`. A plain operator on two dimensions that are two
-  different sizes, or a size and a number, compares their values when it runs, and a difference makes the defined stop
-  with the exit status 77.
+  `[N, 1]` and `[1, M]` it is valid and has the shape `[N, M]`. A function that needs
+  two equal sizes writes one name for both. Every other rule that needs two equal dimensions refuses two different
+  sizes, and a size and a number, with its own code:
+  - `p + q`, `p == q` and `max(p, q)` on the shapes `[N]` and `[M]`, or `[N]` and `[3]`, with
+    [`E3015`](./errors.md#e3015-plain-operator-on-two-shapes);
+  - `matmul`, `dot`, `conv2d`, `concat` and `stack` with [`E3003`](./errors.md#e3003-dimension-mismatch), and so a call
+    `same(p, q)` of a function whose two parameters have the shape `[N]`;
+  - an argument `[N]` for a parameter `[3]`, and a result `[M]` where the function gives `[N]`, with
+    [`E2001`](./errors.md#e2001-type-mismatch);
+  - `squeeze(x, [0])` on the shape `[N]` with [`E3009`](./errors.md#e3009-squeeze-dimension-not-1); `squeeze(x)`
+    removes the dimensions that are the number 1 and keeps a size.
 - **One body.** The module holds one body of the function for all values of its sizes, and the body reads each size from
   its tensor at entry. The comparison and the stop are instructions of the module, so the hash of the module covers
   them ([Compile-time evidence chain](./model-artifact.md#compile-time-evidence-chain-rfc-0016)). An implementation MAY
