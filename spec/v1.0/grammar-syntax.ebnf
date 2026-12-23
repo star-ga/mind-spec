@@ -227,7 +227,7 @@ Block = "{" , { Statement } , [ Expression ] , "}" ;
 Statement = LetStatement
           | ExpressionStatement
           | ReturnStatement
-          | DeferStatement
+          | DeferStatement            (* NOT IN CORE v1 *)
           | BlockLikeStatement
           | LoopExitStatement
           | AssertStatement
@@ -293,9 +293,9 @@ AssignmentOperator = "=" | "+=" | "-=" | "*=" | "/=" | "%="
 
 ReturnStatement = "return" , [ Expression ] , ";" ;
 
-(* A defer statement ends at the closing brace of its block and takes  *)
-(* no ";": `defer { };` is not derived (language.md, "Block-like       *)
-(* statements").                                                       *)
+(* NOT IN CORE v1: DeferStatement (language.md, "Defer"). It ends at   *)
+(* the closing brace of its block and takes no ";": `defer { };` is    *)
+(* not derived (language.md, "Block-like statements").                 *)
 DeferStatement = "defer" , Block ;
 
 (* A block-like statement is one of the six forms if, match, block,   *)

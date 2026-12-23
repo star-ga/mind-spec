@@ -331,6 +331,7 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 | A closure bar `\|x: i64\| x + 1` | a function item `fn`, or the one closure form of [Bindings and assignment](./language.md#bindings-and-assignment); Core v1 has no function values | Core v1 refuses | NONE | refused with `E1001`, "expected ';', found Some(':')" (`e4_h_closure`) |
 | `if let P = e { B }` | `match e { P => { B }, _ => { }, }` | Core v1 refuses | EXACT | refused with `E1001`, "expected '{', found Some('S')" (`e4_h_if_let`) |
 | The postfix question mark: `?` directly after an operand (`g()?`) | `match e { Ok(v) => v, Err(x) => return Err(x), }`, and the same with `Some` and `None` for an `Option` | Core v1 refuses | NONE | accepted for `g()?` on a `Result<i64, i64>`; the native build refuses it with `lane.type.generic` (`e4_h_question`) |
+| A way out of the body of a [`defer`](./language.md#defer): `defer { return 5; }` | the `return`, `break` or `continue` outside the `defer` | Core v1 refuses, also where the implementation documents `defer` as an extension | NONE | not measured |
 | An inherent impl block `impl S { fn get(s: S) -> i64 { } }` | functions at module level, `fn get(s: S) -> i64` | Extension ([Core v1 Forms](./core-v1-forms.md)); not `E1105` | NONE | refused with `E1001`, "expected `for` in `impl Trait for Type`" (`e4_h_impl`) |
 
 ### E1106: Operators that need parentheses

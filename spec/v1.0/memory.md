@@ -189,7 +189,7 @@ library function whose description states no result for it
 ([Integer division and remainder](./language.md#integer-division-and-remainder)), `unwrap` or `expect` on a `None` or an
 `Err`, and a false `assert`
 ([Control flow and assertions](./stdlib.md#control-flow-and-assertions)). At the defined stop the program ends at
-the failed check: no later step of the program runs and `main` returns no value. The implementation writes a
-diagnostic with the source location and, where the check has a code, that code. The process ends with the exit
-status 79 when the cause is an integer division or remainder by zero, and with 77 for every other cause, the same on
+the failed check: no later step of the program and no [`defer`](./language.md#defer) runs, and `main` returns no value.
+The implementation writes a diagnostic with the source location and, where the check has a code, that code. The process
+ends with the exit status 79 when the cause is an integer division or remainder by zero, and with 77 for every other cause, the same on
 every substrate. The stop is at the same step of the program on every substrate.

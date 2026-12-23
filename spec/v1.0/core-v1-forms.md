@@ -28,7 +28,6 @@ table and the grammar or a normative chapter differ, the grammar and the chapter
   refuses it or documents it as an extension.
 - **Extension**: the grammar does not derive the form and no normative sentence forbids it. Core v1 neither
   requires it nor forbids it. A program that uses it is not a Core v1 program.
-- **Open**: the grammar derives the form and no sentence of this specification gives it a meaning.
 
 **Reference verdict (informative).** The mark "reference gap" after a status records that the reference
 compiler v0.10.4 does not yet follow the status, the mark "reference conforms" records that it follows the
@@ -52,7 +51,7 @@ does not change the status. A row without a mark makes no claim about the refere
 | `let x = e;`, `let x: T = e;`, `let _ = e;`, `let (a, b) = e;`, `let mut x = e;` | Core v1 |
 | `let x = 1; let x = 2;`: a later `let` of the same name is a new binding ([Bindings and assignment](./language.md#bindings-and-assignment)) | Core v1; reference conforms (`mindc check` accepts it, and the image of `let x = 1; let x = 2; return x;` exits with the status 2) |
 | `return e;`, `return;` | Core v1 |
-| `defer { }` (no sentence of this specification gives a `defer` statement a meaning) | Open |
+| `defer { }`: a block that runs at the end of the block in which it stands ([Defer](./language.md#defer)) | Not in Core v1; not in the reference yet (`mindc check` refuses `defer { n = 2; }` with `E2002`, and it accepts an empty `defer { }` and `let defer = 4;`) |
 | `defer { };`: a `;` after the block of a `defer` ([Block-like statements](./language.md#block-like-statements)) | Core v1 refuses; reference gap (`mindc check` accepts it) |
 | `a = b;`, `a += b;`, `a -= b;`, `a *= b;`, `a /= b;`, `a[i] = b;`, `t.0 = b;` where the root of the place is bound by `let mut` ([Bindings and assignment](./language.md#bindings-and-assignment)) | Core v1; reference gap (the native backend refuses `a[i] = b;` with `lane.source.index_store` and `t.0 = b;` as a struct field assignment) |
 | `a %= b;`, `a <<= b;`, `a >>= b;`, `a &= b;`, `a \|= b;`, `a ^= b;` where the root of `a` is bound by `let mut` | Core v1; reference gap (the native backend builds `%=` and refuses the other five) |

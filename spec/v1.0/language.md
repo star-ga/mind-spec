@@ -26,7 +26,7 @@ Detailed lexical and type rules continue to live in the legacy chapters ([`lexic
 - **Modules and items**: a module holds items only: functions, type declarations, structs, enums, constants,
   traits, impl blocks, imports and extern blocks ([Items and modules](#items-and-modules)). Functions
   declare named parameters and a result type and compile to IR module inputs and outputs.
-- **Statements**: `let`, assignment, expression statements, `return`, `defer`, loop exits, `assert` and the
+- **Statements**: `let`, assignment, expression statements, `return`, loop exits, `assert` and the
   block-like forms ([Bindings and assignment](#bindings-and-assignment), [Block-like statements](#block-like-statements),
   [Statement separators](#statement-separators)).
 - **Expressions**: literals, the unary operators `-`, `!` and `~`, the binary operators of
@@ -467,7 +467,7 @@ specification but are not required for Core v1 conformance.
 [`grammar-syntax.ebnf`](./grammar-syntax.ebnf) marks every form that is written for a later edition
 with the words "NOT IN CORE v1". Read without its marked parts, the grammar is the Core v1 grammar.
 The marked forms are: function types (`fn(T) -> U`), function expressions (`fn(x: T) -> U { }`),
-the type `diff T`, module blocks (`module m { }`), the bounds of a
+the type `diff T`, module blocks (`module m { }`), the statement `defer { }`, the bounds of a
 `trait` (`trait T: U { }`), type parameters on `struct`, `enum`, `trait` and `type` declarations, type arguments on
 user-declared types, and the type arguments of a method call (`e.m::<A>(x)`). A marked form is not part of Core v1: a
 conforming implementation refuses it or documents it as an extension. A function type and the type `diff T` MUST be
@@ -659,6 +659,16 @@ them stands where the grammar needs a name or an expression has no derivation an
 `let loop = 1;` with `E1007`, `break - 1;` with `E1103` and `break = 5;` with `E1101`
 ([Statement separators](#statement-separators)).
 `while c { break }` is refused because the `;` of the loop exit is missing.
+
+## Defer
+
+`defer B` (`DeferStatement`) is an extension ([Core v1 scope](#core-v1-scope)). Where an implementation provides it, the
+block `B` runs at the end of the block in which the statement stands, on every way out of that block: its end, a
+`return`, a `break` or a `continue`. Several of them in one block run in reverse order. The value of a `return` is
+evaluated before they run: after `let mut n: i64 = 1;` and `defer { n = 2; }`, `return n;` gives 1. A `return`, a
+`break`, a `continue` or a `?` that leaves `B` MUST be refused with
+[`E1105`](./errors.md#e1105-form-that-mind-writes-another-way): `defer { return 5; }`. The
+[defined stop](./memory.md#the-defined-stop) runs none of them.
 
 ## Tuple index
 
