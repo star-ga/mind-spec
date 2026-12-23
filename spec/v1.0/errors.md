@@ -1276,7 +1276,8 @@ E6xxx errors occur during backend execution or while producing a runnable artifa
 
 ### E6010: Invalid manifest export
 - **Trigger**: A `Mind.toml [exports] c_abi` entry is empty, exceeds the
-  manifest export bound, or is not a C-style identifier
+  manifest export bound, is not a C-style identifier, or names no `pub`
+  function of the project
 - **Required context**: the invalid entry and the validation reason
 - **Artifact contract**: Compilation MUST terminate with a non-zero status;
   this user configuration error MUST NOT be classified as backend capability

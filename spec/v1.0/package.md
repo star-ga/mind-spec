@@ -64,7 +64,8 @@ shared-dep = "1.0"
   the same with and without a list `sources` in a table `[targets.<name>]`. `std` at the head of an import always
   names the standard library, so the file `src/std/vec.mind` is the module `crate.std.vec`.
 - **Exports.** `[exports] c_abi` is a list of names of `pub` functions, as in `c_abi = ["infer"]`. An entry that is
-  not a C-style identifier is refused with [`E6010`](./errors.md#e6010-invalid-manifest-export).
+  not a C-style identifier, or that names no `pub` function of the project, is refused with
+  [`E6010`](./errors.md#e6010-invalid-manifest-export).
 
 - **Tool attributes.** `[attributes] tools` is the list of the first segments that a tool attribute
   ([Attributes](./language.md#attributes)) can have: with `tools = ["fmt"]` the attribute `#[fmt.skip]` is valid. The
