@@ -404,7 +404,7 @@ with the narrower trigger holds.
   reports a located E2002, and the project build refuses to embed the module
   as a runtime fallback.
 - **Also**: a name that is not a field of the struct, in an access `p.f`, a record literal or a record pattern; the
-  type `Tensor<f32>` with no shape; the bare names `Vec` and `Map`, and the names `string` and `str`
+  type `Tensor<f32>` with no shape; the bare names `Vec` and `Map`, and the names `array<T>`, `string` and `str`
   ([Type formation](./types.md#type-formation)); the names `usize` and `isize` (fix `u64` or `i64`); `.` after a type, where `::` follows a type
   ([Module level](./language.md#module-level)); `::` after a module is
   [`E2731`](#e2731-path-separator-after-a-module); a qualified spelling of a predeclared variant (`Option::Some(1)`,
