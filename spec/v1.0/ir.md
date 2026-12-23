@@ -73,12 +73,13 @@ round-tripping in tests and debugging tools.
 The reference compiler exposes a minimal textual encoding to aid debugging and unit testing. The
 encoding follows the ordered instruction list model described above:
 
+- **Header**: the text starts with the line `mic@1` ([Format detection](./ir-stability.md#format-detection)).
 - **Inputs**: each module input materialises as an `Input` instruction carrying a `name` attribute
   and the declared tensor type (dtype plus shape). Inputs appear first and receive the lowest
   `ValueId`s.
-- **Operations**: instructions render as `%<id> = <Opcode> (<operands>) {attrs} : <type>`. Attribute
-  braces are omitted when empty and operand lists are comma-separated. Result types record the
-  verifier-visible tensor type.
+- **Operations**: instructions render as `%<id> = <Opcode> (<operands>) {attrs} : <type>`, where `<id>` is the
+  `value_id` in decimal digits. Attribute braces are omitted when empty and operand lists are
+  comma-separated. Result types record the verifier-visible tensor type.
 - **Outputs**: the module records output value identifiers explicitly to satisfy the interface
   contract. When serialised, outputs appear as a trailing `outputs: %<id>, ...` list.
 
@@ -109,6 +110,14 @@ rules are defined in [Shapes and Tensor Semantics](./shapes.md).
 For each instruction, inputs MUST reference existing values and outputs MUST respect the shape/dtype
 constraints described here. Behaviour outside these rules is **verification failure** unless marked
 as implementation-defined.
+
+The [`E4xxx` codes](./errors.md#e4xxx-verification-errors) are for IR text only. A source whose call or operator
+breaks one of these rules MUST be refused at check time with the `E2xxx` or `E3xxx` code of the fault: two operands of
+different dtypes with [`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation), a dtype that the operation does
+not take with [`E2005`](./errors.md#e2005-invalid-dtype-for-operation), an index list whose length is not the rank with
+[`E3002`](./errors.md#e3002-rank-mismatch), two channel counts that differ with
+[`E3003`](./errors.md#e3003-dimension-mismatch), and an axis that is named twice, also by `squeeze`, with
+[`E3005`](./errors.md#e3005-duplicate-axis).
 
 ### Constants
 
@@ -145,8 +154,10 @@ as implementation-defined.
     ordered by ascending `ValueId`. Only `Add` (and other truly commutative operations) are treated
     as commutative; `Sub` and `Div` are **not** commutative, and their operand order MUST be
     preserved.
+  - An integer `Div` rounds toward zero: -7 divided by 2 is -3.
   - `Div` is supported in IR and MLIR lowering but **autodiff is NOT supported** for division;
-    attempting to differentiate through Div returns an `UnsupportedOp` error (E5001).
+    attempting to differentiate through Div is refused at check time
+    ([Unsupported operations](./autodiff.md#unsupported-operations)).
 
 ### Reductions
 
@@ -173,6 +184,7 @@ as implementation-defined.
     - Divides by the number of elements reduced (product of reduced dimension extents)
     - NOT by the count of axes
     - Example: `Mean([2, 3, 4], axes=[1,2]) divides by 3*4=12`
+    - An integer `Mean` divides the sum as an integer `Div` does, toward zero
   - **Verification**: same as `Sum`
   - **Empty axis**: no value ([Empty axes](#empty-axes))
 
@@ -251,13 +263,14 @@ reduction MUST be refused at check time when the type gives the shape of the inp
     with stride `steps[i]`
   - **Verification**:
     - Lengths of `starts`, `ends`, and `steps` MUST all equal input rank
-    - All `steps[i]` MUST be non-zero
-    - Length mismatch or zero steps are verification failures
+    - All `steps[i]` MUST be positive
+    - Length mismatch, or a step of zero or below, is a verification failure
   - **Runtime behaviour**:
     - Bounds: [Index bounds](#index-bounds)
-    - Negative `steps` (reverse slicing) are NOT supported; steps MUST be positive. A negative step that is known only
-      at run time makes the [defined stop](./memory.md#the-defined-stop), whose diagnostic names
-      [`E4008`](./errors.md#e4008-invalid-slice-step)
+    - Negative `steps` (reverse slicing) are NOT supported. A step of zero or below that is an operand of an IR text and
+      is known only at run time makes the [defined stop](./memory.md#the-defined-stop), whose diagnostic names
+      [`E4008`](./errors.md#e4008-invalid-slice-step). In a source the step is constant and is checked at check time
+      ([Indexing a tensor](./shapes.md#indexing-a-tensor))
     - Empty slices (where ends\[i\] ≤ starts\[i\] for positive step) produce size-0 dimensions
 - **`Gather(input, indices: tensor<i32|i64>) -> ValueId`**
   - Gathers elements from input using an index tensor.
@@ -279,11 +292,15 @@ reduction MUST be refused at check time when the type gives the shape of the inp
 
 No operation of the language gives an undefined value. An index or a slice bound that is outside its axis MUST be
 refused at check time with [`E3011`](./errors.md#e3011-index-outside-its-axis) exactly when it is an integer literal
-alone or after a unary `-` ([Literals](./lexical.md#literals)), with or without parentheses around it (one pair or more), and the
-type gives the extent of the axis; every other index or slice bound that is outside its axis makes the
-[defined stop](./memory.md#the-defined-stop) at run time with [`E6001`](./errors.md#e6001-out-of-bounds-index), and an
-implementation refuses no other index or slice bound at check time. On `a: [i64; 4]`, `a[4]`, `a[-1]` and `a[(4)]` are
-refused at check time, and `a[2 + 2]` and `a[i]` with `i = 4` pass the check and make the defined stop. An index is
+alone or after a unary `-` ([Literals](./lexical.md#literals)), with or without parentheses around it (one pair or
+more), and it is negative or the type gives the extent of the axis; every other index or slice bound that is outside
+its axis makes the [defined stop](./memory.md#the-defined-stop) at run time with
+[`E6001`](./errors.md#e6001-out-of-bounds-index), and an implementation refuses no other index or slice bound at check
+time for its value. On `a: [i64; 4]`, `a[4]`, `a[-1]` and `a[(4)]` are refused at check time, and `a[2 + 2]` and `a[i]`
+with `i = 4` pass the check and make the defined stop. On `xs: Vec<i64>`, whose type gives no extent, `xs[-1]` is
+refused at check time too. An item of the list of `index(t, [i, j])` is an index, so `index(t, [5])` on the extent 2 is
+refused at check time. A bound of a tensor slice in a source MUST be a constant expression
+([Indexing a tensor](./shapes.md#indexing-a-tensor)). An index is
 outside its axis when it is negative or not less than the extent of the axis, and a slice bound when it is negative or
 greater than the extent. No bound is clamped, and no index counts from the end. A dimension of size 0 is valid (an empty
 slice gives one); a negative dimension MUST be refused with [`E3006`](./errors.md#e3006-negative-dimension), and a
@@ -327,6 +344,14 @@ negative dimension that is known only at run time makes the defined stop, whose 
       `W_out = floor((W_in + pad_w - W_k) / stride_w) + 1`, where `pad_h` and `pad_w` are the sum of the two
       padding values of the height pair and of the width pair
   - **Dtype rules**: input and filter MUST have the same dtype; output has the same dtype.
+  - **Semantics**: the filter is not flipped. `output[n, i, j, c]` is the sum over all `h`, `w` and `k` of
+    `input[n, i * stride_h + h - pad_top, j * stride_w + w - pad_left, k] * filter[h, w, k, c]`, where a position
+    outside the input counts as 0. The image `[1, 2, 3]` of height 1 and the filter `[2, 5]` give `[12, 19]`.
+    - `Valid` padding: `pad_top` and `pad_left` are 0
+    - `Same` padding: the padding of the height is `max(0, (H_out - 1) * stride_h + H_k - H_in)`, and `pad_top` is half
+      of it, rounded down, so an odd pad goes to the end (the bottom, and for the width the right); `pad_left` follows
+      in the same way from the width
+    - `Custom` padding: `pad_top` and `pad_left` are the first values of the height pair and of the width pair
   - **Verification**:
     - Input MUST have rank 4
     - Filter MUST have rank 4
@@ -338,7 +363,7 @@ negative dimension that is known only at run time makes the defined stop, whose 
 ### Activation and elementwise unary operations
 
 - **`Relu(input) -> ValueId`**
-  - Computes rectified linear unit: `max(0, x)` elementwise
+  - Computes rectified linear unit elementwise: `x` where `x` is greater than 0, else 0 (a NaN gives 0)
   - **Shape rules**: output shape equals input shape (no broadcasting)
   - **Dtype rules**: input MUST be a floating-point dtype (f32 or f64); output has the same dtype.
     Integer dtypes MAY be supported as an extension but are not required for Core v1 conformance.
@@ -371,7 +396,8 @@ Before optimisation, autodiff, or lowering, modules MUST be **canonicalised**:
   when safe. Implementations MUST NOT fold operations that would result in unsafe or undefined
   behaviour; those remain unfused.
 - **Dead instruction pruning**: instructions whose outputs are unused and are not declared module
-  outputs or referenced by gradient outputs MAY be removed.
+  outputs or referenced by gradient outputs MAY be removed. An instruction that can make the
+  [defined stop](./memory.md#the-defined-stop) is never unused and MUST NOT be removed.
 
 All downstream pipelines (autodiff, MLIR lowering, runtime execution) assume inputs are verified and
 canonical.

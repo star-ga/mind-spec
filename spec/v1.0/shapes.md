@@ -40,8 +40,10 @@ Rank(Shape) = n
 ```
 
 Core v1 has no symbolic or unknown dimension: every dimension of a type is known at check time
-([The tensor type](#the-tensor-type)). A dimension that a program computes at run time (for example an
-argument of a constructor function) is a value, not a dimension of a type.
+([The tensor type](#the-tensor-type)). A shape argument of a constructor function gives the shape of the result at
+check time when each item of its list is an integer literal or the name of a `const`: `zeros([2])` has the shape `[2]`.
+A dimension that a program computes at run time (for example `zeros([n])` with a parameter `n`) is a value, not a
+dimension of a type.
 
 The verifier rejects tensors with a negative dimension; a negative dimension that
 is known only at run time makes the defined stop. Scalars remain
@@ -89,10 +91,11 @@ The parameter `x` has the shape `[3]`; `k` is a scalar and extends to that shape
 An array literal whose expected type is `Tensor<D, S>` is a tensor literal. Its nesting depth is the rank, and the
 lengths of its nested lists are the dimensions; they MUST equal the shape `S`, else the literal MUST be refused at
 check time with [`E3010`](./errors.md#e3010-invalid-shape-in-literal). A ragged literal, whose nested lists at one
-depth have different lengths, MUST be refused with `E3010` as well. A cast to a tensor type, written with a type name
-(`e as V` after `type V = Tensor<f32, [2]>;`), MUST be refused with [`E2016`](./errors.md#e2016-invalid-cast); the type
-of a cast has no type-argument list, so `e as Tensor<f32, [2]>` has no derivation ([Casts](./language.md#casts)). The
-tensor constructor `tensor(e, dtype: D)` ([Tensor operations](./language.md#tensor-operations)) converts the dtype.
+depth have different lengths, MUST be refused with `E3010` as well. A cast of a value of another type to a tensor type,
+written with a type name (`e as V` after `type V = Tensor<f32, [2]>;`), MUST be refused with
+[`E2016`](./errors.md#e2016-invalid-cast), and a cast of a tensor to its own type is the identity; the type of a cast
+has no type-argument list, so `e as Tensor<f32, [2]>` has no derivation ([Casts](./language.md#casts)). The tensor
+constructor `tensor(e, dtype: D)` ([Tensor operations](./language.md#tensor-operations)) converts the dtype.
 
 ```mind
 let m: Tensor<f32, [2, 3]> = [[1.0, 2.0, 3.0],
@@ -110,6 +113,12 @@ refused at check time with [`E3014`](./errors.md#e3014-too-many-index-items). Th
 whole. An item that is a scalar index drops its axis, and an item that is a slice (`s:e:k` and its forms with omitted
 parts, [Tuple index](./language.md#tuple-index)) keeps it. An index of an array `[T; n]` holds one item.
 
+The start, the stop and the step of a slice MUST be constant expressions, as the initializer of a `const` is
+([Module level](./language.md#module-level)), because they give a dimension of the type of the result: `t[0:i]` with a
+parameter `i` is refused at check time with [`E3018`](./errors.md#e3018-slice-bound-that-is-not-constant), and
+`t[::-1]`, whose step is not positive, with [`E3017`](./errors.md#e3017-invalid-slice-step)
+([Tuple index](./language.md#tuple-index)). The lists of the function `slice` follow the same rules.
+
 ```mind
 fn pick(t: Tensor<f32, [4, 3]>) -> Tensor<f32, [4]> {
     return t[:, 1];
@@ -122,14 +131,17 @@ fn pick(t: Tensor<f32, [4, 3]>) -> Tensor<f32, [4]> {
 ## Comparison of tensors
 
 `==` and `!=` on two tensors of one dtype and one shape compare the whole values and give one `bool`; there is no
-broadcast. `<`, `<=`, `>` and `>=` with a tensor operand MUST be refused at check time with
-[`E2008`](./errors.md#e2008-operator-not-defined-for-tensor-operands).
+broadcast. Two dtypes MUST be refused at check time with
+[`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation), and two shapes with
+[`E3015`](./errors.md#e3015-plain-operator-on-two-shapes). `<`, `<=`, `>` and `>=` with a tensor operand MUST be
+refused at check time with [`E2008`](./errors.md#e2008-operator-not-defined-for-tensor-operands).
 
 ## Broadcasting
 
 Broadcasting is the rule by which the dotted operators `.+`, `.-`, `.*`, `./` and `.%` and the batch dimensions of
 `matmul` extend the shapes of two operands to one shape ([Elementwise binary](#elementwise-binary)). The plain
-operators do not broadcast. The rule aligns the two shapes from the right and extends a dimension of size 1.
+operators and the elementwise functions of two operands do not broadcast. The rule aligns the two shapes from the
+right and extends a dimension of size 1.
 
 Given two shapes `A` and `B`, broadcasting proceeds as:
 
@@ -273,27 +285,28 @@ Conforming implementations MUST maintain these invariants:
 
 ### Elementwise unary
 
-For **unary elementwise** operators (for example, `tensor.relu`, `tensor.neg`,
-`tensor.exp`, `tensor.log`) no broadcasting is required. The output shape is
+For **unary elementwise** operators (the prefix operator `-` and, for example,
+`tensor.relu`, `tensor.exp`, `tensor.log`) no broadcasting is required. The output shape is
 exactly the input shape:
 
 ```text
 Shape_out = Shape_in
 ```
 
-Shape errors occur only if the operator is applied to a rank or dtype outside
-its defined domain (for example, applying a floating-point-only op to an
-integer tensor where the implementation does not support it).
+An operand of a dtype outside the domain of the operator (for example, an
+integer tensor for a floating-point-only operator) MUST be refused at check time
+with [`E2005`](./errors.md#e2005-invalid-dtype-for-operation).
 
 ### Elementwise binary
 
 A binary elementwise operation has two source forms, and the form says whether the shapes broadcast
 ([Tensor operators and broadcasting](./language.md#tensor-operators-and-broadcasting)):
 
-- **Plain operators** `+`, `-`, `*`, `/` and `%` on two tensors need one dtype and one shape; the output has that
-  shape. A scalar operand extends to the shape of the tensor operand. A plain operator on two tensors of different
-  shapes that broadcast together MUST be refused at check time with
-  [`E3015`](./errors.md#e3015-plain-operator-on-two-shapes), and the fix is the dotted operator.
+- **Plain operators** `+`, `-`, `*`, `/` and `%`, and the elementwise functions of two operands such as `max(a, b)`,
+  need one dtype and one shape on two tensors; the output has that shape. A scalar operand extends to the shape of the
+  tensor operand. A plain operator or such a function on two tensors of different shapes MUST be refused at check time
+  with [`E3015`](./errors.md#e3015-plain-operator-on-two-shapes); where the two shapes broadcast together, the fix of the
+  operator is the dotted operator.
 - **Dotted operators** `.+`, `.-`, `.*`, `./` and `.%` broadcast. The operands share a dtype, and the output shape is
   the broadcasted shape of the two inputs:
 
@@ -308,8 +321,8 @@ A binary elementwise operation has two source forms, and the form says whether t
   has the precedence of its plain operator.
 
 Two operands of different dtypes MUST be refused with
-[`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation) in both forms, and two shapes that do not broadcast
-together with `E3001` in both forms. When more than one code fits one operator expression, the
+[`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation) in both forms. On the shapes `[2]` and `[3]`,
+`a + b` is refused with `E3015` and `a .+ b` with `E3001`. When more than one code fits one operator expression, the
 [order of the catalog](./errors.md#order-of-codes-in-an-operator-expression) holds. So every expansion of a shape is
 written in the source, and one search for the dotted operators finds every one.
 
