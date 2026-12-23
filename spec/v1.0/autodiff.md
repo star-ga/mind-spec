@@ -33,10 +33,10 @@ A Core v1 source writes a gradient with the function attribute `#[grad(g, p1, ..
 - The result of `g` is the gradient of the result of `f` with respect to the named parameters: for one named
   parameter it has the type of that parameter, and for k named parameters it is the tuple of their types, in the
   order of the attribute.
-- `g` is an ordinary function of the module. Its name MUST NOT be the name of another item of the module
-  ([Module level](./language.md#module-level), [`E2720`](./errors.md#e2720-duplicate-name), and
-  [`E2021`](./errors.md#e2021-bimap-generated-name-collision) for a function that the attribute `bimap` derives), and a
-  call `g(args)` takes the arguments of `f`.
+- `g` is an ordinary function of the module, and it is `pub` when `f` is `pub`. Its name MUST NOT be the name of
+  another item of the module ([Module level](./language.md#module-level), [`E2720`](./errors.md#e2720-duplicate-name),
+  and [`E2021`](./errors.md#e2021-bimap-generated-name-collision) for a function that the attribute `bimap` derives),
+  and a call `g(args)` takes the arguments of `f`.
 - The value of `g` is the reverse-mode gradient that this chapter defines over the Core IR of `f`. `g` is a function
   of the IR with a fixed signature, so its result is bit-identical on every backend by the same rule as every other
   function. This edition does not yet give the order in which three or more contributions to one gradient are added, nor
