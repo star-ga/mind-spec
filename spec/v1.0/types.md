@@ -568,8 +568,9 @@ Static traits are part of Core v1: a `trait` declares method signatures, `impl T
   has the type `S` of `impl T for S`, whatever type the signature names there.
 - Trait implementations MUST be coherent: for any type and trait pair there MAY be at most one
   implementation in scope.
-- Two traits MUST NOT give one type a method of the same name: the later `impl`, not the call, MUST be refused at check
-  time with [`E2705`](./errors.md#e2705-method-that-two-traits-give-to-one-type).
+- Two traits, or a trait and the [standard library](./stdlib.md), MUST NOT give one type a method of the same name: the
+  later `impl`, not the call, MUST be refused at check time with
+  [`E2705`](./errors.md#e2705-method-that-two-traits-give-to-one-type).
 - A trait bound of a type parameter is written in the type-parameter list only (`<T: Bound>`, `TypeParameter` of
   [`grammar-syntax.ebnf`](./grammar-syntax.ebnf)). There is no `where` clause: `where` is a reserved word that no rule
   spells, so `fn f<T>(x: T) -> T where T: Numeric` has no derivation.
