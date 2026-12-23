@@ -35,8 +35,8 @@ A block `extern "C" { fn f(x: i64) -> i64; }` ([Module level](./language.md#modu
 ### Struct layout attribute
 
 - **Name and position.** `#[repr(C)]` is the attribute name `repr` with the one argument `C` (`Attribute` of
-  [`grammar-syntax.ebnf`](./grammar-syntax.ebnf)). It stands directly before a `struct` declaration
-  (`AttributedItem`). This chapter defines `repr` with no other argument and at no other position.
+  [`grammar-syntax.ebnf`](./grammar-syntax.ebnf)). It stands among the attributes of a `struct`
+  declaration (`ModuleItem`). This chapter defines `repr` with no other argument and at no other position.
 - **Meaning.** The struct has a fixed layout in memory. (1) The fields are stored in the order in which the
   declaration lists them. (2) The first field starts at offset 0, and every other field starts at the lowest
   offset that is not lower than the end of the field before it and is a multiple of the alignment of its type.

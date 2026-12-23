@@ -17,7 +17,7 @@ limitations under the License.
 # Surface Language (Normative)
 
 This chapter summarises the Core v1 surface language constructs that compile down to the Core IR.
-Detailed lexical and type rules continue to live in the legacy chapters ([`lexical.md`](./lexical.md),
+Detailed lexical and type rules continue to live in the chapters ([`lexical.md`](./lexical.md),
 [`types.md`](./types.md)); this document consolidates the tensor-oriented subset implemented in
 [`star-ga/mind`](https://github.com/star-ga/mind).
 
@@ -569,8 +569,8 @@ before the `=`, and the place
 
 **Closure binding.** `let f = |n; x: i64| -> i64 { x + n };` (`ClosureExpression`) binds a closure with one capture,
 `n`, and one parameter, `x`, and `f(3)` calls it. The `let` is a statement of the body of a function, not of a block
-inside it, and the parameter has another name than the capture; every other closure bar, also in an inner block, as an
-argument, as a result or in an expression, MUST be refused with
+inside it, its pattern is a name with no `mut` and no type, and the parameter has another name than the capture; every
+other closure bar, also in an inner block, as an argument, as a result or in an expression, MUST be refused with
 [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way). The capture has the type `bool` or an integer type whose
 values all fit `i64`; a capture of another type MUST be refused at check time with
 [`E2001`](./errors.md#e2001-type-mismatch). The parameter and the result can have any type. The capture takes the value

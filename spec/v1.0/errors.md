@@ -473,8 +473,9 @@ with the narrower trigger holds.
   `>` or `>=` is [`E2008`](#e2008-operator-not-defined-for-tensor-operands); a prefix `-` on an operand of an
   unsigned integer type that is not a literal (for a literal see [`E2408`](#e2408-literal-out-of-range)); a dtype of a
   tensor type outside the set of the profile (`Tensor<bool, [2]>`,
-  [The tensor type](./shapes.md#the-tensor-type)); an index, a slice bound or a bound of a `for` range that is
-  not of an integer type (`a[1.5]`, hint `as i64`)
+  [The tensor type](./shapes.md#the-tensor-type)); an index (also the `i` of
+  `xs.get(i)` and `xs.set(i, v)`), a slice bound or a bound of a `for` range that is not of an integer type (`a[1.5]`,
+  hint `as i64`)
 - **Example**: `E2005: Log requires floating-point dtype, found i32 at line 20, column 10`
 
 ### E2006: Trait bound not satisfied
@@ -732,7 +733,7 @@ exclusivity analysis; those guarantees remain future work.
   ([Bindings and assignment](./language.md#bindings-and-assignment),
   [Changing a container](./memory.md#changing-a-container)). A store in an element of a slice parameter
   (`s[i] = v;`, `s.set(i, v);`) is no such fault: `&mut [T]` gives the right to it, and through `&[T]` it is
-  [`E2033`](#e2033-borrowed-slice-capability-violation).
+  [`E2033`](#e2033-borrowed-slice-capability-violation), as is a push through either.
 - **Required context**: the left operand or the receiver, the location of the assignment or of the call and, for
   a place, the location of the binding of its root, with the fix: declare the root with `let mut`, or change a
   place.
@@ -952,7 +953,7 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 - **Example**: `E3004: Sum axis 3 out of range for rank-3 tensor at line 15, column 20`
 
 ### E3005: Duplicate axis
-- **Trigger**: Reduction, reshape or squeeze specifies same axis multiple times
+- **Trigger**: Reduction or squeeze specifies same axis multiple times
 - **Required context**: operation, axis list, duplicate axis
 - **Example**: `E3005: Sum has duplicate axis 1 in axes [0, 1, 1] at line 12, column 15`
 

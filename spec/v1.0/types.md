@@ -132,7 +132,7 @@ applicable rule. Selected core rules include:
 
 - **Variable**: if x : T ∈ Γ then Γ ⊢ x : T.
 - **Let binding**: if Γ ⊢ e1 : T1 and Γ, x : T1 ⊢ e2 : T2 then Γ ⊢ let x = e1 in e2 : T2.
-- **Function abstraction**: if Γ, x1 : T1, ..., xn : Tn ⊢ e : U then Γ ⊢ fn(x1 : T1, ..., xn : Tn) -> U { e } : fn(T1, ..., Tn) -> U.
+- **Function abstraction** *(not in Core v1)*: if Γ, x1 : T1, ..., xn : Tn ⊢ e : U then Γ ⊢ fn(x1 : T1, ..., xn : Tn) -> U { e } : fn(T1, ..., Tn) -> U.
 
 ### Fixed-array literal cardinality
 
@@ -496,7 +496,7 @@ slice parameter accepts a `Vec<T>` value or a mutable slice value; a
 read-only parameter also accepts a mutable slice value. An argument is compatible and
 proven when its static type is `Vec<T>` or a slice type with the element type `T` of the
 parameter, whatever expression made the value, or when it is an array literal whose elements
-have the type `T`. Read-only slices
+have the type `T` or change to it without a cast. Read-only slices
 permit indexing, the method `s.get(i)`, which gives the element `i` with the same refusal and the same
 [defined stop](./memory.md#the-defined-stop) as `s[i]`, the method `s.len()`, which
 gives the length, and a `for` loop over the elements (`for x in xs { }`). Mutable slices add indexed
@@ -573,7 +573,8 @@ Static traits are part of Core v1: a `trait` declares method signatures, `impl T
   spells, so `fn f<T>(x: T) -> T where T: Numeric` has no derivation.
 - A type parameter of a function has no derivation: an implementation that does not provide it as an extension MUST
   refuse `fn f<T: Get>(x: T) { }` with [`E1101`](./errors.md#e1101-unexpected-token), whatever the bound is.
-- A method call gives a generic method its type arguments with `e.m::<A>(x)` (`MemberOperator`).
+- A method call gives a generic method its type arguments with `e.m::<A>(x)` (`MemberOperator`)
+  *(not in Core v1)*.
 
 Trait resolution MUST respect lexical scoping. The reference
 implementation uses a Rust-level trait-based plugin architecture internally for backend selection;

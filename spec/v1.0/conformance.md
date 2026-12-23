@@ -345,7 +345,7 @@ For **CPU baseline** conformance, implementations MUST pass tests covering:
 
 - All Core v1 operations from ir.md:
   * Constants: ConstI64, ConstF32, ConstF64, ConstTensor
-  * Binary ops: Add, Sub, Mul
+  * Binary ops: Add, Sub, Mul, Div
   * Reductions: Sum, Mean (with all keepdims and axes combinations)
   * Shape ops: Reshape, Transpose, ExpandDims, Squeeze
   * Indexing: Index, Slice, Gather
@@ -356,8 +356,8 @@ For **CPU baseline** conformance, implementations MUST pass tests covering:
 
 - Autodiff gradients: forward and backward for all differentiable operations
 
-- Error codes: at least one test per E-code cataloged in errors.md, including E6009 and without E2006, which needs an
-  extension
+- Error codes: at least one test per E-code of errors.md that is in force and that an implementation with no
+  extension can give, including E6009; no operation of Core v1 gives E6005 or E6006
 
 - Materialization tests: E6009 for a deterministic limit and an unrepresentable
   aggregate lowering operation; each refusal exits nonzero and leaves no

@@ -21,8 +21,8 @@ Status marks. A comment that starts with "NOT IN CORE v1" marks a form
 that is written here for a later edition of the language; the mark names the
 part that it covers. Read as Core v1, this grammar has every marked part
 removed. The form is not part of Core v1: a conforming implementation
-refuses it or documents it as an extension. The file core-v1-forms.md lists the
-status of each form.
+refuses it or documents it as an extension; it always refuses a FunctionType.
+The file core-v1-forms.md lists the status of each form.
 *)
 
 (* Lookahead. Every choice of this grammar is decided by at most three  *)

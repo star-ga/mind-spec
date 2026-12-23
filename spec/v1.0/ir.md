@@ -276,7 +276,7 @@ the input, and makes the [defined stop](./memory.md#the-defined-stop) at run tim
     - Negative `steps` (reverse slicing) are NOT supported. In a source the step is constant and is checked at check
       time ([Indexing a tensor](./shapes.md#indexing-a-tensor))
     - Empty slices (where ends\[i\] ≤ starts\[i\] for positive step) produce size-0 dimensions
-- **`Gather(input, indices: tensor<i32|i64>) -> ValueId`**
+- **`Gather(input, indices: Tensor<i32|i64>) -> ValueId`**
   - Gathers elements from input using an index tensor.
   - **Shape rules**:
     - If `indices` has shape \[I₀, I₁, ..., Iₖ\] and `input` has shape \[D₀, D₁, ..., Dₘ\]
