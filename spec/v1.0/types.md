@@ -364,9 +364,10 @@ to `f64`, which holds every value), a floating-point type to an integer, and `f6
 not change with it: a `Vec<i32>` is not a `Vec<i64>`.
 
 At every other place, such as a `let` with no type, two number types among the values that an `if` or a `match` can
-give, or among the elements of an array literal, MUST be refused at check time with
-[`E2001`](./errors.md#e2001-type-mismatch): `let y = if c { a } else { b };` and `[a, b]` with an `i32` `a` and an `i64`
-`b`. In `if c { a } else { 1 }` the 1 is an `i32` ([Type of a literal](#type-of-a-literal)).
+give, or among the elements of an array literal, also at one place inside them, MUST be refused at check time with
+[`E2001`](./errors.md#e2001-type-mismatch), because the whole has one type: with an `i32` `a` and an `i64` `b`,
+`let y = if c { a } else { b };`, `if c { Some(a) } else { Some(b) }`, `[a, b]` and `[[a], [b]]`. In
+`if c { a } else { 1 }` the 1 is an `i32` ([Type of a literal](#type-of-a-literal)).
 
 ### Struct literal bindings
 
