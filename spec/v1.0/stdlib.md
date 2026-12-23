@@ -496,7 +496,7 @@ The four print functions write these bytes. The trailing newline of `println` an
 | an integer | the decimal digits with no leading zero, after a `-` when the value is below 0: `-5` |
 | a `bool` | `true` or `false` |
 | a `String` | the bytes of the string, with no quotes |
-| a finite `f32` or `f64` | the shortest decimal text that reads back to the same bits of the type: `1.5`, `-0.0` |
+| a finite `f32` or `f64` | the decimal text that is described below: `1.5`, `-0.0` |
 | an infinity | `inf` or `-inf` |
 | a NaN | `NaN`, for every NaN |
 
