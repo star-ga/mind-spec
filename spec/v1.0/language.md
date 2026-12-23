@@ -568,8 +568,9 @@ before the `=`, and the place
 [Evaluation order](#evaluation-order). The rules of `op` for the types of its operands apply.
 
 **Closure binding.** `let f = |n; x: i64| -> i64 { x + n };` (`ClosureExpression`) binds a closure with one capture,
-`n`, and one parameter, `x`, and `f(3)` calls it. It is a statement of the body of a function, and the parameter has
-another name than the capture; every other closure bar MUST be refused with
+`n`, and one parameter, `x`, and `f(3)` calls it. The `let` is a statement of the body of a function, not of a block
+inside it, and the parameter has another name than the capture; every other closure bar, also in an inner block, as an
+argument, as a result or in an expression, MUST be refused with
 [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way). The capture has the type `bool` or an integer type whose
 values all fit `i64`; a capture of another type MUST be refused at check time with
 [`E2001`](./errors.md#e2001-type-mismatch). The parameter and the result can have any type. The capture takes the value
@@ -974,6 +975,7 @@ documentation MUST NOT present these as complete:
   containers such as a user-defined `Table<K, V>`); trait bounds in a type-parameter list are specified in
   [Types](./types.md) but not implemented.
 - **Closures / first-class functions**: **one form only**, the [closure binding](#bindings-and-assignment).
+  The refusal of another closure does not have the code `E1105` yet.
   Function values and higher-order functions are future extensions (see
   [Future Extensions](./future-extensions.md)); the compiler rejects fn-as-value use fail-loud. Since
   v0.10.3 a bare name of a function of the current module, or of a function-only

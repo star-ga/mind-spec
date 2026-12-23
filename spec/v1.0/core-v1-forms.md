@@ -114,9 +114,9 @@ does not change the status. A row without a mark makes no claim about the refere
 | `type X<T> = T;`, `struct S<T> { }`, `trait T<A> { }`, `trait T: U { }` | Not in Core v1 |
 | `P<A, B>` as a type, where `P` is a user-declared type | Not in Core v1 |
 | `fn(T) -> U` as a type (DN-59; `(T) -> U` has no derivation) | Core v1 refuses; the code is `E1105` |
-| `dyn Trait` as a type ([Type formation](./types.md#type-formation)) | Core v1 refuses; the code is `E1101` |
+| `dyn Trait` as a type ([Type formation](./types.md#type-formation)) | Core v1 refuses; the code is `E1101`; reference gap (`mindc check` refuses `fn f(a: dyn T)` with `E1001`) |
 | `fn(x: T) -> U { }` as an expression | Not in Core v1 |
-| `let f = \|n; x: i64\| -> i64 { x + n };` as a statement of the body of a function, then `f(3)`: the one closure form, with one capture (a `bool`, or an integer of a type whose values all fit `i64`) and one parameter ([Bindings and assignment](./language.md#bindings-and-assignment)) | Core v1 |
+| `let f = \|n; x: i64\| -> i64 { x + n };` as a statement of the body of a function, then `f(3)`: the one closure form, with one capture (a `bool`, or an integer of a type whose values all fit `i64`) and one parameter ([Bindings and assignment](./language.md#bindings-and-assignment)) | Core v1; reference conforms on the MLIR path; the native backend refuses it with `lane.source.closure` |
 | `let g = f;`, `h(f)`, `return f;` where `f` is the name of a closure | Core v1 refuses; the code is `E2037` |
 | `let f = \|n; x: i64\| -> i64 { x + n + m };` where `m` is another local name of the function | Core v1 refuses; the code is `E2002` |
 | `for i in a..b { }`, `for i in a..=b { }` ([Loops](./language.md#loops), DN-47, DN-80) | Core v1; reference gap (`mindc check` accepts `for i in 0..4` and the image exits with 6, probe `c_for_range`; it refuses `for i in 0..=3` with `E1001`, probe `c_for_range_incl`) |
