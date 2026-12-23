@@ -296,8 +296,20 @@ Implementations MUST support bidirectional type inference:
 
 - Expressions without annotations are checked by propagating expected types from their context.
 - When inference fails, diagnostics MUST include the expression span and the conflicting types.
-- Generic functions MUST infer type parameters when sufficient information is available. Otherwise
-  the call MUST be refused with [`E2003`](./errors.md#e2003-cannot-infer-type), because a call of a function has no
+- In a call of a function the arguments alone, the receiver included, decide the type parameters; the type that the
+  place of the call expects takes no part. A literal argument for a type parameter, alone or in an expression made of
+  literals only, takes its type from another argument, such as a name, a call or a cast ([Type of a
+  literal](#type-of-a-literal)): with an `i32` `a`, `max(a, 4)` and `max(3 as i32, 4)` are an `i32`. Two literal
+  arguments give each other no type: each has its default type, `i64` or `f64`. So `max(3, 4)` is an `i64` at every
+  place: `a + max(3, 4)` MUST be refused at check time with
+  [`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation), `let b: i32 = max(3, 4);` with
+  [`E2001`](./errors.md#e2001-type-mismatch), and `max(3, 4.0)` with `E2004`. The same holds for a function of the
+  program where an implementation provides type parameters as an extension: beside `fn id<T>(x: T) -> T { return x; }`
+  the call `id(3)` is an `i64`, and `id(3 as u8)` is a `u8`. Three things have a rule of their own: the constructor
+  functions `zeros`, `ones`, `full` and `eye` ([Construction](./stdlib.md#construction)), the key type of `map_new()`
+  ([Four pure-MIND modules](./stdlib.md#four-pure-mind-modules)), and a variant with a payload, which is no call of a
+  function: `let r: Result<i64, String> = Ok(4);` is valid. When the arguments leave a type parameter open, the call
+  MUST be refused with [`E2003`](./errors.md#e2003-cannot-infer-type), because a call of a function has no
   type-argument list ([Field access and method calls](./language.md#field-access-and-method-calls)).
 
 Inference relies on unification with occurs checks. Implementations SHOULD emit informative error
@@ -306,7 +318,8 @@ messages when inference requires additional annotations.
 ### Type of a literal
 
 A context expects a type in each place that [Implicit change of a number type](#implicit-change-of-a-number-type)
-lists, and in these: every other argument whose parameter type is known, another argument for the same type parameter
+lists, and in these: every other argument whose parameter type is known, an argument for the same type parameter as
+one that is no literal
 (`max(x, 0.0)`), the other operand of a binary operator that is not a shift, the other bound of a `for` range, another
 value of the same `if` or `match` and another element of the same array literal, also at one place inside them, and the
 operand of a cast when the operand is a floating-point literal and the target

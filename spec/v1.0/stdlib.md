@@ -312,7 +312,11 @@ gives the dtype. A dtype argument that is not the dtype of the written type, as 
 
 - **`full(shape: [i64], value: T, dtype: DType = infer) -> Tensor<dtype>`**
   - Creates tensor filled with constant `value`
-  - Dtype inferred from value if not specified
+  - When the dtype is left out, the written type of the place gives it, as for `zeros`; with no such type it is the
+    type of `value`: `full([2], 3)` has `i64` elements
+  - `value` stands where the dtype of the argument or of the place is expected ([Type of a
+    literal](./types.md#type-of-a-literal)): `full([2], 3, i32)` has `i32` elements, and `full([2], 1, f32)` MUST be
+    refused at check time with [`E2001`](./errors.md#e2001-type-mismatch)
 
 - **`eye(n: i64, dtype: DType = f32) -> Tensor<dtype>`**
   - Creates n×n identity matrix
