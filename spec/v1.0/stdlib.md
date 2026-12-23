@@ -935,7 +935,8 @@ run-to-run bit-identical and verified byte-identical across x86_64 + ARM64 on re
   specification says for an operation itself: `relu` of a NaN is 0
 - **Integer operations**: Exact (no approximation)
   - Overflow wraps in two's complement, as section 1 of [`determinism.md`](../../determinism.md) says, so at every width
-    the smallest value divided by -1 is that value, and the remainder is 0
+    the smallest value divided by -1 is that value, and the remainder is 0; an overflow in an expression made of
+    literals only is refused ([Type of a literal](./types.md#type-of-a-literal))
   - A division or a remainder by zero makes the [defined stop](./memory.md#the-defined-stop)
 
 Implementation evidence (informative): the reference implementation's fixed-order strict `f32` dot (length 4093) and 64×64 matrix-vector kernels carry committed output hashes that are identical for x86_64 AVX2 and ARM64 NEON (RFC 0015 section 5A.3, `c8efcf9a`); this covers those fixtures only and does not remove the tolerance allowance above for other vector reductions or transcendental functions. GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026); that result is for one program, not for these kernels.

@@ -805,10 +805,11 @@ exclusivity analysis; those guarantees remain future work.
 
 - **Trigger**: an integer literal whose value is outside the range of its type, or a floating-point literal whose
   value, rounded to its type, is greater in magnitude than the largest finite value of that type; a literal after a
-  unary `-` is one negative value (`let a: u8 = -1;`)
+  unary `-` is one negative value (`let a: u8 = -1;`); an integer step `+`, `-`, `*` or `/` of an expression made of
+  literals only whose value is outside the range of its type (`let x: u8 = 200 + 100;`)
   ([Type of a literal](./types.md#type-of-a-literal)).
-- **Required context**: the literal, its type and its location, with the fix: a literal in the range of the type,
-  or another type.
+- **Required context**: the literal or the value of the step, its type and its location, with the fix: a value in the
+  range of the type, or another type.
 - **Example**: `E2408: the literal 3000000000 is outside the range of i32 at line 2, column 18`
 - **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E2408`.
 
