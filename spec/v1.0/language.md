@@ -739,8 +739,9 @@ give it a form.
 
 A call follows only a function name, the name of a [closure binding](#bindings-and-assignment), a variant path
 (`E::A(x)`) or a method name (`NamePath` and `MemberOperator` of the grammar). Core v1 has no function values, so a call
-of any other value has no derivation and MUST be refused with `E1101`, with the message "a value is not a function in
-this edition": `5(3)`, `f(1)(2)`, `(f)(2)` and `(x.m)(a)` are refused.
+of any other expression has no derivation and MUST be refused with `E1101`, with the message "a value is not a function
+in this edition": `5(3)`, `f(1)(2)`, `(f)(2)` and `(x.m)(a)` are refused. A call of a name that is bound to another
+value, as in `let f = 1; f(2)`, MUST be refused with [`E2409`](./errors.md#e2409-callee-is-not-a-function).
 
 ## Record literals
 
