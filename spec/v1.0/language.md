@@ -909,7 +909,7 @@ refused. `pub` stands only before a named item: `pub import a.b;` has no derivat
 > the qualifier rule below were decided by the specification owner on 2026-10-07.
 
 Import paths separate their segments with `.` (`import a.b;`); the project gives the file of a path
-([Manifest Format](./package.md#manifest-format-mindtoml)). An import binds a qualifier in the
+([Project layout](./package.md#project-layout)). An import binds a qualifier in the
 module that declares it: the last segment of its path (`b` for `import a.b;`). In that module, a
 reference `q.m`, or a call `q.m(args)`, whose head `q` is an import qualifier denotes the `pub` member `m`
 of the module that import names. It MUST resolve to that module's member even when another
