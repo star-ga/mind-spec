@@ -107,7 +107,7 @@ does not change the status. A row without a mark makes no claim about the refere
 | `let v: Vec<i64> = a;` with `a: array<i64>`, and the reverse: `array<T>` and `Vec<T>` are two types ([Type formation](./types.md#type-formation)) | Core v1 refuses; the code is `E2001` |
 | `let n: i64 = "a";`: a string literal where another type is expected | Core v1 refuses; reference gap (`mindc check` accepts it) |
 | String escapes `\n \r \t \0 \\ \' \"` and `\u{HEX}` ([String escapes](./language.md#string-escapes)) | Core v1 |
-| `trait T { }`, `impl T for S { }`: static traits ([Traits and generics](./types.md#traits-and-generics)) | Core v1 |
+| `trait T { fn get(p: S) -> i64; }`, `impl T for S { fn get(p: S) -> i64 { return p.a; } }` and the call `p.get()` ([Field access and method calls](./language.md#field-access-and-method-calls)) | Core v1 |
 | `type X<T> = T;`, `struct S<T> { }`, `trait T<A> { }`, `trait T: U { }` | Not in Core v1 |
 | `P<A, B>` as a type, where `P` is a user-declared type | Not in Core v1 |
 | `fn(T) -> U` as a type (DN-59; `(T) -> U` has no derivation) | Not in Core v1; the code is `E1105` |

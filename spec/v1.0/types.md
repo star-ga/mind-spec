@@ -540,10 +540,11 @@ yet shipped conformance artifacts.
 > closures beyond [one form](./language.md#bindings-and-assignment) and first-class function values. See
 > [Future Extensions](./future-extensions.md#deferred-core-language-features) for the roadmap.
 
-Static traits are part of Core v1: a `trait` declares method signatures, `impl Trait for Type`
-(`ImplDeclaration` of [`grammar-syntax.ebnf`](./grammar-syntax.ebnf)) gives their bodies for one type, and the type
-of the receiver selects the method at check time. There are no trait objects: `dyn Trait` is not a form of the
-language.
+Static traits are part of Core v1: a `trait` declares method signatures, `impl T for S { ... }`
+(`ImplDeclaration` of [`grammar-syntax.ebnf`](./grammar-syntax.ebnf)) gives their bodies for the type `S`, and
+`p.get()` calls the function `get` that the type of the receiver `p` selects at check time
+([Field access and method calls](./language.md#field-access-and-method-calls)). There are no trait objects:
+`dyn Trait` is not a form of the language.
 
 - An `impl` block MUST give every method that its `trait` declares
   ([`E2707`](./errors.md#e2707-trait-method-missing-from-an-impl)) and no other method
