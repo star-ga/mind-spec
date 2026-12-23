@@ -945,8 +945,19 @@ other than `"C"` MUST be refused with [`E2502`](./errors.md#e2502-invalid-attrib
 no symbol; a call of `f` needs the symbol at the link ([Scope and stability](./ffi.md#scope-and-stability)). An enum
 payload list may end with `,`.
 
-The initializer of a `const` is a constant expression with no call: `const K: i64 = f();` MUST be refused at check
-time with [`E2001`](./errors.md#e2001-type-mismatch). It may name other constants, in every order of the declarations:
+A **constant expression** is a literal, the name of a constant, a variant with no payload, or one of these forms made
+of constant expressions only: a unary operator, a binary operator, a cast, parentheses around one, an array literal, a
+tuple, a record literal, a field of a record and a place of a tuple. Every other form is none, such as an index, an
+`if`, a `match`, a block and a call. Its value is the one that the same expression has in the body of a function, and
+it is computed at check time. Where the source needs a constant expression, one whose evaluation divides an integer by
+zero, with `/` or `%`, has no value and MUST be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch):
+`const A: i64 = 7 / 0;` is refused, also when nothing uses `A`.
+
+The initializer of a `const` is a constant expression: `const K: i64 = f();`, `const K: i64 = [4, 5][0];` and
+`const K: i64 = if true { 4 } else { 5 };` MUST be refused at check time with `E2001`, and with
+`struct A { x: i64, y: i64 }` and `const P: A = A { x: 1, y: 2 };` the constant `const Q: i64 = P.x;` is 1. Each use
+of the name of a constant gives a new value of its initializer: with `const S: String = "a";`, `string_len(S)` is 1
+also after `string_push_byte(S, 98)`. An initializer may name other constants, in every order of the declarations:
 with `const A: i64 = B * 2;` before `const B: i64 = 4;`, `A` is 8. A constant that leads back to its own name, by its
 initializer or by its written type (`const A: i64 = A;`, `const A: i64 = B + 1;` with `const B: i64 = A;`, or
 `const A: [i64; A] = [1];`), has no value and MUST be refused at check time with
