@@ -1149,10 +1149,10 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 - **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E3018`.
 
 ### E3019: Size with no value
-- **Trigger**: a size in the list of a function that stands in the shape of no parameter of a tensor type and of no
-  tensor in a parameter of a tuple type, as in `fn linspace[N](a: f64, b: f64) -> Tensor<f64, [N]>`
-  ([Sizes of a function](./shapes.md#sizes-of-a-function)); the declaration is refused, also when no call of the
-  function stands in the program
+- **Trigger**: a size in the list of a function that no parameter gives a value
+  ([Sizes of a function](./shapes.md#sizes-of-a-function)), as in
+  `fn linspace[N](a: f64, b: f64) -> Tensor<f64, [N]>` and `fn f[N](t: (Option<Tensor<f64, [N]>>, i64))`; the
+  declaration is refused, also when no call of the function stands in the program
 - **Required context**: the size and its location in the list, with the fix: a parameter of a tensor type that names the
   size, such as `like: Tensor<f64, [N]>`
 - **Example**: `E3019: no tensor parameter gives the size 'N' a value at line 1, column 13`

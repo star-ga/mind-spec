@@ -138,9 +138,10 @@ returns 0.
 - **Value.** The value of a size comes from the tensors of the call. The parameters of a tensor type, and those of a
   tuple type with a tensor in it, are read from left to right, and each shape from left to right; the first dimension
   that names the size gives the value. A parameter of another type gives no value, also when it can hold a tensor: an
-  `Option` or a `Vec` can be empty. A size that no parameter gives a value MUST be refused at its declaration with
-  [`E3019`](./errors.md#e3019-size-with-no-value): `fn linspace[N](a: f64, b: f64) -> Tensor<f64, [N]>` is refused, and
-  with one more parameter `like: Tensor<f64, [N]>` it is valid.
+  `Option` or a `Vec`, as a parameter or in a tuple, can be empty. A size that no parameter gives a value MUST be
+  refused at its declaration with [`E3019`](./errors.md#e3019-size-with-no-value):
+  `fn linspace[N](a: f64, b: f64) -> Tensor<f64, [N]>` is refused, and with one more parameter `like: Tensor<f64, [N]>`
+  it is valid.
 - **Comparison.** Every other dimension that names the size is compared with the value, and one inside an `Option` or a
   `Vec` is compared when a tensor is there. When both numbers are known at check time and differ, the call MUST be
   refused with [`E3003`](./errors.md#e3003-dimension-mismatch). Else the program compares them before the first step of
