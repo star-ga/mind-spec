@@ -27,7 +27,8 @@ The container types are `Vec<T>`, the growable sequence, which is the type of th
 `Map<K, V>`, the map of `std.map`, and `String`
 ([Four pure-MIND modules](./stdlib.md#four-pure-mind-modules)). A value of a container type denotes a container
 record with identity, as a value of a struct type does. An array literal where a `Vec<T>` is expected, a string
-literal, and a library function that makes a container (`vec_new`, `map_new`, `string_new`) create a new record.
+literal, and a library function that makes a container (`vec_new`, `map_new`, `string_new`) create a new record, and so
+does a slice `xs[a:b]` of a `Vec<T>`.
 Binding, assigning, passing and returning keep the record; none of them copies the elements. After `let mut y: P = x;`
 with a struct `P`, a write to `y.a` is seen through `x`
 ([Record identity](./types.md#record-identity-and-fixed-array-values)).
@@ -50,14 +51,14 @@ bound that is outside its axis makes the [defined stop](#the-defined-stop) at ru
 [`E6001`](./errors.md#e6001-out-of-bounds-index), and an implementation refuses no other index or slice bound at check
 time for its value. So `xs[-1]`, `xs.get(-1)` and `xs.set(-1, 1)` are refused on every container, and `xs[5]` on a
 `Vec<i64>` of two elements makes the defined stop. A slice bound and a slice step in a source are constant expressions
-([Indexing a tensor](./shapes.md#indexing-a-tensor)). A slice of a fixed array is a copy
+([Indexing a tensor](./shapes.md#indexing-a-tensor)). A slice of a fixed array or of a `Vec<T>` is a copy
 ([Tuple index](./language.md#tuple-index)).
 
 A slice parameter (`&[T]` or `&mut [T]`,
 [Slice call implementation boundary](./types.md#slice-call-implementation-boundary)) is an extension: the Core v1
-grammar does not derive it. Where an implementation provides it, a slice made from a container at a call refers to the
-container record: after a push through another reference it shows the grown container, and it never shows released
-storage.
+grammar does not derive it. Where an implementation provides it, a container that is passed to it, as in `g(xs)`, is
+not copied: the slice refers to the container record. After a push through another reference it shows the grown
+container, and it never shows released storage.
 
 ## Changing a container
 
