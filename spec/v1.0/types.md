@@ -60,8 +60,8 @@ as `Vec<T>`. In Core v1 the type arguments belong to the predeclared generic typ
 
 **Type aliases.** `type A = B;` makes `A` another name of the type `B`: the two names are one type at every place
 where a type is written or compared. This holds through a chain of aliases (`type C = A;`), for a struct (`A { x: 1 }`),
-for an enum (`A::V`), and for the result type of `main`. An alias that leads back to its own name (`type A = B;` with
-`type B = A;`) names no type and MUST be refused at check time with
+for an enum (`A::V`), and for the result type of `main`. An alias that leads back to its own name (`type A = A;`, or
+`type A = B;` with `type B = A;`) names no type and MUST be refused at check time with
 [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner).
 
 Implementations MAY extend the set of primitive types but MUST document the extensions.
