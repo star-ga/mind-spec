@@ -75,15 +75,16 @@ Tensor operations introduce additional safety considerations:
 No operation of the language gives an undefined value. An index or a slice bound that is outside its axis MUST be
 refused at check time with [`E3011`](./errors.md#e3011-index-outside-its-axis) exactly when it is an integer literal
 alone or after a unary `-` ([Literals](./lexical.md#literals)), with or without parentheses around it (one pair or
-more), or, for a slice bound, any constant expression, and it is negative or the type gives the extent of the axis; every other index or slice bound that is outside its axis makes the
-[defined stop](./memory.md#the-defined-stop) at run time with [`E6001`](./errors.md#e6001-out-of-bounds-index), and an
-implementation refuses no other index or slice bound at check time for its value. On `a: [i64; 4]`, `a[4]`, `a[-1]`,
-`a[(4)]` and `a[0:2 + 3]` are refused at check time, and `a[2 + 2]` and `a[i]` with `i = 4` pass the check and make the defined stop. A
-slice bound and a slice step in a source are constant expressions ([Indexing a tensor](./shapes.md#indexing-a-tensor)). An index is
-outside its axis when it is negative or not less than the extent of the axis, and a slice bound when it is negative or
-greater than the extent. No bound is clamped, and no index counts from the end. A dimension of size 0 is valid (an empty
-slice gives one); a negative dimension MUST be refused with [`E3006`](./errors.md#e3006-negative-dimension), and a
-negative dimension that is known only at run time makes the defined stop, whose diagnostic names `E3006`.
+more), or, for a slice bound, any constant expression, and it is negative or the type gives the extent of the axis;
+every other index or slice bound that is outside its axis makes the [defined stop](./memory.md#the-defined-stop) at run
+time with [`E6001`](./errors.md#e6001-out-of-bounds-index), and an implementation refuses no other index or slice bound
+at check time for its value. On `a: [i64; 4]`, `a[4]`, `a[-1]`, `a[(4)]` and `a[0:2 + 3]` are refused at check time, and
+`a[2 + 2]` and `a[i]` with `i = 4` pass the check and make the defined stop. A slice bound and a slice step in a source
+are constant expressions ([Indexing a tensor](./shapes.md#indexing-a-tensor)). An index is outside its axis when it is
+negative or not less than the extent of the axis, and a slice bound when it is negative or greater than the extent. No
+bound is clamped, and no index counts from the end. A dimension of size 0 is valid (an empty slice gives one); a
+negative dimension MUST be refused with [`E3006`](./errors.md#e3006-negative-dimension), and a negative dimension that
+is known only at run time makes the defined stop, whose diagnostic names `E3006`.
 
 **Numeric overflow**:
 - Integer overflow wraps in two's complement, and an integer division or remainder by zero makes the

@@ -37,17 +37,18 @@ returns a container returns the handle that it received (`vec_push`, `map_insert
 MAY share one read-only record when no change can reach it. A function that gives a part of a string
 (`string_slice_from`) creates a new record with a copy of the bytes.
 
-On a value `xs` of type `Vec<T>`, `xs[i]` is the element `i`, counted from 0, and `xs.push(v)` appends the value `v`
-of type `T` to the record and has the value `xs`. `xs.set(i, v)` replaces the element `i` with the value `v` of type
-`T`. An index outside the container, also the `i` of `xs.set(i, v)` and of `xs.get(i)`, is the case of
+On a value `xs` of type `Vec<T>`, `xs[i]` is the element `i`, counted from 0, and `xs.push(v)` appends the value `v` of
+type `T` to the record and has the value `xs`. `xs.set(i, v)` replaces the element `i` with the value `v` of type `T`.
+An index outside the container, also the `i` of `xs.set(i, v)` and of `xs.get(i)`, is the case of
 [Index bounds](./ir.md#index-bounds). An index or a slice bound that is outside its axis MUST be refused at check time
-with [`E3011`](./errors.md#e3011-index-outside-its-axis) exactly when it is an integer literal alone or after a unary `-`
-([Literals](./lexical.md#literals)), with or without parentheses around it (one pair or more), or, for a slice bound,
-any constant expression, and it is negative or the type gives the extent of the axis; every other index or slice bound that is outside its axis makes the
-[defined stop](#the-defined-stop) at run time with [`E6001`](./errors.md#e6001-out-of-bounds-index), and an
-implementation refuses no other index or slice bound at check time for its value. So `xs[-1]`, `xs.get(-1)` and
-`xs.set(-1, 1)` are refused on every container, and `xs[5]` on a `Vec<i64>` of two elements makes the defined stop. A
-slice bound and a slice step in a source are constant expressions ([Indexing a tensor](./shapes.md#indexing-a-tensor)).
+with [`E3011`](./errors.md#e3011-index-outside-its-axis) exactly when it is an integer literal alone or after a unary
+`-` ([Literals](./lexical.md#literals)), with or without parentheses around it (one pair or more), or, for a slice
+bound, any constant expression, and it is negative or the type gives the extent of the axis; every other index or slice
+bound that is outside its axis makes the [defined stop](#the-defined-stop) at run time with
+[`E6001`](./errors.md#e6001-out-of-bounds-index), and an implementation refuses no other index or slice bound at check
+time for its value. So `xs[-1]`, `xs.get(-1)` and `xs.set(-1, 1)` are refused on every container, and `xs[5]` on a
+`Vec<i64>` of two elements makes the defined stop. A slice bound and a slice step in a source are constant expressions
+([Indexing a tensor](./shapes.md#indexing-a-tensor)).
 
 A slice parameter (`&[T]` or `&mut [T]`,
 [Slice call implementation boundary](./types.md#slice-call-implementation-boundary)) is an extension: the Core v1
