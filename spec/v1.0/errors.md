@@ -738,7 +738,7 @@ exclusivity analysis; those guarantees remain future work.
   arm and its identifier collides with a registered enum variant or with the
   name of a `const` item in scope (DN-22). Such an arm is neither a qualified
   discriminant test nor a valid final catch-all; for a `const`, the fix is
-  `n if n == K`.
+  `n if n == K` when its type has `==`.
 - **Required context**: the colliding identifier and source span, with guidance
   to qualify the variant, rename the binding, or move a catch-all binding to
   the final arm. A wildcard arm remains valid under first-match semantics.
@@ -791,7 +791,7 @@ exclusivity analysis; those guarantees remain future work.
 - **Trigger**: an unguarded bare-identifier arm that is the last arm and whose name is the name of an enum variant or
   of a `const` item in scope (DN-22)
 - **Required context**: the name and its location, with the fix: the variant pattern `E::A`, the guard
-  `n if n == K`, or another name for the binding
+  `n if n == K` when the type has `==`, or another name for the binding
 - **Example**: ``E2314: `K` names a constant; to compare, write `n if n == K` at line 3, column 9``
 
 ### E2401: Loop exit outside a loop

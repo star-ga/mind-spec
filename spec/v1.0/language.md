@@ -210,12 +210,16 @@ the type `bool`, a tuple type or a struct type MUST be refused at check time wit
 - The predeclared compound types compare by their parts: two tuples or two arrays element by element from index 0, up
   to the first two elements that differ, and two values of `Option` or `Result` first by the variant and then by the
   payload. `(1, 2) == (1, 2)` is true, and `o == Some(4)` is true when `o` holds a 4. Each part MUST have `==` itself.
-- No other type has `==` in this edition: a struct, an `enum` with a payload in some variant, `Vec`, `Map` and a slice
-  have none. Such a type can hold an address, so equal fields and equal values are two things, and no form lets a type
-  say what equal means. An operand of such a type, or of a compound type with such a part at any depth, MUST be
-  refused at check time with `E2005` at the operator: `p == q`, `(p, 1) == (q, 1)` and `Some(p) == Some(q)` on two
-  structs, and `xs == ys` on two `Vec<i64>`. A `match` or a function does the work, and `p.x == q.x` is valid for a
-  number `x`.
+  Where both operands are made of literals only, neither gives the other a type argument, so `None == None` and
+  `Ok(1) == Err("a")` MUST be refused at check time with [`E2003`](./errors.md#e2003-cannot-infer-type).
+- No other type has `==` in this edition: a struct, an `enum` with a payload in some variant, `Vec`, `Map` and the
+  slice types `&[T]` and `&mut [T]` have none. Such a type can hold an address, so equal fields and equal values are
+  two things, and no form lets a type say what equal means. An operand of such a type, or of a compound type with such
+  a part at any depth, MUST be refused at check time with `E2005` at the operator: `p == q`, `(p, 1) == (q, 1)` and
+  `Some(p) == Some(q)` on two structs, and `xs == ys` on two `Vec<i64>`. A `match` or a function does the work, and
+  `p.x == q.x` is valid for a number `x`. The type `unit` has no `==` either: with an `r` of the type
+  `Result<unit, String>`, `r == Ok(())` is `E2005`; a bare operand of the type `unit`, and a `()` where the other
+  operand has another type, is `E2001`, as below.
 
 `<`, `<=`, `>` and `>=` take numbers only; an operand of another type, such as a `bool` or a struct, MUST be refused
 with `E2005`, and a tensor with [`E2008`](./errors.md#e2008-operator-not-defined-for-tensor-operands). An operand of
@@ -864,15 +868,16 @@ let r = match x {
 
 A bare unguarded name arm matches every value. When its name is the name of an enum variant or of a `const` item in
 scope, the arm MUST be refused, with `E2301` when it is not the last arm and with `E2314` when it is the last arm; the
-message gives the fix `n if n == K`. That is the one report: no arm behind it gets `E2312`
-([Error recovery](./errors.md#error-recovery)). Any other bare unguarded name arm that is not the last arm MUST be
-refused with `E2312`, because no later arm can run. A dead arm, which no value can reach because the arms before it
-together match every value it matches, MUST be refused with `E2312`: `_` after `true` and `false` is refused. The same
-holds for an alternative that no value can reach, and for a pattern that matches no value, such as `5..=1`. A `match`
-that does not cover every value of its operand MUST be refused with `E2311`, and the message names one missing case,
-chosen by a fixed order: the variants in declaration order, `false` before `true`, and the least integer that no arm
-covers. `match b { true => 1, }` is refused, and the message names `false`. An arm with a guard counts neither here nor
-among the arms before a dead arm, because its guard can be false: `match x { n if n >= 0 => 1, n if n < 0 => 2, }` is
+message gives the fix: the variant pattern `E::A` for a variant, the guard `n if n == K` for a constant whose type has
+`==`, else another name. That is the one report: no arm behind it gets `E2312` ([Error
+recovery](./errors.md#error-recovery)). Any other bare unguarded name arm that is not the last arm MUST be refused
+with `E2312`, because no later arm can run. A dead arm, which no value can reach because the arms before it together
+match every value it matches, MUST be refused with `E2312`: `_` after `true` and `false` is refused. The same holds
+for an alternative that no value can reach, and for a pattern that matches no value, such as `5..=1`. A `match` that
+does not cover every value of its operand MUST be refused with `E2311`, and the message names one missing case, chosen
+by a fixed order: the variants in declaration order, `false` before `true`, and the least integer that no arm covers.
+`match b { true => 1, }` is refused, and the message names `false`. An arm with a guard counts neither here nor among
+the arms before a dead arm, because its guard can be false: `match x { n if n >= 0 => 1, n if n < 0 => 2, }` is
 refused with `E2311`, and `5 if c => 1, 5 => 2, _ => 3,` has no dead arm.
 
 ## Statement separators
