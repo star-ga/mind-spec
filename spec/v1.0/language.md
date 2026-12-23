@@ -959,13 +959,14 @@ at module level, such as `let x = 1;`, MUST be refused. An import has one form, 
 form of [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way), and its fix is `import a.b;`. Every item form
 is reached from `Module`. One file is one module. A module block `module m { ... }` (`ModuleBlock`) is an extension
 ([Core v1 scope](#core-v1-scope)). Where an implementation provides it, the block has a namespace and a visibility of
-its own, as a file has: beside `module m { pub fn f() -> i64 { return 3; } }` the item `fn f() -> i64 { return 4; }` is
-valid, and `m.f()` is 3. The attributes of an item come first, then `pub`, then the word that starts the item
+its own, as a file has: beside `module m { pub fn f() -> i64 { return 3; } }` the item `fn f() -> i64 { return 4; }`
+is valid, and `m.f()` is 3. The attributes of an item come first, then `pub`, then the word that starts the item
 ([Attributes](#attributes)). The external functions of a program are written in one form, the block
 `extern "C" { fn f(x: i64) -> i64; }` (`ExternDeclaration`): `extern "C" fn f();` has no derivation, and an ABI string
-other than `"C"` MUST be refused with [`E2502`](./errors.md#e2502-invalid-attribute). The block builds with no flag and
-no symbol; a call of `f` needs the symbol at the link ([Scope and stability](./ffi.md#scope-and-stability)). An enum
-payload list may end with `,`.
+other than `"C"` MUST be refused with [`E2502`](./errors.md#e2502-invalid-attribute). The block builds with no flag
+and no symbol; a call of `f` needs the symbol at the link ([Scope and stability](./ffi.md#scope-and-stability)). An
+enum payload list may end with `,`. An empty one is no payload: in `enum E { A(), B, }` the variant `A()` is the
+variant `A` with no payload. A source formatter writes `A`.
 
 A **constant expression** is a literal, the name of a constant, a variant with no payload, or one of these forms made
 of constant expressions only: a unary operator, a binary operator, a cast, parentheses around one, an array literal, a
