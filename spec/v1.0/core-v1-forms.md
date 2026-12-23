@@ -45,6 +45,8 @@ does not change the status. A row without a mark makes no claim about the refere
 | `fn main() -> i64 { }`, `fn main() { }`, `fn main() -> unit { }` ([Entry function](./language.md#entry-function)) | Core v1; reference gap (the native backend refuses `fn main() -> unit` with `lane.type.named`, and the image of `fn main() { let x = 1; }` exits with the status 1, and with 7 for `let x = 7;`, not 0) |
 | `fn main() -> f64 { }`, `fn main(n: i64) -> i64 { }`: an entry function with another result type or a parameter | Core v1 refuses; the code is `E2403`; reference gap (`mindc check` accepts both) |
 | `Tensor<dtype, [dims]>`, `(T, U)`, `[T; n]` | Core v1 |
+| `const A: i64 = B * 2;` with `const B: i64 = 4;` behind it: a constant that names another one, in every order ([Module level](./language.md#module-level)) | Core v1; reference gap (`mindc check` refuses an operator on the name of a constant with `E2001`) |
+| `const A: i64 = B;` with `const B: i64 = A;`, and `const A: i64 = A;`: a constant that leads back to its own name ([Module level](./language.md#module-level)) | Core v1 refuses; the code is `E2002`; reference gap (`mindc check` accepts both) |
 | `type A = B;` with `type B = A;`, and `type A = A;`: an alias that leads back to its own name ([Type formation](./types.md#type-formation)) | Core v1 refuses; the code is `E2002`; reference gap (`mindc check` accepts the first) |
 | `struct N { next: N, }`, and `struct A { b: B, }` with `struct B { a: A, }`: a struct that holds itself ([Type formation](./types.md#type-formation)) | Core v1 refuses; reference gap (`mindc check` accepts both) |
 | `struct N { kids: Vec<N>, }`: a container field is a reference and holds no value of the struct ([Type formation](./types.md#type-formation)) | Core v1 |

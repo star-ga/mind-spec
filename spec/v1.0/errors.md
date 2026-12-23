@@ -433,8 +433,9 @@ with the narrower trigger holds.
   ([Type formation](./types.md#type-formation)); the names `usize` and `isize` (fix `u64` or `i64`); `.` after a type, where `::` follows a type
   ([Module level](./language.md#module-level)); `::` after a module is
   [`E2731`](#e2731-path-separator-after-a-module); a qualified spelling of a predeclared variant (`Option::Some(1)`,
-  fix `Some(1)`); a type alias that leads back to its own name ([Type formation](./types.md#type-formation)); the name
-  of a `const` with the attribute `bimap` where a value stands ([Attributes](./language.md#attributes)); in the
+  fix `Some(1)`); a type alias that leads back to its own name ([Type formation](./types.md#type-formation)); a `const`
+  that leads back to its own name ([Module level](./language.md#module-level)); the name of a `const` with the attribute
+  `bimap` where a value stands ([Attributes](./language.md#attributes)); in the
   body of a [closure](./language.md#bindings-and-assignment), a local name of the function that is not its capture.
 - **Suggestions**: at most one, chosen by a fixed rule: a name in scope at that place at an edit distance of 2 or
   less, the least distance first, then the first in source order. No further diagnostic follows from the

@@ -941,7 +941,14 @@ no symbol; a call of `f` needs the symbol at the link ([Scope and stability](./f
 payload list may end with `,`.
 
 The initializer of a `const` is a constant expression with no call: `const K: i64 = f();` MUST be refused at check
-time with [`E2001`](./errors.md#e2001-type-mismatch).
+time with [`E2001`](./errors.md#e2001-type-mismatch). It may name other constants, in every order of the declarations:
+with `const A: i64 = B * 2;` before `const B: i64 = 4;`, `A` is 8. A constant that leads back to its own name, by its
+initializer or by its written type (`const A: i64 = A;`, `const A: i64 = B + 1;` with `const B: i64 = A;`, or
+`const A: [i64; A] = [1];`), has no value and MUST be refused at check time with
+[`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner), not with `E3013`, also when nothing uses it.
+Constants that all lead to each other are one group, and a group has one diagnostic: at the first of its declarations
+in the source, for a group of several modules in the module of it whose name comes first. The message names the
+constants of the group.
 
 A module has one namespace for its items of every kind, its external functions and its import qualifiers; the
 parameters of a function, the fields of a struct, the variants of an enum and the functions of a `trait` or an `impl`
