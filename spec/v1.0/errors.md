@@ -262,7 +262,7 @@ fits it: `a = b = 7;` and `f(x = 1)` are `E1107`, and `x := 5;` is `E1105`. A sy
 
 ### E1101: Unexpected token
 - **Trigger**: the parser expects one token of a set and finds another, and no other E11xx code describes the
-  fault; this includes every form that has no derivation, for example `5(3)` (a value is not a function in this
+  fault; this includes every form that has no derivation, for example `5(3)` and `(f)(2)` (a value is not a function in this
   edition), `a < b < c`, `+x`, `&x`, `(T)` as a type, `import a.*;` (DN-89), `a[1..3]` and `let r = 0..4;`, and a
   documentation comment (`///` or `//!`) in a place where none stands
   ([Comments and whitespace](./lexical.md#comments-and-whitespace))
@@ -399,7 +399,8 @@ with the narrower trigger holds.
   `mlir-build` and `cross-module-imports` features on a unix host. Checking
   reports a located E2002, and the project build refuses to embed the module
   as a runtime fallback.
-- **Also**: the names `usize` and `isize` (fix `u64` or `i64`); `.` after a type, where `::` follows a type
+- **Also**: a name that is not a field of the struct, in an access `p.f`, a record literal or a record pattern; the
+  type `Tensor<f32>` with no shape; the names `usize` and `isize` (fix `u64` or `i64`); `.` after a type, where `::` follows a type
   ([Module level](./language.md#module-level)); `::` after a module is
   [`E2731`](#e2731-path-separator-after-a-module); a qualified spelling of a predeclared variant (`Option::Some(1)`,
   fix `Some(1)`); a type alias that leads back to its own name ([Type formation](./types.md#type-formation)).
@@ -439,6 +440,7 @@ with the narrower trigger holds.
   `!=` included, different types (two tensors that differ in the shape only are
   [`E3015`](#e3015-plain-operator-on-two-shapes)); or two arguments of a library function that needs one dtype for
   both (`dot`, `matmul`, `conv2d`, `max`) have different dtypes. A shift takes a count of any integer type
+- **Also**: the two bounds of a `for` range have two integer types (`for i in a..b`)
 - **Required context**: operation location, left dtype, right dtype
 - **Example**: `E2004: Dtype mismatch in Add at line 10, column 15: i32 + f64`
 
@@ -456,8 +458,8 @@ with the narrower trigger holds.
   `>` or `>=` is [`E2008`](#e2008-operator-not-defined-for-tensor-operands); a prefix `-` on an operand of an
   unsigned integer type that is not a literal (for a literal see [`E2408`](#e2408-literal-out-of-range)); a dtype of a
   tensor type outside the set of the profile (`Tensor<bool, [2]>`,
-  [The tensor type](./shapes.md#the-tensor-type)); an index or a slice bound that is not of an integer type
-  (`a[1.5]`, hint `as i64`)
+  [The tensor type](./shapes.md#the-tensor-type)); an index, a slice bound or a bound of a `for` range that is
+  not of an integer type (`a[1.5]`, hint `as i64`)
 - **Example**: `E2005: Log requires floating-point dtype, found i32 at line 20, column 10`
 
 ### E2006: Trait bound not satisfied
@@ -715,7 +717,8 @@ exclusivity analysis; those guarantees remain future work.
 - **Required context**: the left operand or the receiver, the location of the assignment or of the call and, for
   a place, the location of the binding of its root, with the fix: declare the root with `let mut`, or change a
   place.
-- **Also**: a place whose root is a `const` item, and the target of a compound assignment that is not a place.
+- **Also**: a place whose root is a `const` item, the target of a compound assignment that is not a place, and a
+  container whose root is not declared with `let mut` as the argument for a parameter of the type `&mut [T]`.
 - **Example**: `E2402: cannot assign to 'x', which is not declared with 'let mut', at line 3, column 5`;
   `E2402: cannot change 'xs' by 'push': 'xs' is not declared with 'let mut', at line 3, column 5`
 - **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E2402`.
@@ -829,7 +832,9 @@ exclusivity analysis; those guarantees remain future work.
   specification defines, at a position and with an argument form that its definition gives.
 - **Also**: an attribute whose name has one segment and that the attribute table of
   [Attributes](./language.md#attributes) does not list for its item kind and argument form (`#[fast]`,
-  `#[repr(packed)]`, `#[test] fn t(x: i64) { }`); an `extern` block with an ABI string other than `"C"`.
+  `#[repr(packed)]`, `#[test] fn t(x: i64) { }`); an `extern` block with an ABI string other than `"C"`; a tool attribute whose
+  first segment the project file does not list; a `grad` whose list holds a name that is no parameter or names a
+  parameter twice, or whose function has a result that is not a floating-point scalar.
 - **Example**: `E2502: 'raw_memory' stands only before a function declaration at line 1, column 1`
 - **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E2502`.
 
@@ -912,7 +917,8 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 - **Example**: `E3003: MatMul contracting dimension mismatch: lhs[-1]=5, rhs[-2]=6 at line 22, column 10`
 
 ### E3004: Invalid axis
-- **Trigger**: Axis index out of range for tensor rank
+- **Trigger**: Axis index out of range for tensor rank, or a `mean`, `max` or `min` over an axis of extent 0, which has
+  no value ([Empty axes](./ir.md#empty-axes))
 - **Required context**: operation, axis value, tensor rank, source location
 - **Example**: `E3004: Sum axis 3 out of range for rank-3 tensor at line 15, column 20`
 
@@ -932,7 +938,8 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 
 ### E3007: Element count mismatch
 - **Trigger**: Reshape preserves element count but new shape has different product, or a reshape whose marker `-1`
-  cannot be computed because another entry of the new shape is 0 ([Shape manipulation](./ir.md#shape-manipulation))
+  cannot be computed because another entry of the new shape is 0 or a second marker
+  ([Shape manipulation](./ir.md#shape-manipulation))
 - **Required context**: original shape, new shape, original count, new count
 - **Example**: `E3007: Reshape element count mismatch: [2, 3] (6 elements) to [2, 4] (8 elements) at line 10, column 5`
 

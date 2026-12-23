@@ -66,6 +66,10 @@ shared-dep = "1.0"
 - **Exports.** `[exports] c_abi` is a list of names of `pub` functions, as in `c_abi = ["infer"]`. An entry that is
   not a C-style identifier is refused with [`E6010`](./errors.md#e6010-invalid-manifest-export).
 
+- **Tool attributes.** `[attributes] tools` is the list of the first segments that a tool attribute
+  ([Attributes](./language.md#attributes)) can have: with `tools = ["fmt"]` the attribute `#[fmt.skip]` is valid. The
+  list is empty when the key is missing.
+
 ## Lockfile Format (mind.lock)
 
 ```toml
