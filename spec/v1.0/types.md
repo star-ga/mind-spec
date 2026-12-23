@@ -55,9 +55,9 @@ The following forms are part of the core language:
 
 **Type names.** A scalar primitive type name and `array` are lower case, and every other type name is UpperCamel. A
 generic type always writes all its type arguments: the bare names `Vec` and `Map`, and the names `string` and `str`,
-MUST be refused at check time, and the message gives the rewrite (`Vec<T>`, `Map<K, V>`, `String`). In Core v1 the
-type arguments belong to the predeclared generic types `Option<T>`, `Result<T, E>`, `Vec<T>`, `Map<K, V>`, `array<T>`
-and `Tensor<D, S>`.
+MUST be refused at check time with [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner), and the message
+gives the rewrite (`Vec<T>`, `Map<K, V>`, `String`). In Core v1 the type arguments belong to the predeclared generic
+types `Option<T>`, `Result<T, E>`, `Vec<T>`, `Map<K, V>`, `array<T>` and `Tensor<D, S>`.
 
 **Type aliases.** `type A = B;` makes `A` another name of the type `B`: the two names are one type at every place
 where a type is written or compared. This holds through a chain of aliases (`type C = A;`), for a struct (`A { x: 1 }`),
