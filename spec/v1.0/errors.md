@@ -341,6 +341,7 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 | `if let P = e { B }` | `match e { P => { B }, _ => { }, }` | Core v1 refuses | EXACT | refused with `E1001`, "expected '{', found Some('S')" (`e4_h_if_let`) |
 | The postfix question mark: `?` directly after an operand (`g()?`) | `match e { Ok(v) => v, Err(x) => return Err(x), }`, and the same with `Some` and `None` for an `Option` | Core v1 refuses | NONE | accepted for `g()?` on a `Result<i64, i64>`; the native build refuses it with `lane.type.generic` (`e4_h_question`) |
 | A way out of the body of a [`defer`](./language.md#defer): `defer { return 5; }` | the `return`, `break` or `continue` outside the `defer` | Core v1 refuses, also where the implementation documents `defer` as an extension | NONE | not measured |
+| A function of a `trait` with no parameter: `trait T { fn get() -> i64; }` | the receiver as the first parameter, `fn get(p: S) -> i64`, or a function at module level ([Traits and generics](./types.md#traits-and-generics)) | Core v1 refuses | NONE | not measured |
 | An inherent impl block `impl S { fn get(s: S) -> i64 { } }` | functions at module level, `fn get(s: S) -> i64` | Extension ([Core v1 Forms](./core-v1-forms.md)); not `E1105` | NONE | refused with `E1001`, "expected `for` in `impl Trait for Type`" (`e4_h_impl`) |
 
 ### E1106: Operators that need parentheses
