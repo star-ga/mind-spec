@@ -385,7 +385,8 @@ with the narrower trigger holds.
   record literal that leaves out a field of its struct or names one field twice; a record pattern that leaves out a field
   of its struct or names one twice; a capture of a [closure binding](./language.md#bindings-and-assignment) of another
   type than the ones that it allows; a function of an `impl` whose parameters or result are not the ones of its `trait`
-  ([Traits and generics](./types.md#traits-and-generics))
+  ([Traits and generics](./types.md#traits-and-generics)); a dtype argument that is not the dtype of the written type
+  ([Construction](./stdlib.md#construction))
 
 ### E2002: Unresolved name or qualified owner
 - **Trigger**: reference to an undeclared variable, or to a qualified type or

@@ -289,13 +289,16 @@ signature does not name, and `[i64]` is a list of dimensions. A tensor type in a
 dtype and the shape: `Tensor<f32, [2, 3]>` ([The tensor type](./shapes.md#the-tensor-type)). A call gives each argument
 by its position and with no name; a parameter with a default after `=` may be left out together with all that follow it.
 The names `Valid` and `Same` at the padding argument of `conv2d`, and the names of the dtypes at a dtype argument, are
-read before any binding of the same name.
+read before any binding of the same name. A call has no prefix: `tensor.zeros([2])`, where no binding has the name
+`tensor`, MUST be refused at check time with [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner).
 
 ### Construction
 
-The dtype is an argument at its position, as in `zeros([2], i64)`. When it is left out, the expected type gives it:
-`let t: Tensor<i64, [2]> = zeros([2]);` makes `i64` elements. The default `f32` holds only when nothing else gives the
-dtype.
+The dtype is an argument at its position, as in `zeros([2], i64)`. When it is left out, the written type of the place
+gives it: `let t: Tensor<i64, [2]> = zeros([2]);` makes `i64` elements. The default `f32` holds only when nothing else
+gives the dtype. A dtype argument that is not the dtype of the written type, as in
+`let t: Tensor<i64, [2]> = zeros([2], f32);`, MUST be refused at check time with
+[`E2001`](./errors.md#e2001-type-mismatch).
 
 - **`zeros(shape: [i64], dtype: DType = f32) -> Tensor<dtype>`**
   - Creates tensor filled with zeros
