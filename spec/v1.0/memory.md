@@ -42,10 +42,12 @@ of type `T` to the record and has the value `xs`. `xs.set(i, v)` replaces the el
 `T`. An index outside the container is the case of
 [Index bounds](./ir.md#index-bounds). An index or a slice bound that is outside its axis MUST be refused at check time
 with [`E3011`](./errors.md#e3011-index-outside-its-axis) exactly when it is an integer literal alone or after a unary `-`
-([Literals](./lexical.md#literals)), with or without parentheses around it (one pair or more), and the type gives the
-extent of the axis; every other index or slice bound that is outside its axis makes the
+([Literals](./lexical.md#literals)), with or without parentheses around it (one pair or more), and it is negative or
+the type gives the extent of the axis; every other index or slice bound that is outside its axis makes the
 [defined stop](#the-defined-stop) at run time with [`E6001`](./errors.md#e6001-out-of-bounds-index), and an
-implementation refuses no other index or slice bound at check time.
+implementation refuses no other index or slice bound at check time for its value. So `xs[-1]` is refused on every
+container, and `xs[5]` on a `Vec<i64>` of two elements makes the defined stop. A slice bound and a slice step in a
+source are constant expressions ([Indexing a tensor](./shapes.md#indexing-a-tensor)).
 
 A slice parameter (`&[T]` or `&mut [T]`,
 [Slice call implementation boundary](./types.md#slice-call-implementation-boundary)) is an extension: the Core v1
@@ -58,12 +60,20 @@ storage.
 A method call that changes a container (`xs.push(v)`, `xs.set(i, v)`) is a change of the place `xs`
 ([Bindings and assignment](./language.md#bindings-and-assignment)). The receiver must be a place whose root name is
 declared with `let mut`, as for an assignment; otherwise the call MUST be refused at check time with
-[`E2402`](./errors.md#e2402-invalid-target-of-a-change). A parameter is not mutable: a function changes a container
-that it receives through a binding such as `let mut w = p;`. A `push` stands as a statement or in the update
+[`E2402`](./errors.md#e2402-invalid-target-of-a-change). A parameter is not mutable: a function calls such a method on a
+container that it receives through a binding such as `let mut w = p;`. Only a parameter of the type `&mut [T]` gives the
+right to store by itself ([Slice call implementation boundary](./types.md#slice-call-implementation-boundary)). The
+rule binds methods and assignments. A library function that changes a container (`vec_push(p, 1)`) takes the container
+and gives it back, and its argument needs no `let mut`. A `push` stands as a statement, also as the
+tail of a block of the type `unit`, or in the update
 `xs = xs.push(v)` of the same place; any other use MUST be refused at check time with
 [`E2300`](./errors.md#e2300-collection-mutation-in-expression-position): after `let mut xs: Vec<i64> = [1];`, the
-statement `let ys = xs.push(2);` is refused. These rules follow the type of the receiver; a method of the same name
+statement `let ys = xs.push(2);` is refused, and so is
+`xs.push(1).push(2);`, for its first `push` only. These rules follow the type of the receiver; a method of the same name
 on a value that is not a container is not affected.
+
+**Note (informative).** A later edition of this specification can refuse a use of the name `p` after `vec_push(p, 1)`. A
+program that goes on with the container that the function gives back is not affected.
 
 When a container needs more storage, the implementation moves the elements to new storage and releases the old
 storage if the implementation allocated it. After that, no container handle shows the old storage. A function that
@@ -107,7 +117,8 @@ An address that a function gives for the storage of a buffer (`vec_addr`, `strin
 `map_vals_addr`, `vec_zeroed`) is valid until the next operation that can grow, shrink or release that buffer. An
 address from `__mind_alloc` or `__mind_realloc` is valid until it is passed to `__mind_free` or `__mind_realloc`. A
 read or a write through an address that is not valid, and a read of memory that the program did not write after the
-allocation, is an error of the program. An implementation does not have to detect it, and this specification gives
+allocation, is an error of the program. `__mind_realloc` keeps the old bytes up to the smaller of the two sizes, and
+they count as written. An implementation does not have to detect it, and this specification gives
 the value of such a read no meaning.
 
 Determinism rule: an implementation MAY return different concrete addresses across runs, but a program that keeps
@@ -159,12 +170,13 @@ own name and is declared with `#[raw_memory]`; this specification names no such 
 
 ## The defined stop
 
-The defined stop is how a program ends when a check of the language or of the standard library fails at run time:
-an index function outside its container, an index or a slice bound outside its axis
-([Index bounds](./ir.md#index-bounds)), a `for` loop that reaches an element that is no longer there
-([Loops](./language.md#loops)), a negative dimension or a negative slice step that is known only at run time
-([Index bounds](./ir.md#index-bounds), [Indexing and slicing](./ir.md#indexing-and-slicing)), a reduction with no
-value over an empty axis ([Empty axes](./ir.md#empty-axes)), and a false `assert`
+The defined stop is how a program ends when it calls `panic` or `unreachable`, and when a check of the language or of
+the standard library fails at run time: an index function outside its container, an index or a slice bound outside its
+axis ([Index bounds](./ir.md#index-bounds)), a `for` loop that reaches an element that is no longer there
+([Loops](./language.md#loops)), a negative dimension that is known only at run time
+([Index bounds](./ir.md#index-bounds)), a slice step of zero or below that is an operand of an IR text and is known
+only at run time ([Indexing and slicing](./ir.md#indexing-and-slicing)), a reduction with no value over an empty axis
+([Empty axes](./ir.md#empty-axes)), `unwrap` or `expect` on a `None` or an `Err`, and a false `assert`
 ([Control flow and assertions](./stdlib.md#control-flow-and-assertions)). At the defined stop the program ends at
 the failed check: no later step of the program runs and `main` returns no value. The implementation writes a
 diagnostic with the source location and, where the check has a code, that code. The process ends with the exit

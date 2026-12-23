@@ -38,8 +38,10 @@ The following forms are part of the core language:
   `Vec<T>`: there is no implicit change between the two, and a mismatch MUST be refused at check time with
   [`E2001`](./errors.md#e2001-type-mismatch). An array literal gives a value of the type that its context expects:
   `[T; n]`, `array<T>`, `Vec<T>` or `Tensor<D, S>`. With no expected type it is a `[T; n]`.
-- **Function types**: `fn(T1, ..., Tn) -> U` *(not in Core v1; specified for a later edition)*. A type that starts
-  with `(` is a tuple type, so `(i64) -> i64` is not a type.
+- **Function types**: `fn(T1, ..., Tn) -> U` *(not in Core v1; specified for a later edition)*. An
+  implementation that does not document function types as an extension MUST refuse one with
+  [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way). A type that starts with `(` is a tuple type, so
+  `(i64) -> i64` is not a type.
 - **Trait objects**: none. `dyn Trait` is not a type of the language: it has no derivation and MUST be refused with
   [`E1101`](./errors.md#e1101-unexpected-token) ([Traits and generics](#traits-and-generics)).
 - **Differentiable wrappers**: `diff T` *(not in Core v1; see [Differentiable types](#differentiable-types))*.
@@ -68,7 +70,9 @@ Implementations MAY extend the set of primitive types but MUST document the exte
 A struct holds itself when the type of one of its fields is the struct itself, or a type that holds a value of it:
 an array type `[S; n]` of it, a tuple type with an element of it, `Option` or `Result` with it as a type
 argument, or another struct whose fields hold it (`struct N { next: N, }`, or
-`struct A { b: B, }` with `struct B { a: A, }`). A struct that holds itself has no size and MUST be refused at check
+`struct A { b: B, }` with `struct B { a: A, }`). A field of the type `Vec<S>` or `Map<K, S>` does not hold a value of
+`S`, because a container is a reference ([Records and containers](./memory.md#records-and-containers)):
+`struct N { kids: Vec<N>, }` is valid. A struct that holds itself has no size and MUST be refused at check
 time with [`E2407`](./errors.md#e2407-struct-with-no-layout). This rule holds for every struct, with or without an
 attribute.
 
@@ -90,8 +94,17 @@ with the sign bit 0 and all payload bits 0 except the quiet bit.
 | `f32` | `0x7FC00000` |
 | `f64` | `0x7FF8000000000000` |
 
-Where a rule of this specification gives the canonical NaN as a result, the result MUST have exactly this
-bit pattern on every substrate. This section does not require any other operation to produce the canonical NaN.
+A NaN whose bits can be seen MUST have the canonical bits of its type, on every substrate and whatever operation made
+it, also when it was made from bits with a payload. The bits of a NaN can be seen in these places and in no other:
+
+- the bits of a floating-point value read as an integer;
+- a store to memory;
+- an argument or a result of a call to or from a function outside the program;
+- a cast between `f32` and `f64`;
+- the output of `print`;
+- a hash.
+
+Inside a computation the bits of a NaN are free, so an implementation MAY remove `x * 1.0`.
 
 > **Compiler integration update, released in v0.10.3 (informative).** The reference
 > compiler source at `4fd65cfb` refuses an `iN` or `uN` annotation with `N`
@@ -125,8 +138,8 @@ applicable rule. Selected core rules include:
 ### Fixed-array literal cardinality
 
 The repeat form `[v; n]` (`ArrayExpression`) is an array of `n` elements: `v` is evaluated once, and each element is
-its value. `n` is an integer literal or the name of a `const` of the type `i64`. A `v` that is a handle MUST be refused
-with [`E2001`](./errors.md#e2001-type-mismatch).
+its value. `n` is an integer literal or the name of a `const` of the type `i64`. A `v` that is a handle, a
+value of a container type or of a struct type, MUST be refused with [`E2001`](./errors.md#e2001-type-mismatch).
 
 An array literal initializing an explicitly annotated `let` or `const` binding
 of type `[T; n]` MUST contain exactly `n` elements. This rule applies at every
@@ -134,13 +147,17 @@ lexical depth, including function, branch, and loop bodies. Parentheses around
 the literal do not change its cardinality. When `T` is itself a fixed-array
 type, each nested array literal MUST satisfy its corresponding extent.
 
-A cardinality mismatch MUST be rejected during static checking. The diagnostic
+A cardinality mismatch, also of a nested literal and also when the nested
+literals have different lengths, MUST be refused at check time with
+[`E2001`](./errors.md#e2001-type-mismatch);
+[`E3010`](./errors.md#e3010-invalid-shape-in-literal) is for tensor literals only. The diagnostic
 MUST identify the literal and report both the required and actual element
 counts; execution failure at a later call site is not an adequate substitute.
 
 The length `n` of a fixed array type `[T; n]` is the extent of its one axis; it is an integer literal or the name of a
 `const` (`ArrayLength`). A length of 0 is valid. A literal has no sign ([Literals](./lexical.md#literals)), so
-`[i64; -1]` has no derivation, and a `const` length whose value is negative MUST be refused at check time with
+`[i64; -1]` has no derivation and MUST be refused with `E1101`, and a `const`
+length whose value is negative MUST be refused at check time with
 [`E3006`](./errors.md#e3006-negative-dimension).
 This rule concerns literal cardinality; nonliteral initializers remain subject
 to the ordinary type compatibility rules.
@@ -286,9 +303,10 @@ messages when inference requires additional annotations.
 
 ### Type of a literal
 
-A context expects a type in these places: the annotation of a `let` or a `const`, a parameter (for the
-argument of a call), the result type of a function (for the operand of `return` and the tail of the body), the
-other operand of a binary operator, an element of an array or a tensor whose type is given, and the operand of a
+A context expects a type in each place whose type is known: the annotation of a `let` or a `const`, a parameter (for
+the argument of a call), the result type of a function (for the operand of `return` and the tail of the body), the
+place on the left of `=` (for its right operand), a field of a record literal, the other operand of a binary operator,
+the other bound of a `for` range, an element of an array or a tensor whose type is given, and the operand of a
 cast when the operand is a floating-point literal and the target type is a floating-point type (rule 5).
 
 1. An integer literal takes the integer type that its context expects. With no expected type, it has the type
@@ -301,7 +319,7 @@ cast when the operand is a floating-point literal and the target type is a float
    `let b: i32 = 3000000000;` is refused. The value of a literal is the value of its token
    ([Literals](./lexical.md#literals)). A literal has no sign; a unary `-` applied to a literal, with parentheses or
    without, is checked as one negative value: `let m: i32 = -2147483648;` is valid, and
-   `let m: i32 = -2147483649;` is refused with `E2408`.
+   `let m: i32 = -2147483649;` and `let a: u8 = -1;` are refused with `E2408`.
 4. An integer literal where a floating-point type is expected, and a floating-point literal where an integer type is
    expected, MUST be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch): `let y: f64 = 1;` and
    `let z: i64 = 1.5;` are refused.
@@ -355,10 +373,12 @@ diagnostic merely because the replacement comes from a function.
 
 The declared field widths govern field values: a field and a scalar assignment
 follow [Implicit change of a number type](#implicit-change-of-a-number-type), so
-an `i64` value for an `i32` field is refused with `E2001`. A known
-struct binding cannot be replaced with a numeric scalar; the implemented
-confident-scalar check reports `E2026`. A fresh lexical binding shadows the
-previous binding and does not inherit its struct identity.
+an `i64` value for an `i32` field is refused with [`E2001`](./errors.md#e2001-type-mismatch). The
+replacement of a known struct binding with a numeric scalar MUST be refused with
+[`E2026`](./errors.md#e2026-numeric-scalar-used-as-a-known-struct), the narrower
+code, and not with `E2001`. A fresh lexical binding shadows the
+previous binding to the end of the scope of the fresh one
+([Bindings and assignment](./language.md#bindings-and-assignment)) and does not inherit its struct identity.
 
 Implementation status: released in v0.10.3 (compiler `24897697`). The regression exercises
 check/build agreement, full-width values and deterministic shared-library
@@ -374,7 +394,8 @@ The type checker participates directly in Core IR construction:
 - **Shape validation** rejects tensors with a negative extent; an extent of 0 is valid
   ([Index bounds](./ir.md#index-bounds)). Scalars (rank-0) are exempt and remain represented with an empty shape.
 - **Operation typing** mirrors the IR instruction set. For arithmetic operations the operands MUST
-  share a dtype. A plain operator on two tensors needs one shape, and a scalar operand extends to the shape of the
+  share a dtype. A plain operator or an elementwise function such as `max` on two tensors needs
+  one shape, and a scalar operand extends to the shape of the
   tensor operand; a dotted operator follows the broadcasting rules in [Shapes](./shapes.md#broadcasting)
   ([Tensor operators and broadcasting](./language.md#tensor-operators-and-broadcasting)). Batched `MatMul` operations additionally broadcast leading dimensions and enforce
   that the contracting dimension matches.
@@ -392,10 +413,10 @@ The type checker participates directly in Core IR construction:
 
 For a manifest project, the defining source module owns each enum, struct, and type alias. A qualifier MUST resolve to
 the current module or to exactly one imported module, and a type referenced from another module MUST be `pub` in that
-owner ([Visibility](./language.md#visibility)). A qualified type is an extension: the Core v1 grammar does not derive
-it (a type position takes one identifier). An enum variant path `E::A` is derived (`NamePath` and `VariantPattern`),
-and `enum` is a Core v1 item ([Module level](./language.md#module-level), DN-56). The rules of this section for a
-qualified type hold for an implementation that provides that extension. A qualified type is written with its import qualifier, the last segment
+owner ([Visibility](./language.md#visibility)). A qualified type is Core v1, because the
+members of a module are reached through its name. An enum variant path `E::A` is Core v1 too (`NamePath` and
+`VariantPattern`), and `enum` is a Core v1 item ([Module level](./language.md#module-level), DN-56). A qualified type
+is written with its import qualifier, the last segment
 of the import path (`defs.Color` after `import nested.defs;`), as a qualified reference is
 ([Module-qualified references](./language.md#module-qualified-references)). The rule applies recursively in reference,
 fixed-array, tuple, generic-argument, raw-pointer, and external-function type positions. Same-named types in different
@@ -444,15 +465,10 @@ the ambiguous case through `mindc check` only. Its refusal cases use
 pattern. The control is compiled only with the `mlir-build` and
 `cross-module-imports` features on a unix host.
 
-Inline `module name { ... }` blocks are transparent syntax containers in the
-current parser. The parser accepts and preserves dotted type names and
-qualified enum-pattern paths inside them, but an inline name does not create a
-module-table owner. A project loader instead assigns the enclosing source
-file's canonical module path and flattens a transparent block's declarations
-into that file. Therefore parsing `config.Mode` in an inline block does not
-establish `config` as a semantic owner; compiling that source without a
-manifest-resolved module MUST refuse the qualified type and variants with
-`E2002`.
+A module block `module m { ... }` is an extension: in Core v1 one file is one module
+([Module level](./language.md#module-level)). Where an implementation provides it, the block is a module of its own,
+with its own namespace and its own visibility: `m` owns the enums, structs and type aliases that the block declares,
+and the rules of this section hold for `m.Mode` as for a type of an imported module.
 
 The executable coverage of this integration (v0.10.3) is the compiler-side
 `qualified_enum_run` test together with the parser and single-source refusal
@@ -472,10 +488,13 @@ A compatible `Vec<T>` value or array literal MAY be passed to `&[T]` or
 handle layout, an opaque handle to the `[addr, len, cap]` record. A mutable
 slice parameter accepts a `Vec<T>` value or a mutable slice value; a
 read-only parameter also accepts a mutable slice value. Read-only slices
-permit indexing, `get`, length queries, and a `for` loop over the elements
-(`for x in xs { }`). Mutable slices add indexed
+permit indexing, the method `s.get(i)`, which gives the element `i` with the same
+[defined stop](./memory.md#the-defined-stop) as `s[i]`, the method `s.len()`, which
+gives the length, and a `for` loop over the elements (`for x in xs { }`). Mutable slices add indexed
 assignment and `set`; ownership operations such as `push`, `free`, and
-capacity access are unavailable through either slice form. Inferred aliases
+capacity access are unavailable through either slice form. A parameter of the
+type `&mut [T]` gives the right to store through it with no `let mut`. The place that the
+caller passes to it MUST have a root that is declared with `let mut`, or be a mutable slice. Inferred aliases
 retain their slice capabilities across branches, loop iterations, and loop
 transfers, including `break` and `continue` paths.
 
@@ -483,11 +502,13 @@ The compiler MUST refuse an unproven or incompatible call-boundary layout
 with `E2032` before artifact emission. This includes an unsupported element
 form, an explicit slice-typed local binding, a scalar/map/opaque integer
 argument, an incompatible `Vec<T>` value or array literal, and a slice or `Vec<T>` result that is not
-proven on every required path. The current ABI guard refuses floating-point,
-tensor, fixed-array, and nested-slice element layouts. Opaque integer and map
+proven on every required path. Each element type `T` is
+allowed in the language; an implementation that does not provide slices of an element
+type MUST refuse them with `E2032`. Opaque integer and map
 handles cannot establish slice provenance merely by annotation.
 
-Capability erasure, read-only mutation, borrowed values passed to non-slice
+Capability erasure, read-only mutation, a read-only slice passed to a `&mut [T]`
+parameter, `push`, `free` and capacity access through a slice, borrowed values passed to non-slice
 parameters, borrowed values returned through non-slice returns, and
 slice-containing struct fields MUST produce `E2033`. A declared slice return
 may preserve a compatible slice capability. General lifetime and
@@ -542,7 +563,8 @@ this is an implementation detail, not a MIND-language trait feature.
 ## Differentiable types
 
 `diff T` is not part of Core v1 (`DifferentiableType` is marked "NOT IN CORE v1" in
-[`grammar-syntax.ebnf`](./grammar-syntax.ebnf)): a Core v1 implementation refuses it, and the message names the
+[`grammar-syntax.ebnf`](./grammar-syntax.ebnf)): every implementation MUST refuse it with
+[`E1105`](./errors.md#e1105-form-that-mind-writes-another-way), and the message names the
 attribute `#[grad(g, p)]`, which writes a gradient in Core v1 ([Attributes](./language.md#attributes)). The rest of
 this section is written for a later edition.
 
