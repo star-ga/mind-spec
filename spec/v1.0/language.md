@@ -676,10 +676,13 @@ and not including, the index `e`, with the step `k`. An omitted `s` is 0, an omi
 an omitted `k` is 1, so for an axis of length `n`, `a[:e]` is `a[0:e:1]`, `a[s:]` is `a[s:n:1]`, `a[:]` is
 `a[0:n:1]` and `a[s:e]` is `a[s:e:1]`. The form lowers to the `Slice` operation of
 [Core IR](./ir.md#indexing-and-slicing) with these bounds and this step, and the shape of the result follows the shape
-rule of that operation: `a[1:3]` takes the elements 1 and 2, and `a[0:4:2]` takes the elements 0 and 2. An index or a
-slice bound outside its axis is the case of [Index bounds](./ir.md#index-bounds). An index and a slice bound MUST have
-an integer type, used exactly; another type MUST be refused at check time with
-[`E2005`](./errors.md#e2005-invalid-dtype-for-operation), and the message names `as i64`: `a[1.5]` is refused.
+rule of that operation: `a[1:3]` takes the elements 1 and 2, and `a[0:4:2]` takes the elements 0 and 2. A slice of an
+array `[T; n]` is an array `[T; m]`, where `m` is the length of the result, and it is a copy
+([Fixed-array values](./types.md#record-identity-and-fixed-array-values)): `let b: [i64; 2] = a[1:3];` is valid, and a
+later store to `a[1]` does not change `b`. An index or a slice bound outside its axis is the case of
+[Index bounds](./ir.md#index-bounds). An index and a slice bound MUST have an integer type, used exactly; another type
+MUST be refused at check time with [`E2005`](./errors.md#e2005-invalid-dtype-for-operation), and the message names
+`as i64`: `a[1.5]` is refused.
 
 The start, the end and the step that a slice writes are constant expressions, and the step is above 0
 ([Indexing a tensor](./shapes.md#indexing-a-tensor)); an omitted part is always valid. `a[0:n]` with a parameter `n` is

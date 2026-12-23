@@ -208,7 +208,7 @@ which record that variable denotes; it does not replace the record seen by
 other references.
 
 A fixed array `[T; n]` is a value container. Binding, assigning, passing,
-returning or reading a fixed-array field copies the array's element values.
+returning, slicing or reading a fixed-array field copies the array's element values.
 Replacing an element in the copy MUST NOT replace the corresponding element
 in the original container. When `T` is a struct type, each element value is a
 record reference: copying the container preserves those record identities,

@@ -48,7 +48,8 @@ bound that is outside its axis makes the [defined stop](#the-defined-stop) at ru
 [`E6001`](./errors.md#e6001-out-of-bounds-index), and an implementation refuses no other index or slice bound at check
 time for its value. So `xs[-1]`, `xs.get(-1)` and `xs.set(-1, 1)` are refused on every container, and `xs[5]` on a
 `Vec<i64>` of two elements makes the defined stop. A slice bound and a slice step in a source are constant expressions
-([Indexing a tensor](./shapes.md#indexing-a-tensor)).
+([Indexing a tensor](./shapes.md#indexing-a-tensor)). A slice of a fixed array is a copy
+([Tuple index](./language.md#tuple-index)).
 
 A slice parameter (`&[T]` or `&mut [T]`,
 [Slice call implementation boundary](./types.md#slice-call-implementation-boundary)) is an extension: the Core v1
