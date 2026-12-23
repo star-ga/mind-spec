@@ -502,12 +502,11 @@ version is newer than the version that the implementation supports MUST be refus
 
 **Tool attributes.** An attribute whose name has two segments, `#[tool.name]` or `#[tool.name(arg, ...)]`, is a tool
 attribute. Its first segment MUST be listed in the project file `Mind.toml`
-([Manifest Format](./package.md#manifest-format-mindtoml)); otherwise the attribute MUST be refused at check time.
-The compiler checks its form and gives it no meaning. A tool attribute MUST NOT change a byte of the artifact: the IR
-bytes and the native image of a program are the same with and without it. This proof is a gate of the reference
+([Manifest Format](./package.md#manifest-format-mindtoml)); otherwise the attribute MUST be refused at check time with
+`E2502`. The compiler checks its form and gives it no meaning. A tool attribute MUST NOT change a byte of the artifact:
+the IR bytes and the native image of a program are the same with and without it. This proof is a gate of the reference
 compiler repository: it compares the IR bytes and the native image with and without the attribute, and a mutant that
-changes one byte turns it red. A name of
-three or more segments, such as `#[a.b.c]`, has no derivation.
+changes one byte turns it red. A name of three or more segments, such as `#[a.b.c]`, has no derivation.
 
 ## Raw memory
 
@@ -597,14 +596,14 @@ and a `loop` that no `break` ends diverges, so `fn f() -> i64 { loop { return 1;
 statement is a [block-like statement](#block-like-statements) and takes no `;`.
 
 **Counting loops.** `for p in a..b B` counts from `a` up to `b`, `b` not included, and `for p in a..=b B` counts from
-`a` up to `b`, `b` included. `a` and `b` MUST have one integer type. A literal bound takes
-the type of the other bound ([Type of a literal](./types.md#type-of-a-literal)). They are evaluated once, `a` first,
-before the first iteration. The loop `a..b` is empty when `b <= a`, and the loop `a..=b` is empty when `b < a`. The
-counter never overflows: a loop `a..=b` whose `b` is the largest value of the type runs its last iteration with `b` and
-ends. `..` and `..=` stand only in the header of a `for` loop and, for `..=`, in a
-[range pattern](#patterns-and-match): a range is not a value, so `let r = 0..4;` and `a[1..3]` have no derivation and
-MUST be refused with `E1101`; the message for an index names the slice form `a[1:3]`. Without `..` or `..=`, the
-expression after `in` is an ordinary expression.
+`a` up to `b`, `b` included. `a` and `b` MUST have one integer type: two types are refused with `E2004`, and another
+type with `E2005`. A literal bound takes the type of the other bound
+([Type of a literal](./types.md#type-of-a-literal)). They are evaluated once, `a` first, before the first iteration.
+The loop `a..b` is empty when `b <= a`, and the loop `a..=b` is empty when `b < a`. The counter never overflows: a loop
+`a..=b` whose `b` is the largest value of the type runs its last iteration with `b` and ends. `..` and `..=` stand only
+in the header of a `for` loop and, for `..=`, in a [range pattern](#patterns-and-match): a range is not a value, so
+`let r = 0..4;` and `a[1..3]` have no derivation and MUST be refused with `E1101`; the message for an index names the
+slice form `a[1:3]`. Without `..` or `..=`, the expression after `in` is an ordinary expression.
 
 A `for` loop over a container ([Records and containers](./memory.md#records-and-containers)) or a slice reads its
 length one time, at the start of the loop. For each index from 0 to that length minus 1, in order, one
@@ -704,8 +703,8 @@ implements the trait `T` for the type `S` ([Traits and generics](./types.md#trai
 is the receiver: for a value `p` of the type `S`, `p.get()` calls `get` with `p`. A free function is no method of the
 type of its first parameter. A method call whose `m` is not a method of the type of `x` MUST be refused at check time
 with `E2410` ("no such method"): `5.nosuchmethod()` is refused. A field access `x.f` whose `f` is not a field of the
-type of `x` MUST be refused at check time, unless `x` is an import qualifier. A wrong number of arguments of a
-function, a method or a variant is [`E2007`](./errors.md#e2007-arity-mismatch). A generic method takes its type
+type of `x` MUST be refused at check time with `E2002`, unless `x` is an import qualifier. A wrong number of arguments
+of a function, a method or a variant is [`E2007`](./errors.md#e2007-arity-mismatch). A generic method takes its type
 arguments as `e.m::<A>(x)` (`MemberOperator`); this form is not in Core v1 ([Core v1 scope](#core-v1-scope)). A call of
 a function has no type-argument list: `id::<i64>(5)` has no derivation and MUST be refused with `E1101`; a later
 decision on generics can give it a form.
