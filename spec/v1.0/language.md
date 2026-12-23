@@ -581,7 +581,7 @@ value. A `push` as the tail of a block of the type `unit` is a statement
 `fn f() -> i64 { 2; }` and `fn f() -> i64 { let x = 1; }` MUST be refused at check time with
 [`E2001`](./errors.md#e2001-type-mismatch). An `if` without `else` has the type `unit`. Divergence is a property of the
 text alone: `return`, `break`, `continue`, a `loop` that no `break` ends, a call of `panic` or `unreachable` as a
-statement, and an `if` or a `match` all of whose branches diverge, diverge; `while` and `for` never diverge. No
+statement, as the tail of a block or as the body of an arm, and an `if` or a `match` all of whose branches diverge, diverge; `while` and `for` never diverge. No
 declaration and no binding can take the names `panic` and `unreachable`
 ([`E2042`](./errors.md#e2042-predeclared-name-taken-by-a-declaration-or-a-binding)). A body or a branch that diverges
 satisfies every expected type.

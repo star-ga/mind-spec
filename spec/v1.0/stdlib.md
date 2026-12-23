@@ -111,14 +111,14 @@ shipped by the reference implementation.
 
 - **`panic(message: String) -> !`**
   - Makes the [defined stop](./memory.md#the-defined-stop), whose diagnostic holds `message`
-  - Return type `!` (never) indicates this function does not return: a call as a statement diverges
-    ([Bindings and assignment](./language.md#bindings-and-assignment))
+  - Return type `!` (never) indicates this function does not return: where a call diverges is in
+    [Bindings and assignment](./language.md#bindings-and-assignment)
   - Message MUST be surfaced to the user/host environment
 
 - **`unreachable() -> !`**
   - Marks code paths that MUST NOT be reached
   - If reached, makes the defined stop with the diagnostic "entered unreachable code"
-  - A call as a statement diverges, as a call of `panic`
+  - A call diverges where a call of `panic` does
 
 ### Pattern matching support
 
