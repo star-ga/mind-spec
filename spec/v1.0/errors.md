@@ -42,24 +42,24 @@ specification repository asserts that this table and the entries of this chapter
 names, and that a code that a chapter or a conformance row names is a code of this table.
 
 **Fix classes (DN-88).** The repair table is permanent: a refused form keeps its repair in every later edition. Each
-code has one fix class, in the column "Fix class", with the one exception below:
+code has one fix class, in the column "Fix class", with the exceptions below:
 
 - **EXACT**: one rewrite, found from the tokens alone.
 - **TYPED**: one rewrite, and the checker must know a type or the kind of a name to find it.
 - **CHOICE**: two candidates, in a fixed order.
 - **NONE**: no rewrite; the message names the form to write.
 
-The class holds for every trigger of the code. The one exception is the table code of habit forms, `E1105`: its class
-stands in each row of [its table](#e1105-form-that-mind-writes-another-way), and its cell in the column says "by row".
+The class holds for every trigger of the code, with three exceptions. The class of the table code of habit forms,
+`E1105`, stands in each row of [its table](#e1105-form-that-mind-writes-another-way), and its cell in the column says
+"by row". The other two are of the class NONE, and one diagnostic of each carries an edit, the list of the sizes behind
+the name of a function: `E1101` for a list in `<` `>` ([its entry](#e1101-unexpected-token)) and `E3013` for a size that
+is not declared ([its entry](#e3013-unknown-dimension-name)).
 The record of a diagnostic whose class is EXACT or TYPED carries the edit (the start and the end of the replaced text,
 and the new text); a CHOICE diagnostic carries its two edits in the fixed order. A diagnostic of `E3015` whose operator
-or function has no dotted form that fits carries no edit ([its entry](#e3015-plain-operator-on-two-shapes)). Two
-diagnostics whose code has the class NONE carry an edit, the list of the sizes behind the name of a function: `E1101`
-for a list in `<` `>` ([its entry](#e1101-unexpected-token)) and `E3013` for a size that is not declared
-([its entry](#e3013-unknown-dimension-name)). A
-conformance row whose class is EXACT or TYPED (the class of its code, or for `E1105` the class of its table row) and
-whose diagnostic carries an edit has the text after the fix (`fix`), and the gate applies the edit and checks the result
-against it. The
+or function has no dotted form that fits carries no edit ([its entry](#e3015-plain-operator-on-two-shapes)). A
+conformance row whose class is EXACT or TYPED (the class of its code, or for `E1105` the class of its table row), or
+whose code is `E1101` or `E3013`, and whose diagnostic carries an edit has the text after the fix (`fix`), and the gate
+applies the edit and checks the result against it. The
 check command with the fix mode is the entry for tools and agents: release 0.10.4 has it as `mindc check --fix`, and on
 a `let` with no `;` it inserts the `;` (probe `e4_b_fix_semi`).
 
@@ -1377,7 +1377,7 @@ The record of a diagnostic whose fix class is EXACT or TYPED (the class of its c
 table row) also carries its edit: the start and the end of the replaced text and the new text, with the one case of
 `E3015` that has no edit
 ([Code table](#code-table)). A CHOICE diagnostic carries its two edits in the
-fixed order, and a NONE diagnostic carries none.
+fixed order, and a NONE diagnostic carries none, with the two exceptions `E1101` and `E3013` of the code table.
 
 ## Error recovery
 
