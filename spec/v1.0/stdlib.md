@@ -147,8 +147,9 @@ These rules hold for the functions of this module and of the [`tensor` module](#
   `i64`, and `pow(n, m)` with two `i64`. An integer literal beside a floating-point argument for the same type
   parameter, as in `pow(x, 2)` with an `f64` `x`, is [`E2001`](./errors.md#e2001-type-mismatch) ([Type of a
   literal](./types.md#type-of-a-literal)).
-- Two arguments of two dtypes for two parameters of one type `T`, as in `max(a, b)`, `dot`, `matmul` and `conv2d`, MUST
-  be refused at check time with [`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation).
+- Two arguments of two dtypes for two parameters of one type `T`, as in `max(a, b)`, `dot`, `matmul` and `conv2d`,
+  MUST be refused at check time with [`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation). A dtype that the
+  function does not support comes first: `pow(n, x)` and `pow(n, 2.0)` with an `i64` `n` and an `f64` `x` are `E2005`.
 - Where a function gives NaN, the bits are those of the [canonical NaN](./types.md#canonical-nan) wherever they can be
   seen.
 

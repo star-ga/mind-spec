@@ -185,7 +185,7 @@ code of this order holds:
 1. [`E2001`](#e2001-type-mismatch), an operand of the type `unit` ([The unit value](./types.md#the-unit-value));
 2. [`E2005`](#e2005-invalid-dtype-for-operation), the operand kind: an operand of the type `bool`, a tuple type, a
    struct type or an enum type; under `==` and `!=` only an operand of a type that has no `==`, such as a struct or a
-   `Vec`;
+   `Vec`; for a function also an argument of a dtype that it does not support, such as an `i64` for `pow`;
 3. [`E2004`](#e2004-dtype-mismatch-in-binary-operation), the element type: two operands of different dtypes;
 4. [`E3015`](#e3015-plain-operator-on-two-shapes), two different shapes with no dotted operator;
 5. [`E3001`](#e3001-broadcasting-failure), a dotted operator on two shapes that do not broadcast together;
