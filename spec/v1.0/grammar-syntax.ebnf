@@ -55,7 +55,14 @@ NamedItem = FunctionDeclaration
 (* Function declarations. Only the attributes that the specification *)
 (* defines by name for this position are part of Core v1 (language.md,*)
 (* "Attributes").                                                     *)
-FunctionDeclaration = "fn" , Identifier , "(" , [ ParameterList ] , ")" , [ "->" , Type ] , Block ;
+(* SizeParameters are the sizes of the function (shapes.md, "Sizes of *)
+(* a function"): `fn f[N](x: Tensor<f64, [N]>) { }`. Where an         *)
+(* implementation provides type parameters of a function as an        *)
+(* extension, the sizes stand behind them:                            *)
+(* `fn f<T>[N](x: Tensor<T, [N]>) { }`.                               *)
+FunctionDeclaration = "fn" , Identifier , [ SizeParameters ] , "(" , [ ParameterList ] , ")" , [ "->" , Type ] , Block ;
+
+SizeParameters = "[" , Identifier , { "," , Identifier } , [ "," ] , "]" ;
 
 (* Attribute (`#[name]`, `#[name(arg, ...)]`, `#[tool.name]`). The      *)
 (* spelling starts with "#". The form `[name]` without the "#" is not   *)
@@ -109,8 +116,10 @@ FunctionSignature = "fn" , Identifier , "(" , [ ParameterList ] , ")" , [ "->" ,
 (* Trait implementation. `impl T for S { ... }` implements the trait T  *)
 (* for the type S and takes no "pub". The first parameter of a function *)
 (* in it is the receiver, and `p.get()` calls it (language.md, "Field   *)
-(* access and method calls").                                           *)
-ImplDeclaration = "impl" , QualifiedName , "for" , Type , "{" , { FunctionDeclaration } , "}" ;
+(* access and method calls"). Like a FunctionSignature, it declares no  *)
+(* sizes.                                                               *)
+ImplDeclaration = "impl" , QualifiedName , "for" , Type , "{" , { ImplFunction } , "}" ;
+ImplFunction = "fn" , Identifier , "(" , [ ParameterList ] , ")" , [ "->" , Type ] , Block ;
 
 (* Import *)
 ImportDeclaration = "import" , ImportPath , ";" ;
@@ -186,8 +195,9 @@ CloseAngle = ">" ;
 TypeArguments = "<" , TypeArgument , { "," , TypeArgument } , [ "," ] , CloseAngle ;
 TypeArgument = Type | Shape ;
 
-(* A Dimension is an integer literal or the name of a const of type    *)
-(* i64 in scope. `Tensor<D, []>` is the type D.                        *)
+(* A Dimension is an integer literal, the name of a const of type i64  *)
+(* in scope, or a size of the function (SizeParameters).               *)
+(* `Tensor<D, []>` is the type D.                                      *)
 Shape = "[" , [ DimensionList ] , "]" ;
 DimensionList = Dimension , { "," , Dimension } , [ "," ] ;
 Dimension = [ "-" ] , IntegerLiteral | Identifier ;
