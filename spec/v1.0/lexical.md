@@ -136,8 +136,7 @@ The syntactic grammar also spells out words that are not in this list (`Contextu
 ([Words that the grammar spells out](./language.md#words-that-the-grammar-spells-out)). The lexer produces each of them
 as an identifier. Each has its own positions in the syntactic grammar, and at each of them at most two tokens decide
 whether the word is the spelled word or a name: `let diff = 1; return diff;` is valid. `tensor` directly followed by
-`(` is always the tensor constructor, so a function, a parameter of a function type or an import named `tensor` MUST
-be refused with `E1007`; `tensor` stays a valid name of a value.
+`(` is always the tensor constructor, so a function or an import named `tensor` MUST be refused with `E1007`; `tensor` stays a valid name of a value.
 
 ### Literals
 

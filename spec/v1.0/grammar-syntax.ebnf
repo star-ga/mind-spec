@@ -198,8 +198,7 @@ TypeList = Type , { "," , Type } , [ "," ] ;
 ArrayType = "[" , Type , ";" , ArrayLength , "]" ;
 ArrayLength = IntegerLiteral | Identifier ;
 
-(* NOT IN CORE v1: FunctionType. It is refused with E1105 where the   *)
-(* implementation does not document it as an extension.               *)
+(* NOT IN CORE v1: FunctionType. It is always refused with E1105.     *)
 FunctionType = "fn" , "(" , [ TypeList ] , ")" , [ "->" , Type ] ;
 
 (* NOT IN CORE v1: DifferentiableType. It is refused with E1105 where   *)

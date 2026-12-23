@@ -237,8 +237,7 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 
 ### E1007: Reserved word as a name
 - **Trigger**: a keyword of [Keywords](./lexical.md#keywords) where the grammar needs a name: `let mut = 1;`,
-  `let loop = 2;`, `let true = 5;`, `fn f(false: i64)`; and a function, a parameter of a function type or an import
-  named `tensor` (`fn tensor(x: i64) -> i64`), because `tensor` followed by `(` is always the constructor
+  `let loop = 2;`, `let true = 5;`, `fn f(false: i64)`; and a function or an import named `tensor` (`fn tensor(x: i64) -> i64`), because `tensor` followed by `(` is always the constructor
 - **Required context**: the word and its location: one diagnostic at the word
 - **Example**: `E1007: 'loop' is a keyword and cannot name a binding at line 2, column 9`
 
@@ -322,7 +321,7 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 | `@` between two operands | `matmul(a, b)` (DN-39) | Core v1 refuses | EXACT | accepted on `i64` operands; the native build refuses it with `lane.source.tensor` (`e4_x_at_infix`) |
 | `@name` before an item | `#[name]` (DN-39) | Core v1 refuses | EXACT | refused with `E1001`, "unexpected `@`" (`e4_x_at_name`) |
 | `diff` in a type position | the attribute `#[grad(g, p)]` before the function ([Source form](./autodiff.md#source-form-the-gradient-attribute)) | Core v1 refuses, unless the implementation documents the type `diff T` as an extension; there `diff i64` is [`E5005`](#e5005-non-differentiable-input) | NONE | refused with `E1001`, "expected 'tensor' after 'diff'" (`e4_x_diff`) |
-| A function type `fn(T) -> U` | a function item `fn`; Core v1 has no function values ([Type formation](./types.md#type-formation), DN-59) | Core v1 refuses, unless the implementation documents function types as an extension | NONE | refused with `E1001`, "expected type annotation, found keyword `fn`" (`e3_dn59_fn_type`) |
+| A function type `fn(T) -> U` | a function item `fn`; Core v1 has no function values ([Type formation](./types.md#type-formation), DN-59) | Core v1 refuses | NONE | refused with `E1001`, "expected type annotation, found keyword `fn`" (`e3_dn59_fn_type`) |
 | `tensor<f32[2]>` | `Tensor<f32, [2]>` ([The tensor type](./shapes.md#the-tensor-type)) | Core v1 refuses | EXACT | accepted; the native build refuses it with `lane.type.tensor` (`e4_x_tensor_old`) |
 | `?` as a dimension | an integer literal or the name of a `const` of the type `i64` | Core v1 refuses | NONE | refused with `E1001`, "expected dimension (integer or symbol)" (`e4_x_qdim`) |
 | `name = value` as a named argument of an attribute or of the tensor constructor | `name: value` | Core v1 refuses | EXACT | the constructor is refused with `E2003`, "unsupported call to `tensor`" (`e4_x_named_eq`) |
@@ -614,8 +613,7 @@ exclusivity analysis; those guarantees remain future work.
 - **Trigger**: a bare identifier in value position whose only meaning is a
   function of the current module or a function-only standard-surface export.
   Function values are not part of the executable subset. A function type
-  `fn(T) -> U` is [`E1105`](#e1105-form-that-mind-writes-another-way) where the implementation
-  does not document function types as an extension. Member-access
+  `fn(T) -> U` is [`E1105`](#e1105-form-that-mind-writes-another-way). Member-access
   receivers such as `sha256.hash(...)` are not affected.
 - **Required context**: the function name and the source location of the
   reference.

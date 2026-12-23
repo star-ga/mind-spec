@@ -113,7 +113,7 @@ does not change the status. A row without a mark makes no claim about the refere
 | `impl T for S { fn get(p: S) -> f64 { return 1.0; } }` for the signature `fn get(p: S) -> i64;`: a function of an `impl` with other parameters or another result than its signature ([Traits and generics](./types.md#traits-and-generics)) | Core v1 refuses; the code is `E2001`; reference gap (`mindc check` accepts it) |
 | `type X<T> = T;`, `struct S<T> { }`, `trait T<A> { }`, `trait T: U { }` | Not in Core v1 |
 | `P<A, B>` as a type, where `P` is a user-declared type | Not in Core v1 |
-| `fn(T) -> U` as a type (DN-59; `(T) -> U` has no derivation) | Not in Core v1; the code is `E1105`, unless the implementation documents the form as an extension |
+| `fn(T) -> U` as a type (DN-59; `(T) -> U` has no derivation) | Core v1 refuses; the code is `E1105` |
 | `dyn Trait` as a type ([Type formation](./types.md#type-formation)) | Core v1 refuses; the code is `E1101` |
 | `fn(x: T) -> U { }` as an expression | Not in Core v1 |
 | `let f = \|n; x: i64\| -> i64 { x + n };` as a statement of the body of a function, then `f(3)`: the one closure form, with one capture (a `bool`, or an integer of a type whose values all fit `i64`) and one parameter ([Bindings and assignment](./language.md#bindings-and-assignment)) | Core v1 |
@@ -236,7 +236,7 @@ table ([Code table](./errors.md#code-table)).
 | DN-57 | `t[0, 1, 2]` on a tensor of rank 2; `a[0, 1]` on an array; `[h; 3]` where `h` is a container or a struct value | Core v1 refuses; the codes are `E3014` and `E2001` | Reference pending for the code: `t[0, 1, 0]` on a rank-2 tensor is refused with `E1001`, "expected `]` to close index expression" (`e3_dn57_index_too_many`) |
 | DN-58 | `(T)` as a type, `fn f() -> ()` | Core v1 refuses; the code of `(T)` is `E1101` | Reference pending: `let t: (i64) = (5,);` is accepted (`a5_paren_type`) |
 | DN-58 | `(T,)`, the tuple type of one element | Core v1 | Not measured |
-| DN-59 | `fn(i64) -> i64` as a type | Not in Core v1; the code is `E1105`, unless the implementation documents the form as an extension | Reference pending for the code: `fn f(g: fn(i64) -> i64)` is refused with `E1001`, "expected type annotation, found keyword `fn`" (`e3_dn59_fn_type`) |
+| DN-59 | `fn(i64) -> i64` as a type | Core v1 refuses; the code is `E1105` | Reference pending for the code: `fn f(g: fn(i64) -> i64)` is refused with `E1001`, "expected type annotation, found keyword `fn`" (`e3_dn59_fn_type`) |
 | DN-60 | `let mut = 1;`, `fn assert()`, `fn f(true: i64)`: a keyword as a name | Core v1 refuses; the code is `E1007` | Reference pending for the code: `mindc check` refuses keywords as `let` names with `E1001` (`p42_id_ctx_words`) |
 | DN-60 | `let diff = 1;`, `let tensor = 3;`: a contextual word as a name | Core v1 | Reference conforms: `diff`, `Tensor` and `tensor` are accepted as names (`j05_contextual_words_as_names`) |
 | DN-61 | U+202E or NUL in a comment or a string; `let α = 1;`; a CR that LF does not follow, also in a comment or a string | Core v1 refuses; the code of `let α = 1;` is `E1002`, and the code of the others is `E1008` | Reference pending: `mindc check` accepts U+202E in a string and a comment (`p24_str_bidi`), U+2028 in a comment (`p33_cmt_unicode_line_sep`) and a line ended by CR alone (`c07_cmt_line_cr_only`) |

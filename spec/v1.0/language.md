@@ -470,9 +470,9 @@ The marked forms are: function types (`fn(T) -> U`), function expressions (`fn(x
 the type `diff T`, module blocks (`module m { }`), the statement `defer { }`, the bounds of a
 `trait` (`trait T: U { }`), type parameters on `struct`, `enum`, `trait` and `type` declarations, type arguments on
 user-declared types, and the type arguments of a method call (`e.m::<A>(x)`). A marked form is not part of Core v1: a
-conforming implementation refuses it or documents it as an extension. A function type and the type `diff T` MUST be
-refused with [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way) where the implementation does not document
-the form as an extension. [Core v1 forms](./core-v1-forms.md) lists the status of each form.
+conforming implementation refuses it or documents it as an extension, but a function type MUST always be refused with
+[`E1105`](./errors.md#e1105-form-that-mind-writes-another-way). The type `diff T` MUST be refused with the same code
+where the implementation does not document it as an extension. [Core v1 forms](./core-v1-forms.md) lists the status of each form.
 
 ## Attributes
 
@@ -852,7 +852,7 @@ Where the grammar spells the word out at that position, the word is the spelled 
 | Source | Meaning |
 |--------|---------|
 | `tensor(1);` | The tensor constructor: `tensor` directly followed by `(` is always the constructor. |
-| `fn tensor(a: i64) { }` | Refused with `E1007`: a function, a parameter of a function type or an import named `tensor` is refused, because a call of it could not be written. `tensor` stays a valid name of a value. |
+| `fn tensor(a: i64) { }` | Refused with `E1007`: a function or an import named `tensor` is refused, because a call of it could not be written. `tensor` stays a valid name of a value. |
 | `let _ = 1;` | The wildcard: `_` is a token of its own and not a name. |
 | `let x: i64 = 1;` | The primitive type `i64`. |
 | `let diff = 1; return diff;` | The name `diff`: no rule spells the word out after `let`. |

@@ -78,8 +78,8 @@ Keyword = "fn" | "let" | "type" | "struct" | "trait"
 (* each of them at most two tokens decide whether the word is the       *)
 (* spelled word or a name: `let in = 4;` binds a name. "tensor"         *)
 (* directly followed by "(" is always the tensor constructor, so no     *)
-(* function, no parameter of a function type and no import may take    *)
-(* the name `tensor`; it stays a valid name of a value.                *)
+(* function and no import may take the name `tensor`; it stays a valid  *)
+(* name of a value.                                                     *)
 ContextualWord = "i8" | "i16" | "i32" | "i64" | "u8" | "u16" | "u32" | "u64"
                | "f32" | "f64" | "bool" | "unit"
                | "tensor" | "dtype" | "diff"
