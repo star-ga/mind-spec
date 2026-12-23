@@ -320,20 +320,23 @@ messages when inference requires additional annotations.
 A context expects a type in each place that [Implicit change of a number type](#implicit-change-of-a-number-type)
 lists, and in these: every other argument whose parameter type is known, an argument for the same type parameter as
 one that is no literal (`max(x, 0.0)`), the other operand of a binary operator that is not a shift, the other bound of
-a `for` range, another value of the same `if` or `match` and another element of the same array literal, also at one
-place inside them, and the operand of a cast when the operand is a floating-point literal and the target type is a
-floating-point type (rule 5). When both operands of an arithmetic or a bit operator other than a shift are literals or
-are made of literals only, each of them expects the type that the place of the operator expects, and so does the
-operand of a unary `-` or `~`: in `let x: i32 = 1 + 2;` the sum is an `i32`, and with an `i32` `k`, `k * (60 * 60)` is
-valid. An integer step `+`, `-`, `*` or `/` of an expression made of literals only whose value is outside the range of
-its type MUST be refused at check time with [`E2408`](./errors.md#e2408-literal-out-of-range):
-`let x: u8 = 200 + 100;` and `let x: u8 = 200 + 100 - 100;` are refused, and `let m: u8 = ~0;` is 255. A division by a
-literal zero is not refused where the source needs no [constant expression](./language.md#module-level):
-`let x = 7 / 0;` makes the [defined stop](./memory.md#the-defined-stop). The two operands of a shift give each other
-no type. A left operand that is a literal or is made of literals only expects the type that the place of the shift
-expects; every other left operand keeps its type. The count expects no type, so a literal count is an `i64`. With a
-`u8` `c` of the value 9, `1 << c` with no expected type is an `i64` with the value 512, and in `let m: u8 = 1 << c;`
-it is a `u8` with the value 2.
+a `for` range, another value of the same `if` or `match`, another element of the same array literal, and the operand
+of a cast when the operand is a floating-point literal and the target type is a floating-point type (rule 5). In each
+of these places the same place inside a tuple, an array or a variant expects a type too: with a `p` of the type
+`(i32, i32)` the literals of `p == (1, 2)` are `i32`, and with an `o` of the type `Option<i32>` so is the literal of
+`o == Some(4)`. When both operands of an arithmetic or a bit operator other than a shift are literals or are made of
+literals only, each of them expects the type that the place of the operator expects, and so does the operand of a
+unary `-` or `~`: in `let x: i32 = 1 + 2;` the sum is an `i32`, and with an `i32` `k`, `k * (60 * 60)` is valid. Two
+such operands of a comparison give each other no type, and each literal has its default type: `1 == 1.0` MUST be
+refused at check time with [`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation). An integer step `+`, `-`,
+`*` or `/` of an expression made of literals only whose value is outside the range of its type MUST be refused at
+check time with [`E2408`](./errors.md#e2408-literal-out-of-range): `let x: u8 = 200 + 100;` and
+`let x: u8 = 200 + 100 - 100;` are refused, and `let m: u8 = ~0;` is 255. A division by a literal zero is not refused
+where the source needs no [constant expression](./language.md#module-level): `let x = 7 / 0;` makes the [defined
+stop](./memory.md#the-defined-stop). The two operands of a shift give each other no type. A left operand that is a
+literal or is made of literals only expects the type that the place of the shift expects; every other left operand
+keeps its type. The count expects no type, so a literal count is an `i64`. With a `u8` `c` of the value 9, `1 << c`
+with no expected type is an `i64` with the value 512, and in `let m: u8 = 1 << c;` it is a `u8` with the value 2.
 
 1. An integer literal takes the integer type that its context expects. With no expected type, it has the type
    `i64`: in `let a = 5;` the type of `a` is `i64`.

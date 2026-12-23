@@ -143,7 +143,10 @@ and `x.max(y)` is `max(x, y)`.
 These rules hold for the functions of this module and of the [`tensor` module](#tensor-module):
 
 - An argument of a dtype that the function does not support, such as an integer for a parameter `T: Float`, MUST be
-  refused at check time with [`E2005`](./errors.md#e2005-invalid-dtype-for-operation).
+  refused at check time with [`E2005`](./errors.md#e2005-invalid-dtype-for-operation): `sqrt(2)`, whose literal is an
+  `i64`, and `pow(n, 2.0)` with an `i64` `n`. An integer literal beside a floating-point argument for the same type
+  parameter, as in `pow(x, 2)` with an `f64` `x`, is [`E2001`](./errors.md#e2001-type-mismatch) ([Type of a
+  literal](./types.md#type-of-a-literal)).
 - Two arguments of two dtypes for two parameters of one type `T`, as in `max(a, b)`, `dot`, `matmul` and `conv2d`, MUST
   be refused at check time with [`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation).
 - Where a function gives NaN, the bits are those of the [canonical NaN](./types.md#canonical-nan) wherever they can be

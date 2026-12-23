@@ -481,10 +481,9 @@ with the narrower trigger holds.
 
 ### E2005: Invalid dtype for operation
 - **Trigger**: Operation applied to an operand whose type or dtype the operation does not support (e.g., Log on
-  integers, an integer argument of `pow`, `floor` or `tanh`, or a `bool`, `f32` or `f64` operand of `&`, `|`, `^`,
-  `<<` or `>>`), or the argument `e` of the tensor
-  constructor `tensor(e)` without a dtype argument when the type of `e` gives no dtype
-  ([Tensor operations](./language.md#tensor-operations))
+  integers, an argument of an integer type for `pow`, `floor` or `tanh`, or a `bool`, `f32` or `f64` operand of `&`,
+  `|`, `^`, `<<` or `>>`), or the argument `e` of the tensor constructor `tensor(e)` without a dtype argument when the
+  type of `e` gives no dtype ([Tensor operations](./language.md#tensor-operations))
 - **Required context**: operation name, actual dtype, supported dtypes
 - **Also**: an operand of `~`, `+`, `-`, `*`, `/`, `%`, `<`, `<=`, `>`, `>=` or of a dotted operator of a type that
   the operator does not take (`true + 1`, `~true`, `p < q` on two structs, `false < true`, `t.-1` on a tuple; [Order
