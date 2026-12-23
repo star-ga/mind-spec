@@ -989,7 +989,8 @@ exclusivity analysis; those guarantees remain future work.
 
 ### E2730: Binding that hides a module name
 
-- **Trigger**: a binding that takes the name of an import qualifier or of a module block in scope
+- **Trigger**: a binding, or a size of a function, that takes the name of an import qualifier or of a module block in
+  scope
   ([Module level](./language.md#module-level))
 - **Required context**: the binding, its location and the import or module block that it would hide
 - **Example**: `E2730: the binding 'io' hides the import 'io' at line 4, column 9`

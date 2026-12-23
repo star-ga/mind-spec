@@ -182,6 +182,11 @@ returns 0.
 - **Names.** A size MUST NOT have the name of a `const` of the module, of a parameter of the function, of another size
   of the list or of a binding in the body; the second declaration of the name MUST be refused at check time with
   [`E2720`](./errors.md#e2720-duplicate-name). So a size is never hidden.
+  A size with the name of an import qualifier or of a module block MUST be refused with
+  [`E2730`](./errors.md#e2730-binding-that-hides-a-module-name). A closure takes a size as its capture, and this is no
+  second declaration: in `let g = |N; i: i64| -> i64 { i + N };` the captured `N` is still the size, as a value and as a
+  dimension, also in the type of the parameter and of the result. A size that is not the capture MUST be refused with
+  [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner) in every place of the closure, a type too.
 - **Value.** The value of a size comes from the tensors of the call. The parameters of a tensor type, and those of a
   tuple type with a tensor in it, are read from left to right, and each shape from left to right; the first dimension
   that names the size gives the value. A parameter of another type gives no value, also when it can hold a tensor: an
