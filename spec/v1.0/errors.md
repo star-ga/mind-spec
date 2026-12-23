@@ -481,9 +481,8 @@ with the narrower trigger holds.
   requires. An argument of a function of the `math` or the `tensor` module whose dtype the function does not take is
   [`E2005`](#e2005-invalid-dtype-for-operation), and one of another library function is
   [`E2001`](#e2001-type-mismatch) (`vec_push(v, true)`)
-- **Scope**: only an implementation that has type parameters, such as those of a function, as an extension gives this
-  code; every other one refuses a type parameter of a function with [`E1101`](#e1101-unexpected-token), whatever its
-  bound is
+- **Scope**: only an implementation that has type parameters of functions as an extension gives this code; every other
+  one refuses a type parameter of a function with [`E1101`](#e1101-unexpected-token), whatever its bound is
 - **Required context**: type, required trait, source location
 - **Example**: `E2006: Type 'MyStruct' does not implement 'Differentiable' at line 25, column 5`
 
