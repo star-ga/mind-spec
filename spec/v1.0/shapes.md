@@ -177,8 +177,10 @@ With an `x` of the shape `[4]` the value 3 of `K` from `w` differs from the 4 of
 
 An array literal whose expected type is `Tensor<D, S>` is a tensor literal. Its nesting depth is the rank, and the
 lengths of its nested lists are the dimensions; they MUST equal the shape `S`, else the literal MUST be refused at
-check time with [`E3010`](./errors.md#e3010-invalid-shape-in-literal). A ragged literal, whose nested lists at one
-depth have different lengths, MUST be refused with `E3010` as well. A cast of a value of another type to a tensor type,
+check time with [`E3010`](./errors.md#e3010-invalid-shape-in-literal). As an argument, a literal gives a
+[size of the called function](#sizes-of-a-function) its value or is compared with it, as every other tensor is:
+`mean_of([1.0, 2.0, 3.0])` is valid, and `N` is 3. A ragged literal, whose nested lists at one depth have different
+lengths, MUST be refused with `E3010` as well. A cast of a value of another type to a tensor type,
 written with a type name (`e as V` after `type V = Tensor<f32, [2]>;`), MUST be refused with
 [`E2016`](./errors.md#e2016-invalid-cast), and a cast of a tensor to its own type is the identity; the type of a cast
 has no type-argument list, so `e as Tensor<f32, [2]>` has no derivation ([Casts](./language.md#casts)). The tensor
