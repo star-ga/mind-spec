@@ -417,7 +417,7 @@ Implementations claiming conformance MUST publish:
 3. **Test results**: Pass/fail report for all tests (or link to public CI)
 4. **Programs left out of the count**: Their number, and each program with its form ([Conformance verification](#conformance-verification))
 5. **Deviations**: Any known deviations from specification (SHOULD be zero for conformance claim)
-6. **Numeric precision**: Floating-point tolerance used for the results of transcendental functions (MUST be ≤ 1e-6 for f32, ≤ 1e-12 for f64). Scalar IEEE-754 arithmetic (+ − × ÷ √) and integer/Q16.16 operations are bit-exact (0 tolerance) on the strict path, and so are `sum`, `mean`, `prod`, `dot`, `matmul` and `conv2d` ([Order of a sum](./ir.md#order-of-a-sum)); the tolerance applies only to transcendental functions.
+6. **Numeric precision**: Floating-point tolerance used for the results of transcendental functions (MUST be ≤ 1e-6 for f32, ≤ 1e-12 for f64). Scalar IEEE-754 arithmetic (+ − × ÷ √) and integer/Q16.16 operations are bit-exact (0 tolerance) on the strict path, and so are `sum`, `mean`, `prod`, `dot`, `matmul` and `conv2d`, each in the order that [Core IR](./ir.md#order-of-a-sum) gives; the tolerance applies only to transcendental functions.
 
 ### Compliance statement template
 

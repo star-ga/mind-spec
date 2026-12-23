@@ -413,12 +413,14 @@ These functions map directly to IR operations from ir.md#shape-manipulation:
   - Supports all rank combinations from ir.md
 
 - **`matmul(lhs: Tensor<T>, rhs: Tensor<T>) -> Tensor<T>`**
-  - Semantics: ir.md#linear-and-tensor-algebra MatMul
+  - Semantics: ir.md#linear-and-tensor-algebra MatMul; each element adds its products from left to right, which is not
+    the order of `dot` with a rank-1 operand
   - Batched matrix multiplication with broadcasting
   - Both inputs MUST have rank ≥ 2
 
 - **`conv2d(input: Tensor<T>, filter: Tensor<T>, strides: [i64] = [1, 1], padding: Padding = Valid) -> Tensor<T>`**
-  - Semantics: ir.md#linear-and-tensor-algebra Conv2d; the filter is not flipped
+  - Semantics: ir.md#linear-and-tensor-algebra Conv2d; the filter is not flipped, and each element adds its products as
+    `matmul` does
   - Input format: NHWC
   - Filter format: HWCF
   - Strides: constant expressions, as the step of a slice is ([Indexing a tensor](./shapes.md#indexing-a-tensor))
@@ -929,8 +931,9 @@ correctly-rounded and **bit-exact** (zero tolerance) on the strict no-FMA path �
 run-to-run bit-identical and verified byte-identical across x86_64 + ARM64 on real hardware (CPU measured). GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026).
 
 - **Scalar + − × ÷ √ (`f32`/`f64`)**: bit-exact (0 tolerance) on the strict path
-- **`sum`, `mean`, `prod`, `dot`, `matmul`, `conv2d` (`f32`/`f64`)**: bit-exact (0 tolerance), in the order
-  that [Core IR](./ir.md#order-of-a-sum) gives
+- **`sum`, `mean`, `prod`, `dot`, `matmul`, `conv2d` (`f32`/`f64`)**: bit-exact (0 tolerance), `matmul` and
+  `conv2d` in the order that their entries in [Core IR](./ir.md#linear-and-tensor-algebra) give, the others in the
+  [order of a sum](./ir.md#order-of-a-sum)
 - **f32 transcendental operations**: Error MUST be within 1e-6 relative tolerance or 1e-9 absolute
 - **f64 transcendental operations**: Error MUST be within 1e-12 relative tolerance or 1e-15 absolute
 - **Value of a floating-point operation**: within these tolerances, each operation gives the value of IEEE 754, NaN and

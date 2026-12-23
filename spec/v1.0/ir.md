@@ -221,7 +221,8 @@ index.
    `p` blocks plus the sum of the other `b - p` blocks, where `p` is the largest power of two below `b`; both sums
    follow this step.
 
-The library function `prod` ([Reductions](./stdlib.md#reductions)) MUST give the value of the same four steps with a
+The order is that of one call: `sum(t)` and `sum(sum(t, [1]), [0])` can differ in the last bits. The library function
+`prod` ([Reductions](./stdlib.md#reductions)) MUST give the value of the same four steps with a
 multiplication in place of each addition and 1.0 in place of the +0.0 at the start of a lane.
 
 The sum of no elements is +0.0, and the `prod` of no elements is 1.0. Each product and each addition is rounded to the
@@ -363,7 +364,8 @@ makes the defined stop, whose diagnostic names `E3006`.
     - Rank-2 × Rank-1: \[m, n\] · \[n\] → \[m\] (matrix-vector product)
     - Rank-1 × Rank-2: \[m\] · \[m, n\] → \[n\] (vector-matrix product)
     - Rank-2 × Rank-2: delegates to MatMul
-  - **Order** with a rank-1 operand: [Order of a sum](#order-of-a-sum)
+  - **Order** with a rank-1 operand: [Order of a sum](#order-of-a-sum). It is not the order of `MatMul`, so a `Dot` and
+    a `MatMul` of the same numbers can differ in the last bits
   - **Dtype rules**: both operands MUST have the same dtype; output has the same dtype.
   - **Verification**: inner dimensions MUST match; mismatches are verification failures.
 - **`MatMul(lhs, rhs) -> ValueId`**
@@ -374,7 +376,8 @@ makes the defined stop, whose diagnostic names `E3006`.
     - `rhs: [...batch_rhs, K, N]`
     - `output: [...Broadcast(batch_lhs, batch_rhs), M, N]`
   - **Order**: each output element starts with +0.0 and adds its products from left to right, in ascending order of the
-    index on K, with the rounding of [Order of a sum](#order-of-a-sum)
+    index on K, with the rounding of [Order of a sum](#order-of-a-sum), but not in the blocks and lanes of that order,
+    which a `Dot` with a rank-1 operand has
   - **Dtype rules**: both operands MUST have the same dtype; output has the same dtype.
   - **Verification**:
     - Both inputs MUST have rank ≥ 2
