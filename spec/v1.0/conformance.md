@@ -226,7 +226,10 @@ reference implementation in [`star-ga/mind`](https://github.com/star-ga/mind). T
 behavioural contracts described in this specification across parsing, IR verification, autodiff,
 MLIR lowering, runtime execution, and GPU backend selection. A program of the corpus has its Core v1
 answer. An implementation that documents an extension names the programs that it answers in another
-way. Other implementations MAY re-use or
+way. A program may be left out of the count only when its Core v1 answer is the refusal of a form
+(`E1101` or `E1105`) and the implementation documents exactly that form as an extension. The number
+of these programs stands beside the count, each time. A wrong value, a wrong code or a crash can
+never be left out. Other implementations MAY re-use or
 port the corpus to verify their claimed profile(s). No specific CI or tooling is mandated; the
 underlying behavioural contracts are normative, while the corpus is the public mechanism for
 verifying them.
@@ -379,15 +382,11 @@ Conformance test runners MUST:
    - For error cases: verify error code matches and message contains expected substring
 4. **Report**: produce pass/fail per test with diff for failures
 
-Implementations MAY skip tests for unimplemented optional features (e.g., MLIR lowering) and the programs that they
-name for an extension, but MUST clearly document skipped tests and rationale. Skipped tests do NOT count toward pass
-rate.
-
 ### Pass criteria
 
 An implementation conforms to a profile if:
 
-- **100% pass rate** on all non-skipped tests for that profile
+- **100% pass rate** on all tests for that profile that are not [left out of the count](#conformance-verification)
 - No crashes, hangs, or undefined behavior during test execution
 - Deterministic results: running the same test multiple times produces identical results
 - Error messages include required context from errors.md
@@ -415,7 +414,7 @@ Implementations claiming conformance MUST publish:
 1. **Profile(s)**: CPU baseline, GPU profile, or both
 2. **Corpus version**: Exact version of golden test corpus used (e.g., v1.0.5)
 3. **Test results**: Pass/fail report for all tests (or link to public CI)
-4. **Skipped tests**: List of skipped tests with rationale (if any)
+4. **Programs left out of the count**: Their number, and each program with its form ([Conformance verification](#conformance-verification))
 5. **Deviations**: Any known deviations from specification (SHOULD be zero for conformance claim)
 6. **Numeric precision**: Floating-point tolerance used for transcendental and vector-reduction results (MUST be ≤ 1e-6 for f32, ≤ 1e-12 for f64). Scalar IEEE-754 arithmetic (+ − × ÷ √) and integer/Q16.16 operations are bit-exact (0 tolerance) on the strict path; the tolerance applies only to transcendental / vector-reduction operations.
 
@@ -430,7 +429,7 @@ Implementations claiming conformance MUST publish:
 - Total tests: 487
 - Passed: 487
 - Failed: 0
-- Skipped: 0
+- Left out of the count: 0
 
 Numeric tolerances: f32=1e-6, f64=1e-12
 
