@@ -312,7 +312,7 @@ trigger of `E1107` and the trigger of `E1103` both fit one fault, as in `a = b =
 | `use a.b;` where an item can start | `import a.b;` | Core v1 refuses | EXACT | with the format check, `mindc check` reports a format drift (`fmt::drift`) at 1:1 for `use std.vec;` and `use std::vec;`, and `mindc fmt` writes `import std.vec;`, which passes the check (`e5_use_dot`, `e5_use_colon`, `e5_import`); with `--no-fmt --no-lint` the check accepts the `use` line, and the image exits with 0 (`e4_h_use`) |
 | A macro call `name!(...)`: `println!("x")`, `vec![1, 2]`, `assert!(c)` | the function call `println("x")`, the array literal `[1, 2]`, the statement `assert c;` ([Macros](./language.md#macros-are-not-part-of-the-language-informative)) | Core v1 refuses | EXACT | refused with `E1001`, "macro invocation `vec!` is not supported; MIND has no macros" (`e4_h_macro_vec`, `e4_h_macro_println`) |
 | A reference type `&T` or `&mut T` where `T` is not a slice type: `fn f(x: &i64)` | the type `T`: Core v1 has no references, and a value is passed by value; the slice types `&[T]` and `&mut [T]` are an extension ([Slice call implementation boundary](./types.md#slice-call-implementation-boundary)) | Core v1 refuses | NONE | accepted; the native build refuses `&i64` and `&mut i64` with `lane.type.reference` (`e4_h_ref_type`, `e4_h_ref_mut`) |
-| A closure bar `\|x: i64\| x + 1` | a function item `fn`; Core v1 has no function values | Core v1 refuses | NONE | refused with `E1001`, "expected ';', found Some(':')" (`e4_h_closure`) |
+| A closure bar `\|x: i64\| x + 1` | a function item `fn`; Core v1 has no function values. The one closure form of the [implementation status](./language.md#executable-subset-status-informative) is an extension | Core v1 refuses | NONE | refused with `E1001`, "expected ';', found Some(':')" (`e4_h_closure`) |
 | `if let P = e { B }` | `match e { P => { B }, _ => { }, }` | Core v1 refuses | EXACT | refused with `E1001`, "expected '{', found Some('S')" (`e4_h_if_let`) |
 | The postfix question mark: `?` directly after an operand (`g()?`) | `match e { Ok(v) => v, Err(x) => return Err(x), }`, and the same with `Some` and `None` for an `Option` | Core v1 refuses | NONE | accepted for `g()?` on a `Result<i64, i64>`; the native build refuses it with `lane.type.generic` (`e4_h_question`) |
 | An inherent impl block `impl S { fn get(s: S) -> i64 { } }` | functions at module level, `fn get(s: S) -> i64` | Extension ([Core v1 Forms](./core-v1-forms.md)); not `E1105` | NONE | refused with `E1001`, "expected `for` in `impl Trait for Type`" (`e4_h_impl`) |
@@ -347,6 +347,9 @@ Type errors occur during type checking and type inference.
 - **Trigger**: Expression has type that doesn't match expected type
 - **Required context**: expression location, expected type, actual type
 - **Example**: `E2001: Type mismatch at line 15, column 10: expected 'f32', found 'i32'`
+- **Number types**: a change between two number types that can lose a value or its form, without `as`, at a place with a
+  written type; the message names both types
+  ([Implicit change of a number type](./types.md#implicit-change-of-a-number-type))
 - **Also**: a condition that is not a `bool` (`if 5 { }`); a pattern that does not fit its value, at every pattern
   site (`let (a, b, c) = (1, 2);`, DN-36); a block-like statement that is not the tail and whose type is not `unit`;
   a `const` initializer that is not a constant expression; an array repeat `[v; n]` whose `v` is a handle
@@ -410,7 +413,8 @@ Type errors occur during type checking and type inference.
 - **Example**: `E2003: Cannot infer type for variable 'result' at line 12, column 8`
 
 ### E2004: Dtype mismatch in binary operation
-- **Trigger**: Binary operation operands have different dtypes (mixing i32 with f32)
+- **Trigger**: Binary operation operands have different dtypes (mixing i32 with f32), a comparison too, also when one
+  type holds every value of the other (i32 with i64)
 - **Required context**: operation location, left dtype, right dtype
 - **Example**: `E2004: Dtype mismatch in Add at line 10, column 15: i32 + f64`
 
@@ -481,6 +485,8 @@ Type errors occur during type checking and type inference.
 - **Required context**: the affected declaration, argument, or result; the
   unsupported layout or missing provenance; and a source span. The compiler
   refuses before artifact emission.
+- **Location**: the first character of the value at fault: the argument, the returned value, the initializer or the
+  assigned value.
 
 ### E2033: Borrowed slice capability violation
 
@@ -492,6 +498,8 @@ Type errors occur during type checking and type inference.
   operation being attempted, and its source span. A declared slice return may
   preserve a compatible slice capability. The compiler preserves borrowed
   capabilities through branch and loop joins.
+- **Location**: the first character of the value at fault, also when it stands inside a tuple or an array literal. A
+  struct field holds no value; there the location is the name of the field.
 
 The reference checker does not provide general lifetime inference or mutable-alias
 exclusivity analysis; those guarantees remain future work.
@@ -783,8 +791,8 @@ exclusivity analysis; those guarantees remain future work.
 - **Trigger**: an `impl Trait for Type` block names a trait that no `trait` declaration declares.
 - **Required context**: the trait name and the source location of the `impl`.
 - **Example**: `E2701: Impl of undeclared trait 'Nope' for type 'P' at line 4, column 1`
-- **Scope**: the `trait` declaration is not in Core v1 ([Core v1 forms](./core-v1-forms.md)). An implementation
-  that accepts `trait` and `impl` blocks MUST use this code for this fault.
+- **Scope**: static traits are part of the language ([Traits and generics](./types.md#traits-and-generics)). Checking
+  MUST refuse this fault with this code.
 
 ### E2702: Duplicate impl
 

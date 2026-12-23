@@ -36,8 +36,8 @@ The following forms are part of the core language:
   has no derivation.
 - **Function types**: `fn(T1, ..., Tn) -> U` *(not in Core v1; specified for a later edition)*. A type that starts
   with `(` is a tuple type, so `(i64) -> i64` is not a type.
-- **Trait objects**: `dyn Trait` for traits marked as object-safe *(not in Core v1; specified for a
-  later edition — see [Traits and generics](#traits-and-generics))*.
+- **Trait objects**: none. `dyn Trait` is not a type of the language: it has no derivation and MUST be refused with
+  [`E1101`](./errors.md#e1101-unexpected-token) ([Traits and generics](#traits-and-generics)).
 - **Differentiable wrappers**: `diff T` *(not in Core v1; see [Differentiable types](#differentiable-types))*.
 - **Container types**: `Vec<T>`, the growable sequence (the vector record of `std.vec`), `Map<K, V>`, the map of
   `std.map`, and `String`. A value of one of them is a container record
@@ -48,10 +48,15 @@ The following forms are part of the core language:
   `let n: i64 = "a";` MUST be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch).
 
 **Type names.** A scalar primitive type name is lower case, and every other type name is UpperCamel. A generic type
-always writes all its type arguments: the bare names `Vec` and `Map`, and the names `array<T>`, `string` and `str`,
-MUST be refused at check time, and the message gives the rewrite (`Vec<T>`, `Map<K, V>`, `String`). In Core v1 the
+always writes all its type arguments: the bare names `Vec` and `Map`, and the names `string` and `str`,
+MUST be refused at check time, and the message gives the rewrite (`Vec<T>`, `Map<K, V>`, `String`). `array<T>` is a
+type of the language, and an array literal gives a value of it. In Core v1 the
 type arguments belong to the predeclared generic types `Option<T>`, `Result<T, E>`, `Vec<T>`, `Map<K, V>` and
 `Tensor<D, S>`.
+
+**Type aliases.** `type A = B;` makes `A` another name of the type `B`: the two names are one type at every place
+where a type is written or compared. This holds through a chain of aliases (`type C = A;`), for a struct, and for the
+result type of `main`.
 
 Implementations MAY extend the set of primitive types but MUST document the extensions.
 
@@ -299,6 +304,35 @@ cast when the operand is a floating-point literal and the target type is a float
    [cast table](./language.md#casts) gives the value: `4294967297 as i32` is 1, `2.9 as i64` is 2, and
    `1.0e30 as i32` is 2147483647. Rules 3 and 4 apply to that default type, not to the target type of the cast.
 
+### Implicit change of a number type
+
+A value of one number type may stand where another number type is expected only when the expected type holds every value
+of its type. The table is the complete list of these changes.
+
+| Type of the value | Expected type |
+|-------------------|---------------|
+| `i8` | `i16`, `i32`, `i64` |
+| `i16` | `i32`, `i64` |
+| `i32` | `i64` |
+| `u8` | `u16`, `u32`, `u64`, `i16`, `i32`, `i64` |
+| `u16` | `u32`, `u64`, `i32`, `i64` |
+| `u32` | `u64`, `i64` |
+| `f32` | `f64` |
+
+The change is allowed at each place with a written type: the value of an annotated `let` or `const`, an argument of a
+call, the operand of `return` and the tail of the body, a field of a record literal, the right operand of `=`, and an
+element of an array or tuple literal or the payload of a variant when the type of that element or payload is written.
+Its value is the value of the [cast](./language.md#casts) `e as T`. When an `if`, a `match` or a block stands at one of
+these places, the rule applies to each value that it can give.
+
+At these places every other change between two number types needs `as` and MUST be refused at check time with
+[`E2001`](./errors.md#e2001-type-mismatch), and the message names both types. This covers a narrower type, another
+sign at one width, `u64` to `i64`, a signed type to an unsigned one, an integer to a floating-point type (also `i32`
+to `f64`, which holds every value), a floating-point type to an integer, and `f64` to `f32`: for an `x` of the type
+`i64`, `let y: i32 = x;` is refused and `let y: i32 = x as i32;` is valid. An operator is not one of these places
+([Operand and condition types](./language.md#operand-and-condition-types)), and a type that contains a number type does
+not change with it: a `Vec<i32>` is not a `Vec<i64>`.
+
 ### Struct literal bindings
 
 A literal of a declared struct denotes that struct, including when its local
@@ -307,8 +341,9 @@ turn the aggregate binding into an `i32` scalar. Replacing a mutable binding
 with a value of the same struct type MUST NOT produce an integer-narrowing
 diagnostic merely because the replacement comes from a function.
 
-The declared field widths govern field values. A genuine implicit `i64` to
-`i32` scalar assignment still requires the narrowing diagnostic. A known
+The declared field widths govern field values: a field and a scalar assignment
+follow [Implicit change of a number type](#implicit-change-of-a-number-type), so
+an `i64` value for an `i32` field is refused with `E2001`. A known
 struct binding cannot be replaced with a numeric scalar; the implemented
 confident-scalar check reports `E2026`. A fresh lexical binding shadows the
 previous binding and does not inherit its struct identity.
@@ -425,7 +460,8 @@ A compatible `Vec<T>` value or array literal MAY be passed to `&[T]` or
 handle layout, an opaque handle to the `[addr, len, cap]` record. A mutable
 slice parameter accepts a `Vec<T>` value or a mutable slice value; a
 read-only parameter also accepts a mutable slice value. Read-only slices
-permit indexing, `get`, and length queries. Mutable slices add indexed
+permit indexing, `get`, length queries, and a `for` loop over the elements
+(`for x in xs { }`). Mutable slices add indexed
 assignment and `set`; ownership operations such as `push`, `free`, and
 capacity access are unavailable through either slice form. Inferred aliases
 retain their slice capabilities across branches, loop iterations, and loop
@@ -466,10 +502,15 @@ yet shipped conformance artifacts.
 > *full* v1.0 type system; they are **not yet implemented** in the reference implementation's
 > executable subset. Shipped today: generics limited to a **single type parameter over scalar
 > types** (a bounded slice — no multi-parameter generics, no generic containers, no trait
-> bounds). **Not shipped:** `trait` declarations, trait implementations, `dyn Trait` objects, and
-> closures / first-class function values. See
+> bounds). The checker reads `trait` declarations and `impl Trait for Type` blocks, the MLIR path lowers
+> a call of their methods to a direct call, and the native backend refuses them. **Not shipped:**
+> closures beyond [one form](./language.md#executable-subset-status-informative) and first-class function values. See
 > [Future Extensions](./future-extensions.md#deferred-core-language-features) for the roadmap.
-> None of these are required for Core v1 conformance.
+
+Static traits are part of the language: a `trait` declares method signatures, `impl Trait for Type`
+(`ImplDeclaration` of [`grammar-syntax.ebnf`](./grammar-syntax.ebnf)) gives their bodies for one type, and the type
+of the receiver selects the method at check time. There are no trait objects: `dyn Trait` is not a form of the
+language.
 
 - Traits declare associated functions, types, and laws. Implementations MUST enforce that all
   required items are provided by conforming types.

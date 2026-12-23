@@ -83,9 +83,9 @@ Keyword = "fn" | "let" | "type" | "struct" | "trait"
 (* the name `tensor`; it stays a valid name of a value.                *)
 ContextualWord = "i8" | "i16" | "i32" | "i64" | "u8" | "u16" | "u32" | "u64"
                | "f32" | "f64" | "bool" | "unit"
-               | "tensor" | "dtype" | "diff" | "dyn"
+               | "tensor" | "dtype" | "diff"
                | "in" | "as"
-               | "const" | "enum" | "module" | "extern"
+               | "const" | "enum" | "module" | "extern" | "impl"
                ;
 
 (* Literals *)

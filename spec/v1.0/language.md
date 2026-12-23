@@ -199,7 +199,11 @@ refused at check time.
 
 The arithmetic operators (`+`, `-`, `*`, `/`, `%` and the dotted operators) take numbers and tensors; an operand of the
 type `bool`, `unit`, a tuple type or a struct type MUST be refused at check time with
-[`E2005`](./errors.md#e2005-invalid-dtype-for-operation) (`true + 1`). `==` and `!=` compare two values of one type;
+[`E2005`](./errors.md#e2005-invalid-dtype-for-operation) (`true + 1`). The two operands of an arithmetic operator or of
+a comparison have one number type: two different number types MUST be refused at check time with
+[`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation), also when one of them holds every value of the other
+(`a + b` and `a < b` for an `i32` and an `i64`). A bare literal takes the type of the other operand when it fits
+([Type of a literal](./types.md#type-of-a-literal)). `==` and `!=` compare two values of one type;
 two tuples or two arrays compare element by element from index 0. `<`, `<=`, `>` and `>=` take numbers only. A
 prefix `-` on an operand of an unsigned integer type MUST be refused at check time; `0 - x` writes the wrapping
 subtraction. `~e` is the bitwise complement of an integer `e` and has its type; `!` takes a `bool` only. The unary
@@ -442,8 +446,8 @@ specification but are not required for Core v1 conformance.
 
 [`grammar-syntax.ebnf`](./grammar-syntax.ebnf) marks every form that is written for a later edition
 with the words "NOT IN CORE v1". Read without its marked parts, the grammar is the Core v1 grammar.
-The marked forms are: function types (`fn(T) -> U`), function expressions (closures), trait
-declarations, `dyn Trait`, the type `diff T`, type parameters on `struct`, `enum`, `trait` and `type`
+The marked forms are: function types (`fn(T) -> U`), function expressions (closures), the type `diff T`,
+the bounds of a `trait` (`trait T: U { }`), type parameters on `struct`, `enum`, `trait` and `type`
 declarations, type arguments on user-declared types, and the type arguments of a method call
 (`e.m::<A>(x)`). A marked form is not part of Core v1: a conforming
 implementation refuses it or documents it as an extension. [Core v1 forms](./core-v1-forms.md) lists the
@@ -492,7 +496,8 @@ Raw memory, the attribute `raw_memory` and its refusals are defined in
 The entry function of a program is the function named `main`. An executable build needs one `main` at the top
 level of the program; a build with none MUST be refused with
 [`E2403`](./errors.md#e2403-invalid-entry-function). `main` MUST have no parameter, and its
-result type MUST be `i64` or `unit`. As for every function, the result type `unit` may be omitted or written:
+result type MUST be `i64` or `unit`; an alias of one of them is that type.
+As for every function, the result type `unit` may be omitted or written:
 `fn main() -> i64 { ... }`, `fn main() { ... }` and `fn main() -> unit { ... }` are the forms. A `main` with a
 parameter or with another result type MUST be refused at check time with
 [`E2403`](./errors.md#e2403-invalid-entry-function). When `main` returns the `i64` value `v`, the process
@@ -516,7 +521,9 @@ assignment is a place: a name, or a chain of index, field and tuple-index access
 to a place needs the root name to be declared with `let mut`; a `const` is never the root of a place. A left operand
 that is not a place, a place whose root is not mutable, and a place whose root is a `const` MUST be refused at check
 time with [`E2402`](./errors.md#e2402-invalid-target-of-a-change): after `let a = [1, 2];`, the statement `a[0] = 5;`
-is refused. The right operand of `=` MUST have the type of the place; otherwise the statement MUST be refused at check
+is refused. The right operand of `=` MUST have the type of the place, or a number type that changes to it without a cast
+([Implicit change of a number type](./types.md#implicit-change-of-a-number-type)); otherwise the statement MUST be
+refused at check
 time with [`E2001`](./errors.md#e2001-type-mismatch): after `let mut x = 1;`, the statement `x = true;` is refused.
 
 The compound assignment operators are `+=`, `-=`, `*=`, `/=`, `%=`, `<<=`, `>>=`, `&=`, `|=` and `^=`; each is
@@ -723,7 +730,9 @@ The separators are the ones that [`grammar-syntax.ebnf`](./grammar-syntax.ebnf) 
 after a `return`, after a loop exit, after an `assert` and after an `ExpressionStatement`, an assignment too; a
 `BlockLikeStatement` and a `defer` statement take none ([Block-like statements](#block-like-statements)). Every `match`
 arm ends with `,`, the last arm too (`MatchArm`). An item that does not end with a block (`type`, `const`, `import`,
-a function signature) ends with `;`, and an item that ends with `}` takes none. Checking and building MUST
+a function signature) ends with `;`, and an item that ends with `}` takes none. The one written form of a method
+signature in a `trait` has its `;`, and a formatter writes it; an implementation MUST also read such a signature without
+its `;`. For every other separator, checking and building MUST
 refuse a source in which one of these separators is missing, with `E1103` at the point where the separator belongs:
 `let x = 1` followed by a line `return x;`, `return x }`, `break }`, `import std.vec` with no `;` and `const K = 1` with
 no `;` are refused. A missing separator has no meaning in the language. A `;` that stands where no statement and no
@@ -747,7 +756,7 @@ and `pub`. A keyword where a name stands MUST be refused with `E1007`, one diagn
 `let loop = 1;`, `fn assert() { }` and `fn f(true: i64) { }` are refused.
 
 The syntactic grammar also spells out words that are not keywords (`in`, `as`, `const`, `enum`, `module`,
-`extern`, `diff`, `dyn`, `tensor`, `dtype` and the primitive type names).
+`extern`, `impl`, `diff`, `tensor`, `dtype` and the primitive type names).
 [`grammar-lexical.ebnf`](./grammar-lexical.ebnf) lists them as `ContextualWord`, a rule for documentation: the lexer
 produces each of them as an identifier. Each of them has its own positions in the syntactic grammar, and at each
 position at most two tokens decide whether the word is the spelled word or a name; there is no search for a derivation.
@@ -863,14 +872,19 @@ documentation MUST NOT present these as complete:
   general parametric-polymorphism surface (no multi-parameter generics, no user-defined generic
   containers such as a user-defined `Table<K, V>`); trait bounds in a type-parameter list are specified in
   [Types](./types.md) but not implemented.
-- **Closures / first-class functions**: **not implemented**. Function values, closure capture, and
+- **Closures / first-class functions**: **one form only**, as an extension. A `let` that is a statement of the body
+  of a function may bind a closure with one capture and one parameter, `let f = |n; x: i64| -> i64 { x + n };`, and
+  `f(3)` calls it. The captured name has the type `bool` or an integer type whose values all fit `i64`, and the
+  parameter has another name. Every other closure is refused with
+  [`E1105`](./errors.md#e1105-form-that-mind-writes-another-way). Function values and
   higher-order functions are future extensions (see
   [Future Extensions](./future-extensions.md)); the compiler rejects fn-as-value use fail-loud. Since
   v0.10.3 a bare name of a function of the current module, or of a function-only
   standard-surface export, used as a value is refused with
   [`E2037`](./errors.md#e2037-function-name-used-as-a-value) (`1def5dde`, v0.10.3); see that
   entry for its limit.
-- **Traits**: **not implemented** in the executable subset (no `trait` declarations, no `dyn Trait`).
+- **Traits**: static traits (`trait` declarations and `impl Trait for Type`) are checked and lowered on the MLIR path;
+  the native backend refuses them. `dyn Trait` is not a form of the language ([Types](./types.md#traits-and-generics)).
 - **Slices**: stubbed; byte-level work goes through the `std.string`/`std.vec` heap records and the
   byte-precise intrinsics.
 - **Collections**: `Vec<T>`, `Map<K, V>` and `String` are container records that change in place

@@ -39,6 +39,7 @@ status of each form.
 Module = { ModuleItem } ;
 
 ModuleItem = { Attribute } , ( [ "pub" ] , NamedItem
+                             | ImplDeclaration
                              | ImportDeclaration
                              | ExternDeclaration ) ;
 
@@ -47,7 +48,7 @@ NamedItem = FunctionDeclaration
           | StructDeclaration
           | EnumDeclaration
           | ConstDeclaration
-          | TraitDeclaration          (* NOT IN CORE v1 *)
+          | TraitDeclaration
           | ModuleBlock
           ;
 
@@ -97,12 +98,18 @@ FieldList = Field , { "," , Field } , [ "," ] ;
 Field = Identifier , ":" , Type ;
 
 (* Trait declarations *)
-(* NOT IN CORE v1: TraitDeclaration, TraitItem and FunctionSignature    *)
-(* as a TraitItem.                                                      *)
+(* NOT IN CORE v1: the [ TypeParameters ] and [ ":" , TraitBounds ]     *)
+(* parts of TraitDeclaration. The written form of a TraitItem has its   *)
+(* ";"; a parser also reads it without the ";" (language.md,            *)
+(* "Statement separators").                                             *)
 TraitDeclaration = "trait" , Identifier , [ TypeParameters ] , [ ":" , TraitBounds ] , "{" , { TraitItem } , "}" ;
 
 TraitItem = FunctionSignature ;
 FunctionSignature = "fn" , Identifier , "(" , [ ParameterList ] , ")" , [ "->" , Type ] , ";" ;
+
+(* Trait implementation: the bodies of the methods of one trait for one *)
+(* type. It takes no "pub".                                             *)
+ImplDeclaration = "impl" , Identifier , "for" , Type , "{" , { FunctionDeclaration } , "}" ;
 
 (* Import *)
 ImportDeclaration = "import" , ImportPath , ";" ;
@@ -153,7 +160,6 @@ Type = PrimitiveType
      | ArrayType
      | FunctionType            (* NOT IN CORE v1 *)
      | DifferentiableType      (* NOT IN CORE v1 *)
-     | TraitObjectType         (* NOT IN CORE v1 *)
      | IdentifierType
      ;
 
@@ -206,8 +212,7 @@ FunctionType = "fn" , "(" , [ TypeList ] , ")" , [ "->" , Type ] ;
 (* writes a gradient with the attribute `#[grad(g, p)]`.               *)
 DifferentiableType = "diff" , Type ;
 
-(* NOT IN CORE v1: TraitObjectType. *)
-TraitObjectType = "dyn" , Identifier ;
+(* There is no trait object type: `dyn T` has no derivation.          *)
 
 IdentifierType = Identifier , [ TypeArguments ] ;
 
