@@ -39,6 +39,9 @@ A Core v1 source writes a gradient with the function attribute `#[grad(g, p1, ..
   of the IR with a fixed signature, so its result is bit-identical on every backend by the same rule as every other
   function. This edition does not yet give the order in which three or more contributions to one gradient are added, nor
   the order of the product in the gradient of [`prod`](#reductions).
+- The comparisons of [dimensions known only at run time](./shapes.md#dimensions-known-only-at-run-time) that `f` makes
+  have no gradient and are no unsupported operation. `g` makes each of them too, in the order of `f`, before it computes
+  a gradient, and stops where `f` stops.
 - A call of a user function in `f` is replaced by the body of that function, so the gradient goes through the call. An
   implementation that does not provide this MUST refuse the source at check time with
   [`E5001`](./errors.md#e5001-unsupported-operation). A call that leads back to a function that is being replaced MUST

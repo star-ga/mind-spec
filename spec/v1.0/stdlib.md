@@ -167,7 +167,8 @@ These rules hold for the functions of this module and of the [`tensor` module](#
   - For tensors: elementwise minimum, with no broadcasting; two shapes MUST be refused at check time with
     [`E3015`](./errors.md#e3015-plain-operator-on-two-shapes) ([Elementwise binary](./shapes.md#elementwise-binary))
   - The second argument decides which `min` a call means: with a list of axes, as in `min(t, [0])`, it is the
-    [reduction](#reductions)
+    [reduction](#reductions). An array literal in this place is always the list of axes; for a tensor that is written
+    there the call needs `tensor([..])`
   - Not differentiable (discontinuous gradient at a=b)
 
 - **`max<T: Ord>(a: T, b: T) -> T`**
@@ -335,7 +336,10 @@ These functions map directly to IR operations from ir.md#shape-manipulation:
 - **`reshape(input: Tensor<T>, new_shape: [i64]) -> Tensor<T>`**
   - Semantics: ir.md#shape-manipulation Reshape
   - Element count MUST be preserved
-  - Exactly one entry MAY be the marker `-1`, which is not a dimension ([Reshape](./ir.md#shape-manipulation))
+  - Exactly one entry MAY be the marker `-1`, which is not a dimension ([Reshape](./ir.md#shape-manipulation)). In a
+    source the marker is the literal `-1` in the list of the call, with or without parentheses around it; another entry
+    with the value -1, such as a parameter or the name of a `const`, is a negative dimension
+    ([`E3006`](./errors.md#e3006-negative-dimension))
 
 - **`transpose(input: Tensor<T>, axes: [i64] = infer) -> Tensor<T>`**
   - Semantics: ir.md#shape-manipulation Transpose

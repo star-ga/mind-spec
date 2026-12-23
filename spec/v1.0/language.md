@@ -202,16 +202,16 @@ be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch): `if 5 
 The arithmetic operators (`+`, `-`, `*`, `/`, `%` and the dotted operators) take numbers and tensors; an operand of the
 type `bool`, a tuple type or a struct type MUST be refused at check time with
 [`E2005`](./errors.md#e2005-invalid-dtype-for-operation) (`true + 1`). `==` and `!=` compare two values of one type;
-two tuples or two arrays compare element by element from index 0. `<`, `<=`, `>` and `>=` take numbers only; an operand
-of another type, such as a `bool` or a struct, MUST be refused with `E2005`, and a tensor with
-[`E2008`](./errors.md#e2008-operator-not-defined-for-tensor-operands). An operand of the type `unit` where an
-operator needs another type MUST be refused with `E2001` ([The unit value](./types.md#the-unit-value)). Two dtypes
-under an arithmetic operator and two types under a comparison MUST be refused with
+two tuples or two arrays compare element by element from index 0, up to the first two elements that differ. `<`, `<=`,
+`>` and `>=` take numbers only; an operand of another type, such as a `bool` or a struct, MUST be refused with `E2005`,
+and a tensor with [`E2008`](./errors.md#e2008-operator-not-defined-for-tensor-operands). An operand of the type `unit`
+where an operator needs another type MUST be refused with `E2001` ([The unit value](./types.md#the-unit-value)). Two
+dtypes under an arithmetic operator and two types under a comparison MUST be refused with
 [`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation), also when one of two number types holds every value of
 the other (`a + b` and `a < b` for an `i32` and an `i64`), and two tensors of two shapes under `==` or `!=` with
-[`E3015`](./errors.md#e3015-plain-operator-on-two-shapes). A bare literal gets its type and its code by
-[Type of a literal](./types.md#type-of-a-literal): `x + 300` for a `u8` is
-[`E2408`](./errors.md#e2408-literal-out-of-range), and `y * 2` for an `f64` is `E2001`.
+[`E3015`](./errors.md#e3015-plain-operator-on-two-shapes). A bare literal gets its type and its code by [Type of a
+literal](./types.md#type-of-a-literal): `x + 300` for a `u8` is [`E2408`](./errors.md#e2408-literal-out-of-range), and
+`y * 2` for an `f64` is `E2001`.
 
 A prefix `-` takes a number, or a tensor element by element. On an operand of an unsigned integer type it MUST be
 refused at check time with `E2005`; `0 - x` writes the wrapping subtraction. A `-` before a literal makes one negative
@@ -649,9 +649,9 @@ iteration binds the pattern to the element at that index, as it is when the iter
 `for x in a { a[2] = 9; }` the third `x` is 9. When the expression after `in` is a place, such as a name or a
 field, the loop reads the elements of that place and makes no copy of it: in `for x in s.a { s.a[2] = 9; }` the third
 `x` is 9 too, and after `a = [7, 8, 9];` in the body the next iteration binds the element of the new array. An index in
-the place, and every expression that is no place, is evaluated once, before the first iteration. Elements that are added
-during the loop are not visited, and an element that is no longer there when its iteration starts makes the
-[defined stop](./memory.md#the-defined-stop) of an index outside the container, with
+the place, and every expression that is no place, such as a slice `a[0:3]`, is evaluated once, before the first
+iteration. Elements that are added during the loop are not visited, and an element that is no longer there when its
+iteration starts makes the [defined stop](./memory.md#the-defined-stop) of an index outside the container, with
 [`E6001`](./errors.md#e6001-out-of-bounds-index).
 
 ## Block-like statements

@@ -199,8 +199,9 @@ steps, whose length is not the rank, and a list of strides whose length is not 2
 An axis of extent 0 that a reduction reduces is an **empty axis**. Over an empty axis `Sum` and the library function
 `sum` give 0, and the library function `prod` gives 1, at each position of the result. `Mean` and the library
 functions `mean`, `max` and `min` ([Reductions](./stdlib.md#reductions)) have no value over an empty axis: such a
-reduction MUST be refused at check time with [`E3004`](./errors.md#e3004-invalid-axis) when the type gives the extents
-of the reduced axes as numbers, and makes the [defined stop](./memory.md#the-defined-stop) at run time otherwise.
+reduction MUST be refused at check time with [`E3004`](./errors.md#e3004-invalid-axis) when the type gives the extent 0
+of a reduced axis as a number, and makes the [defined stop](./memory.md#the-defined-stop) at run time otherwise, whose
+diagnostic names `E3004`.
 
 #### Order of a sum
 
@@ -255,8 +256,10 @@ Three examples on `f32`:
     - Every entry of `new_shape` other than the marker `-1` is a dimension and MUST NOT be negative; a
       dimension of size 0 is valid ([Index bounds](#index-bounds))
     - Exactly one entry MAY be the marker `-1`, which is not a dimension: the dimension at its position is computed as
-      `product(input.shape) / product(other_dimensions)`; when another entry is 0, the dimension at the marker cannot be
-      computed, and the reshape MUST be refused with [`E3007`](./errors.md#e3007-element-count-mismatch)
+      `product(input.shape) / product(other_dimensions)`; when another entry is 0, or the division has
+      a rest, the dimension at the marker cannot be computed: this is a fault of the code
+      [`E3007`](./errors.md#e3007-element-count-mismatch), at check time or
+      [at run time](./shapes.md#dimensions-known-only-at-run-time)
     - More than one `-1` in `new_shape` is a verification failure; no marker can be computed then, and a source MUST be
       refused with `E3007`
     - Element count mismatch is a verification failure

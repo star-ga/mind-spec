@@ -39,8 +39,8 @@ Shape = [d_0, d_1, ..., d_{n-1}]   where each d_i ∈ ℕ (0 included)
 Rank(Shape) = n
 ```
 
-A dimension of a type is known at check time, or it is a size that the function declares
-([Sizes of a function](#sizes-of-a-function)); Core v1 has no other symbolic or unknown dimension
+A dimension of a type that a source writes is known at check time, or it is a size that the function declares
+([Sizes of a function](#sizes-of-a-function)); such a type has no other symbolic or unknown dimension in Core v1
 ([The tensor type](#the-tensor-type)). A shape argument of a constructor function gives the shape of the result at
 check time when each item of its list is an integer literal, alone or after a unary `-`, the name of a `const`, or a
 size of the function: `zeros([2])` has the shape `[2]`, and `zeros([N])` with a size `N` has the shape `[N]`.
@@ -58,30 +58,47 @@ At check time each dimension of a tensor is a number, a [size of the function](#
 run time. Each dimension of a shape is decided alone. In the result of an operation a dimension is a number or a size in
 these cases:
 
-- an item of a shape list, or the count of `eye` or `linspace`, that is an integer literal, the name of a `const` or a
-  size: `zeros([n, 3])` with a parameter `n` has the second dimension 3;
-- an axis that the operation keeps as it is, such as one that a slice does not name or names with `:`, that a
-  reduction, `transpose` or `expand_dims` leaves, or that `concat` does not join;
-- an axis of a slice item whose start and stop are both written: `x[0:2]` has the dimension 2;
-- a dimension that is computed from numbers only.
+- an item of a shape list, or the count of `eye` or `linspace`, that is an integer literal, alone or after a unary `-`,
+  the name of a `const` or a size, each with or without parentheses around it: `zeros([n, 3])` with a parameter `n` has
+  the second dimension 3;
+- an axis that the result takes from an operand as it is: one that an index or a slice does not name or that a slice
+  names with `:` alone, that a reduction, `squeeze`, `transpose` or `expand_dims` leaves, that `concat` or `stack` does
+  not join, the shape of the indices and the later axes in `gather`, the batch and the channels in `conv2d`, and the
+  outer dimensions in `matmul` and `dot`, and every axis of an elementwise operation and of `softmax`;
+- an axis of a slice whose stop is written, where a start that is left out is 0: `x[0:2]` and `x[:2]` have the
+  dimension 2;
+- the 1 that `expand_dims` or `keepdims` sets, and the count of the tensors of a `stack`;
+- a dimension that the shape rule of the operation computes from dimensions, slice bounds and strides that are all
+  numbers: `x[1:]` on the shape `[5]` has the dimension 4.
 
-Every other dimension is known only at run time: the one of `zeros([n])`, of `x[1:]` and `x[0:]` on the shape `[N]`, of
-`flatten(w)` on the shape `[M, K]`, and of the marker `-1` in a `reshape` of a shape with a size. No type can write such
+Every other dimension is known only at run time: the one of `zeros([n])` and `zeros([2 + 3])`, of `arange`, of `x[1:]`
+and `x[0:]` on the shape `[N]`, of `flatten(w)` on the shape `[M, K]`, of the marker `-1` in a `reshape` of a shape with
+a size, and the height and the width that `conv2d` computes from a size, also with the stride 1. No type can write such
 a dimension, and a tensor that has one is valid.
 
-**Comparison.** Two dimensions that are each a number or a size are compared at check time, and only for them a rule
-refuses two shapes. When one of the two is known only at run time, the program compares their values when it runs the
-operator, the function, the call, the `return`, the binding or the assignment that needs them equal. A difference makes
-the [defined stop](./memory.md#the-defined-stop), whose diagnostic names
-[`E3003`](./errors.md#e3003-dimension-mismatch), and for an axis of `squeeze` that is not 1
-[`E3009`](./errors.md#e3009-squeeze-dimension-not-1). The result has the one of the two that is a number or a size:
-`p + r` on the shape `[N]` and a dimension known only at run time has the shape `[N]`. When both are known only at run
-time, so is the dimension of the result.
+**Axes.** An axis, a list of axes, a permutation and `keepdims` decide which dimensions the result has. They MUST be
+constant expressions, and another one MUST be refused at check time with [`E3004`](./errors.md#e3004-invalid-axis):
+`sum(x, [k], false)` with a parameter `k` is refused.
+
+**Comparison.** Two ranks, and two dimensions that are each a number or a size, are compared at check time. When one of
+two dimensions is known only at run time, no rule refuses the two shapes for it, and the program compares the values
+when it runs the operator, the function, the call, the `return`, the binding or the assignment that needs them equal.
+The tensors of the list that a call of `concat` or `stack` writes are operands of the call. A difference makes the
+[defined stop](./memory.md#the-defined-stop), whose diagnostic names [`E3003`](./errors.md#e3003-dimension-mismatch),
+and for an axis of `squeeze` that is not 1 [`E3009`](./errors.md#e3009-squeeze-dimension-not-1). The result has the one
+of the two that is a number or a size: `p + r` on the shape `[N]` and a dimension known only at run time has the shape
+`[N]`. When both are known only at run time, so is the dimension of the result.
 
 **Places.** A place, such as a binding, a field or an element, has the dimensions of its type, written or inferred:
 after `let mut t = x;` with an `x` of the shape `[N]`, `t = x[1:];` compares and stops. A place whose dimension is known
-only at run time takes every value for it. The values of an `if` or a `match` and the elements of an array literal are
-not compared with each other for a dimension that is known only at run time in one of them; it is so in the whole.
+only at run time takes every value for it. A parameter of a library method whose type is the type parameter of the value
+in front of the `.` is a place of that type: `o.unwrap_or(x)` compares `x` with the type that `o` holds, also when it
+does not use `x`. The values of an `if` or a `match` and the elements of an array literal are no places: two dimensions
+that are each a number or a size MUST be equal there, else the source MUST be refused with
+[`E2001`](./errors.md#e2001-type-mismatch); when a dimension is known only at run time in one of the values, it is so in
+the whole. The values of an `if` or a `match` inside such a value, an `else if` too, count as values of the outer one.
+When the program runs, the values are not compared with each other, and the place that takes the whole compares as every
+place does.
 
 **Expansion.** A dotted operator and the batch dimensions of `matmul` decide at check time which dimension expands. A
 dimension that is known only at run time is never taken as 1, also when its value is 1. So `t .+ t` on `let t = x[1:];`
@@ -93,11 +110,14 @@ writes `t + t`.
 dimension known only at run time the program checks the value when it runs: `x[5]` and `mean(x)` on the shape `[N]` are
 valid, and they make the defined stop where `N` is below 6 or is 0.
 
-**Reshape.** The two counts of elements of a `reshape` are products of dimensions. Two products of the same numbers and
-sizes, in any order, are equal, and two different counts that are numbers MUST be refused with
-[`E3007`](./errors.md#e3007-element-count-mismatch). Every other pair is compared when the `reshape` runs, as for
-`reshape(x, [N, 8])` on the shape `[M]`. A difference, and a marker `-1` that cannot be computed because another entry
-is 0 or the division has a rest, make the defined stop, whose diagnostic names `E3007`.
+**Reshape.** An entry that is negative is the first fault of a `reshape`, with
+[`E3006`](./errors.md#e3006-negative-dimension). The two counts of elements of a `reshape` are products of dimensions. A
+product with the factor 0 is the number 0. Two products of the same numbers and sizes, in any order, are equal, and two
+different counts that are numbers MUST be refused with [`E3007`](./errors.md#e3007-element-count-mismatch). Every other
+pair is compared when the `reshape` runs, as for `reshape(x, [N, 8])` on the shape `[M]`. A marker `-1` cannot be
+computed when another entry is 0 or when the division has a rest: the source MUST be refused with `E3007` when that
+entry is the number 0 or when all numbers of the division are known at check time. A difference and such a marker that
+show only at run time make the defined stop, whose diagnostic names `E3007`.
 
 ## The tensor type
 
@@ -189,10 +209,10 @@ returns 0.
   dimension, also in the type of the parameter and of the result. A size that is not the capture MUST be refused with
   [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner) in every place of the closure, a type too.
 - **Value.** The value of a size comes from the tensors of the call. The parameters of a tensor type, and those of a
-  tuple type with a tensor in it, are read from left to right, and each shape from left to right; the first dimension
-  that names the size gives the value. A parameter of another type gives no value, also when it can hold a tensor: an
-  `Option` or a `Vec`, as a parameter or in a tuple, can be empty. A size that no parameter gives a value MUST be
-  refused at its declaration with [`E3019`](./errors.md#e3019-size-with-no-value):
+  tuple type with a tensor in it, at any depth of tuples, are read from left to right, and each shape from left to
+  right; the first dimension that names the size gives the value. A parameter of another type gives no value, also when
+  it can hold a tensor: an `Option` or a `Vec`, as a parameter or in a tuple, can be empty. A size that no parameter
+  gives a value MUST be refused at its declaration with [`E3019`](./errors.md#e3019-size-with-no-value):
   `fn linspace[N](a: f64, b: f64) -> Tensor<f64, [N]>` is refused, and with one more parameter `like: Tensor<f64, [N]>`
   it is valid. An argument of another rank than its parameter MUST be refused with
   [`E2001`](./errors.md#e2001-type-mismatch), and a [tensor literal](#tensor-literals) of another depth with
@@ -202,13 +222,14 @@ returns 0.
   [`E3003`](./errors.md#e3003-dimension-mismatch). When one of the two is
   [known only at run time](#dimensions-known-only-at-run-time), the program compares them before the first step of the
   body, and a difference makes the [defined stop](./memory.md#the-defined-stop) with the exit status 77, whose
-  diagnostic names `E3003`. A dimension inside an `Option` or a `Vec` is always compared at that time, and only when a
-  tensor is there. An argument whose size is known only at run time is valid: `mean_of(zeros([n], f64))` with a
-  parameter `n` reads `N` from the tensor.
+  diagnostic names `E3003`. A dimension inside an `Option` or a `Vec` is always compared at that time, also when both
+  are numbers, and only when a tensor is there. An argument whose size is known only at run time is valid:
+  `mean_of(zeros([n], f64))` with a parameter `n` reads `N` from the tensor.
 - **Calls.** A call never writes a size: `scale[3](a, 2.0)` and `scale::<3>(a, 2.0)` have no derivation and MUST be
-  refused with `E1101`. In a call and in a body `name[N]` is an index. In the type of a call, the number or the size
-  that an argument has there stands for the size: `scale(a, 2.0)` has the type `Tensor<f64, [3]>`. When every argument
-  has a dimension known only at run time there, so has the call.
+  refused with `E1101`. In a call and in a body `name[N]` is an index. In the type of a call, the first number or
+  size that the arguments have there stands for the size, where only a dimension that can give the value counts, and
+  none inside an `Option` or a `Vec`: `scale(a, 2.0)` has the type `Tensor<f64, [3]>`. When each of these dimensions is
+  known only at run time, so is the one of the call.
 - **Shapes in the body.** A body is checked once, for all values of its sizes, and the shapes in it are decided at check
   time by name: two dimensions are equal when they are one number or one size. So `p .+ q` MUST be refused with
   [`E3001`](./errors.md#e3001-broadcasting-failure) on the shapes `[N]` and `[M]`, and with

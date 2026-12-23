@@ -1034,8 +1034,11 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
   `E3003: the size 'K' is 3 from argument 1 (w) and 4 from argument 2 (x).`
 
 ### E3004: Invalid axis
-- **Trigger**: Axis index out of range for tensor rank, or a `mean`, `max` or `min` over an axis of extent 0, which has
-  no value ([Empty axes](./ir.md#empty-axes))
+- **Trigger**: Axis index out of range for tensor rank; an axis, a list of axes, a permutation or a `keepdims` that is
+  not a constant expression ([Dimensions known only at run time](./shapes.md#dimensions-known-only-at-run-time)); or a
+  `mean`, `max` or `min` over an axis of extent 0, which has no value ([Empty axes](./ir.md#empty-axes)); an extent 0
+  that is known only at run time makes the [defined stop](./memory.md#the-defined-stop), whose diagnostic names this
+  code
 - **Required context**: operation, axis value, tensor rank, source location
 - **Example**: `E3004: Sum axis 3 out of range for rank-3 tensor at line 15, column 20`
 
@@ -1055,7 +1058,7 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 
 ### E3007: Element count mismatch
 - **Trigger**: Reshape preserves element count but new shape has different product, or a reshape whose marker `-1`
-  cannot be computed because another entry of the new shape is 0 or a second marker
+  cannot be computed because another entry of the new shape is 0 or a second marker, or because the division has a rest
   ([Shape manipulation](./ir.md#shape-manipulation)); a fault that is
   [known only at run time](./shapes.md#dimensions-known-only-at-run-time) makes the
   [defined stop](./memory.md#the-defined-stop), whose diagnostic names this code
@@ -1131,9 +1134,10 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 
 ### E3016: Dotted operator with no expansion
 - **Trigger**: a dotted operator `.+`, `.-`, `.*`, `./` or `.%` whose two operands are numbers or tensors and that
-  expands no operand: its operands are two tensors of one shape, or one operand is a scalar, or both are scalars, or a
-  dimension could expand only by a value that is
-  [known only at run time](./shapes.md#dimensions-known-only-at-run-time)
+  expands no operand: its operands are two tensors of one shape, or one operand is a scalar, or both are scalars, or
+  they are two tensors of one rank and none of their dimensions expands at check time, because one that is
+  [known only at run time](./shapes.md#dimensions-known-only-at-run-time) never expands. An operand that gets a leading
+  dimension is expanded
   ([Tensor operators and broadcasting](./language.md#tensor-operators-and-broadcasting), DN-81). An operand of
   another type is [`E2005`](#e2005-invalid-dtype-for-operation)
   ([Order of codes in an operator expression](#order-of-codes-in-an-operator-expression))

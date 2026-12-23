@@ -188,10 +188,11 @@ library function whose description states no result for it
 ([Index bounds](./ir.md#index-bounds)), a `for` loop that reaches an element that is no longer there
 ([Loops](./language.md#loops)), a negative dimension that is known only at run time
 ([Index bounds](./ir.md#index-bounds)), a tensor whose shape is known only at run time and is too large
-([The tensor type](./shapes.md#the-tensor-type)), two dimensions or two counts of elements that differ in a comparison
-at run time ([Dimensions known only at run time](./shapes.md#dimensions-known-only-at-run-time)), a reduction with no
-value over an empty axis ([Empty axes](./ir.md#empty-axes)), an integer division or remainder by zero ([Integer division
-and remainder](./language.md#integer-division-and-remainder)), `unwrap` or `expect` on a `None` or an `Err`, and a false
+([The tensor type](./shapes.md#the-tensor-type)), two dimensions or two counts of elements that differ, an axis of
+`squeeze` that is not 1 or a marker of a `reshape` that cannot be computed, each in a check at run time ([Dimensions
+known only at run time](./shapes.md#dimensions-known-only-at-run-time)), a reduction with no value over an empty axis
+([Empty axes](./ir.md#empty-axes)), an integer division or remainder by zero ([Integer division and
+remainder](./language.md#integer-division-and-remainder)), `unwrap` or `expect` on a `None` or an `Err`, and a false
 `assert` ([Control flow and assertions](./stdlib.md#control-flow-and-assertions)). At the defined stop the program ends
 at the failed check: no later step of the program and no [`defer`](./language.md#defer) runs, and `main` returns no
 value. The implementation writes a diagnostic with the source location and, where the check has a code, that code. The
