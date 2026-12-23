@@ -630,7 +630,9 @@ The table gives each public function of the four modules. A function that change
 returns the handle that it received, and an index `i` outside the container makes the defined stop
 ([Library functions that check](./memory.md#library-functions-that-check)). A function that takes or gives an address is
 a [raw memory function](./memory.md#raw-memory-functions). A method of the table takes a `Vec<T>` and values of its
-element type `T` ([Records and containers](./memory.md#records-and-containers)). An entry "as above" stands in
+element type `T` ([Records and containers](./memory.md#records-and-containers)). `map_new`, `map_len`, `map_cap`,
+`map_value_at` and `map_insert` serve a `Map<String, i64>` with `String` keys too, as in
+`let m: Map<String, i64> = map_new();`, with the equality of keys of `map_get_str`. An entry "as above" stands in
 [Four pure-MIND modules](#four-pure-mind-modules).
 
 | Function | Result | Value |
