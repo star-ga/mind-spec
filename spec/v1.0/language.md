@@ -391,7 +391,8 @@ The type system relevant to Core v1 consists of:
 - **Scalar types**: the primitive types `i8`, `i16`, `i32`, `i64`, `u8`, `u16`, `u32`, `u64`, `f32`, `f64`, `bool`
   and `unit` ([Type formation](./types.md#type-formation)).
 - **Tensor types**: `Tensor<D, S>`, parameterised by a `dtype` `D` and a **shape** `S`; both arguments are written. A
-  dimension of a shape is an integer literal or the name of a `const` of the type `i64` in scope (`Dimension` of
+  dimension of a shape is an integer literal, the name of a `const` of the type `i64` in scope, or a
+  [size of the function](./shapes.md#sizes-of-a-function) (`Dimension` of
   [`grammar-syntax.ebnf`](./grammar-syntax.ebnf)).
 - **Shape descriptors**: ordered lists of dimensions. Shapes appear in type annotations and IR
   metadata. Device placements MAY be attached but are otherwise outside the Core v1 scope.
@@ -765,7 +766,7 @@ time with `E2002`, unless `x` is an import qualifier. A wrong number of argument
 a variant is [`E2007`](./errors.md#e2007-arity-mismatch). A generic method takes its type arguments as `e.m::<A>(x)`
 (`MemberOperator`); this form is not in Core v1 ([Core v1 scope](#core-v1-scope)). A call of a function has no
 type-argument list: `id::<i64>(5)` has no derivation and MUST be refused with `E1101`; a later decision on generics can
-give it a form.
+give it a form. A call writes no size either ([Sizes of a function](./shapes.md#sizes-of-a-function)).
 
 A call follows only a function name, the name of a [closure binding](#bindings-and-assignment), a variant path
 (`E::A(x)`) or a method name (`NamePath` and `MemberOperator` of the grammar). Core v1 has no function values, so a call
@@ -937,7 +938,9 @@ parameters of a function, the fields of a struct, the variants of an enum and th
 block each have their own list. A second declaration of a name in one of them MUST be refused with
 `E2720` at the second declaration, and the message names the first: two functions `f`, a struct and a function with
 one name, an external function and a function with one name, two parameters with one name and two variants with one
-name are refused. Every type name MUST resolve; an unknown type name MUST be refused with
+name are refused. For the names of the sizes of a function,
+[Sizes of a function](./shapes.md#sizes-of-a-function) gives the rule. Every type name MUST resolve; an unknown type
+name MUST be refused with
 [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner), with at most one hint, chosen by a fixed rule (the
 least edit distance, then the source order), and no further diagnostic follows from it.
 

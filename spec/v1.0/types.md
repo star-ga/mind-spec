@@ -588,7 +588,9 @@ Static traits are part of Core v1: a `trait` declares method signatures, `impl T
   [`grammar-syntax.ebnf`](./grammar-syntax.ebnf)). There is no `where` clause: `where` is a reserved word that no rule
   spells, so `fn f<T>(x: T) -> T where T: Numeric` has no derivation.
 - A type parameter of a function has no derivation: an implementation that does not provide it as an extension MUST
-  refuse `fn f<T: Get>(x: T) { }` with [`E1101`](./errors.md#e1101-unexpected-token), whatever the bound is.
+  refuse `fn f<T: Get>(x: T) { }` with [`E1101`](./errors.md#e1101-unexpected-token), whatever the bound is. The sizes
+  of a function are part of Core v1 and stand in square brackets
+  ([Sizes of a function](./shapes.md#sizes-of-a-function)).
 - A method call gives a generic method its type arguments with `e.m::<A>(x)` (`MemberOperator`)
   *(not in Core v1)*.
 

@@ -188,7 +188,8 @@ library function whose description states no result for it
 ([Index bounds](./ir.md#index-bounds)), a `for` loop that reaches an element that is no longer there
 ([Loops](./language.md#loops)), a negative dimension that is known only at run time
 ([Index bounds](./ir.md#index-bounds)), a tensor whose shape is known only at run time and is too large
-([The tensor type](./shapes.md#the-tensor-type)), a reduction with no value over an empty axis
+([The tensor type](./shapes.md#the-tensor-type)), two values that differ in a comparison of the sizes of a function
+([Sizes of a function](./shapes.md#sizes-of-a-function)), a reduction with no value over an empty axis
 ([Empty axes](./ir.md#empty-axes)), an integer division or remainder by zero
 ([Integer division and remainder](./language.md#integer-division-and-remainder)), `unwrap` or `expect` on a `None` or an
 `Err`, and a false `assert`

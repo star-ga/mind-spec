@@ -25,7 +25,8 @@ IR. The rules align with the implemented behaviour in the public compiler
 A Core v1 source writes a gradient with the function attribute `#[grad(g, p1, ..., pk)]` before a function `f`
 ([Attributes](./language.md#attributes)). The attribute declares the function `g`:
 
-- `g` has the parameters of `f`, with their names and types, in their order.
+- `g` has the [sizes](./shapes.md#sizes-of-a-function) and the parameters of `f`, with their names and types, in their
+  order.
 - `p1` to `pk` (at least one) name parameters of `f`, each once. The result of `f` MUST be a floating-point scalar
   (`f32`, `f64`, or a rank-0 tensor of one of them), and each named parameter MUST have the type `f32` or `f64` or a
   tensor type of the dtype `f32` or `f64`.
