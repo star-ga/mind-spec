@@ -39,7 +39,8 @@ A Core v1 source writes a gradient with the function attribute `#[grad(g, p1, ..
   function.
 - A call of a user function in `f` is replaced by the body of that function, so the gradient goes through the call. An
   implementation that does not provide this MUST refuse the source at check time with
-  [`E5001`](./errors.md#e5001-unsupported-operation).
+  [`E5001`](./errors.md#e5001-unsupported-operation). A call that leads back to a function that is being replaced MUST
+  be refused in the same way.
 
 An attribute that breaks one of these rules MUST be refused at check time: a named parameter whose type has no
 gradient with [`E5005`](./errors.md#e5005-non-differentiable-input), and a name that is no parameter of `f`, a
@@ -294,10 +295,10 @@ The following operations trigger `AutodiffError::UnsupportedOp`, and the source 
 
 Any other instruction not listed above MUST also trigger `AutodiffError::UnsupportedOp`. A library function is
 differentiable when this chapter has its rule or its entry in the [Standard Library](./stdlib.md) gives its derivative,
-as for `sigmoid`; every other library function MUST be refused in the same way. An implementation that does not provide
-a gradient that this specification gives MUST refuse it in the same way. Implementations
-extending Core v1 with additional operations MUST document their derivative rules or explicitly mark
-them as non-differentiable.
+as for `sigmoid`, or defines it by operations that have a rule, as for `flatten`; every other library function MUST be
+refused in the same way. An implementation that does not provide a gradient that this specification gives MUST refuse it
+in the same way. Implementations extending Core v1 with additional operations MUST document their derivative rules or
+explicitly mark them as non-differentiable.
 
 > **Implementation note (2025):** Conv2d gradients are fully implemented in `star-ga/mind` (compiler
 > autodiff, IR lowering, and tests). See the gradient rules in [Linear and tensor algebra](#linear-and-tensor-algebra).

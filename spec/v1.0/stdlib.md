@@ -210,7 +210,8 @@ These rules hold for the functions of this module and of the [`tensor` module](#
 
 - **`pow<T: Float>(base: T, exponent: T) -> T`**
   - Power function: `base` to the power `exponent`
-  - Differentiable: ∂pow/∂base = exponent · pow(base, exponent - 1)
+  - Differentiable: ∂pow/∂base = exponent · pow(base, exponent - 1); a gradient with respect to `exponent` MUST be
+    refused at check time with [`E5001`](./errors.md#e5001-unsupported-operation)
   - Special cases: `pow(0, 0) = 1`, `pow(x, 0) = 1`
 
 ### Trigonometric
@@ -248,7 +249,7 @@ These rules hold for the functions of this module and of the [`tensor` module](#
 - **`atan2<T: Float>(y: T, x: T) -> T`**
   - Two-argument arctangent: `atan2(y, x) = atan(y/x)` with correct quadrant
   - Range: (-π, π]
-  - Differentiable with respect to both arguments
+  - Differentiable: ∂atan2/∂y = x/(x²+y²), ∂atan2/∂x = -y/(x²+y²)
 
 ### Hyperbolic
 

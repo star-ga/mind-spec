@@ -1099,7 +1099,8 @@ Autodiff errors occur during gradient computation.
 
 ### E5001: Unsupported operation
 - **Trigger**: Operation lacks derivative rule, or an implementation does not provide the gradient of an operation that
-  has one or of a call of a user function ([Unsupported operations](./autodiff.md#unsupported-operations))
+  has one or of a call of a user function, or the call of a user function leads back to a function that is being
+  replaced ([Unsupported operations](./autodiff.md#unsupported-operations))
 - **Required context**: operation name, and its source location or, for an IR text, its ValueId
 - **Example**: `E5001: Autodiff unsupported operation 'CustomOp' at %25`
 - **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E5001`.
