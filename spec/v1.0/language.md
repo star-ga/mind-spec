@@ -536,9 +536,9 @@ sizes (`zeros([HTTP_STATUS])`) and a bound of a range pattern are values here. T
 time too: two equal keys ([`E2017`](./errors.md#e2017-bimap-duplicate-key)), two equal strings
 ([`E2018`](./errors.md#e2018-bimap-duplicate-value)), an empty table and a variant with a payload
 ([`E2019`](./errors.md#e2019-bimap-non-total-table)), another form of a pair or of the table
-([`E2020`](./errors.md#e2020-bimap-non-nice-pair-value)), a derived name that a function declaration or another
-derived function has ([`E2021`](./errors.md#e2021-bimap-generated-name-collision), not `E2720`), and the attribute
-`__bimap_generated` before a function of a module with a table
+([`E2020`](./errors.md#e2020-bimap-non-nice-pair-value)), a derived name that a function declaration, the function of
+an attribute `grad` or another derived function has ([`E2021`](./errors.md#e2021-bimap-generated-name-collision), not
+`E2720`), and the attribute `__bimap_generated` before a function of a module with a table
 ([`E2022`](./errors.md#e2022-reserved-marker-attribute), not `E2502`).
 
 **Tool attributes.** An attribute whose name has two segments, `#[tool.name]` or `#[tool.name(arg, ...)]`, is a tool

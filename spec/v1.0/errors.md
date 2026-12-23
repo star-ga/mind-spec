@@ -569,8 +569,9 @@ with the narrower trigger holds.
 
 ### E2021: Bimap generated-name collision
 
-- **Trigger**: a function that the attribute `bimap` derives has the name of a function declaration of the module, or of
-  a function that an earlier declaration with the attribute derives. The name of an item of another kind, an external
+- **Trigger**: a function that the attribute `bimap` derives has the name of a function declaration of the module, of
+  the function that an attribute `grad` declares, or of a function that an earlier declaration with the attribute
+  `bimap` derives. The name of an item of another kind, an external
   function or an import qualifier is [`E2720`](#e2720-duplicate-name), and two declarations of one name with the
   attribute are `E2720` only
 - **Scope**: as for E2017
