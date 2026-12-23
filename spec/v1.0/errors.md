@@ -265,8 +265,9 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 ### E1101: Unexpected token
 - **Trigger**: the parser expects one token of a set and finds another, and no other E11xx code describes the
   fault; this includes every form that has no derivation, for example `5(3)` and `(f)(2)` (a value is not a function in this
-  edition), `a < b < c`, `+x`, `&x`, `(T)` as a type, `import a.*;` (DN-89), `a[1..3]` and `let r = 0..4;`, and a
-  documentation comment (`///` or `//!`) in a place where none stands
+  edition), `a < b < c`, `+x`, `&x`, `(T)` as a type, a type parameter of a function (`fn f<T: Get>(x: T) { }`),
+  `import a.*;` (DN-89), `a[1..3]` and `let r = 0..4;`, and a documentation comment (`///` or `//!`) in a place where
+  none stands
   ([Comments and whitespace](./lexical.md#comments-and-whitespace))
 - **Required context**: the found token text, the expected set (at most 4, in the order of the grammar), the position
   of the found token, and the hint that a chapter names for the form
@@ -478,8 +479,9 @@ with the narrower trigger holds.
   requires. An argument of a function of the `math` or the `tensor` module whose dtype the function does not take is
   [`E2005`](#e2005-invalid-dtype-for-operation), and one of another library function is
   [`E2001`](#e2001-type-mismatch) (`vec_push(v, true)`)
-- **Scope**: type parameters with bounds on a function are an extension; an implementation that does not provide them
-  refuses the form with [`E1101`](#e1101-unexpected-token)
+- **Scope**: only an implementation that has type parameters, such as those of a function, as an extension gives this
+  code; every other one refuses a type parameter of a function with [`E1101`](#e1101-unexpected-token), whatever its
+  bound is
 - **Required context**: type, required trait, source location
 - **Example**: `E2006: Type 'MyStruct' does not implement 'Differentiable' at line 25, column 5`
 

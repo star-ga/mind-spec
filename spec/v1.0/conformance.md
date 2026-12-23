@@ -352,7 +352,8 @@ For **CPU baseline** conformance, implementations MUST pass tests covering:
 
 - Autodiff gradients: forward and backward for all differentiable operations
 
-- Error codes: at least one test per E-code cataloged in errors.md, including E6009
+- Error codes: at least one test per E-code cataloged in errors.md, including E6009 and without E2006, which needs an
+  extension
 
 - Materialization tests: E6009 for a deterministic limit and an unrepresentable
   aggregate lowering operation; each refusal exits nonzero and leaves no

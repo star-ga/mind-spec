@@ -83,7 +83,9 @@ Parameter = ( Identifier | "_" ) , ":" , Type ;
 (* [ ":" , TraitBounds ] part of TraitDeclaration, with                 *)
 (* TypeParameters, TypeParameter, TraitBounds and TraitBound below.     *)
 (* A bound is written in the type-parameter list only. "where" is a     *)
-(* reserved word that no rule spells.                                   *)
+(* reserved word that no rule spells. A function has no type            *)
+(* parameters: `fn f<T>(x: T)` is refused with E1101, whatever the      *)
+(* bound of T is.                                                       *)
 TypeDeclaration = "type" , Identifier , [ TypeParameters ] , "=" , Type , ";" ;
 
 TypeParameters = "<" , TypeParameter , { "," , TypeParameter } , [ "," ] , CloseAngle ;

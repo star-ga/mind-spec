@@ -118,7 +118,8 @@ does not change the status. A row without a mark makes no claim about the refere
 | `fn(x: T) -> U { }` as an expression | Not in Core v1 |
 | `let f = \|n; x: i64\| -> i64 { x + n };` as a statement of the body of a function, then `f(3)`: the one closure form, with one capture (a `bool`, or an integer of a type whose values all fit `i64`) and one parameter ([Bindings and assignment](./language.md#bindings-and-assignment)) | Core v1 |
 | `for i in a..b { }`, `for i in a..=b { }` ([Loops](./language.md#loops), DN-47, DN-80) | Core v1; reference gap (`mindc check` accepts `for i in 0..4` and the image exits with 6, probe `c_for_range`; it refuses `for i in 0..=3` with `E1001`, probe `c_for_range_incl`) |
-| `fn f<T>(x: T) -> T { }`, `import a.b as c;` | Extension |
+| `fn f<T>(x: T) -> T { }`, `fn f<T: Get>(x: T) -> T { }`: a type parameter of a function, with or without a bound ([Traits and generics](./types.md#traits-and-generics)) | Extension; the code where the implementation does not provide it is `E1101` |
+| `import a.b as c;` | Extension |
 | `module m;`, `impl S { }` | Extension |
 | `module m { }`: a module block; one file is one module ([Module level](./language.md#module-level)) | Not in Core v1 |
 | `#[repr(C)] struct S { a: i32, }`, `#[requires(mind_spec: "1.2")] module m;`: the rows of the attribute table marked "extension" ([Attributes](./language.md#attributes)) | Extension |

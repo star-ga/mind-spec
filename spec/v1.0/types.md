@@ -571,6 +571,8 @@ Static traits are part of Core v1: a `trait` declares method signatures, `impl T
 - A trait bound of a type parameter is written in the type-parameter list only (`<T: Bound>`, `TypeParameter` of
   [`grammar-syntax.ebnf`](./grammar-syntax.ebnf)). There is no `where` clause: `where` is a reserved word that no rule
   spells, so `fn f<T>(x: T) -> T where T: Numeric` has no derivation.
+- A type parameter of a function has no derivation: an implementation that does not provide it as an extension MUST
+  refuse `fn f<T: Get>(x: T) { }` with [`E1101`](./errors.md#e1101-unexpected-token), whatever the bound is.
 - A method call gives a generic method its type arguments with `e.m::<A>(x)` (`MemberOperator`).
 
 Trait resolution MUST respect lexical scoping. The reference
