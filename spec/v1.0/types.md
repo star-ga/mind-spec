@@ -137,11 +137,13 @@ applicable rule. Selected core rules include:
 
 ### Fixed-array literal cardinality
 
-The repeat form `[v; n]` (`ArrayExpression`) is an array of `n` elements: `v` is evaluated once, and each element is
-its value. `n` is an integer literal or the name of a `const` of the type `i64`. A `v` whose type
-is or holds, at any depth, a container type or a struct type, such as a fixed array of structs, MUST be refused with
-[`E2001`](./errors.md#e2001-type-mismatch), because the copies would share a record; every other `v`, such as a fixed
-array or a tuple of numbers, is valid.
+The repeat form `[v; n]` (`ArrayExpression`) is an array literal of `n` equal elements: `v` is evaluated once, and
+each element is its value. It takes the type that its context expects, as the literal that lists the elements does:
+`let xs: Vec<i64> = [7; 4];` makes a `Vec` of four elements, and `let t: Tensor<i64, [2, 3]> = [[0; 3]; 2];` is a
+[tensor literal](./shapes.md#tensor-literals), in which `[0; 3]` is a row and no value of its own. `n` is an integer
+literal or the name of a `const` of the type `i64`. A `v` whose type is or holds, at any depth, a container type or a
+struct type, such as a fixed array of structs, MUST be refused with [`E2001`](./errors.md#e2001-type-mismatch),
+because the copies would share a record; every other `v`, such as a fixed array or a tuple of numbers, is valid.
 
 An array literal whose expected type ([Type of a literal](#type-of-a-literal))
 is `[T; n]` MUST contain exactly `n` elements. This rule applies at every
@@ -158,14 +160,13 @@ counts; execution failure at a later call site is not an adequate substitute.
 
 The length `n` of a fixed array type `[T; n]` is the extent of its one axis; it is an integer literal or the name of a
 `const` of the type `i64` (`ArrayLength`). Another name, such as a parameter, a size of the function or a `const` of
-another type, MUST be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch), here and as the count of a
-repeat form: with `const N: i32 = 3;`, `[i64; N]` and `[4; N]` are refused.
-A length of 0 is valid. A literal has no sign ([Literals](./lexical.md#literals)), so
-`[i64; -1]` has no derivation and MUST be refused with `E1101`, and a `const`
-length whose value is negative MUST be refused at check time with
-[`E3006`](./errors.md#e3006-negative-dimension).
-This rule concerns literal cardinality; nonliteral initializers remain subject
-to the ordinary type compatibility rules.
+another type, MUST be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch), here and as the count of
+a repeat form: with `const N: i32 = 3;`, `[i64; N]` and `[4; N]` are refused. A length of 0 is valid. A literal has no
+sign ([Literals](./lexical.md#literals)), so `[i64; -1]` has no derivation and MUST be refused with `E1101`, and a
+`const` whose value is negative, as a length or as the count of a repeat form, MUST be refused at check time with
+[`E3006`](./errors.md#e3006-negative-dimension). This code comes before `E2001` and `E3010` for the count of the
+elements. This rule concerns literal cardinality; nonliteral initializers remain subject to the ordinary type
+compatibility rules.
 
 **Implementation coverage (informative, released in v0.10.3).** Compiler commit
 `c4c7b034` applies the cardinality check, and an element-type

@@ -267,9 +267,10 @@ With an `x` of the shape `[4]` the value 3 of `K` from `w` differs from the 4 of
 
 ## Tensor literals
 
-An array literal whose expected type is `Tensor<D, S>` is a tensor literal. Its nesting depth is the rank, and the
-lengths of its nested lists are the dimensions; they MUST equal the shape `S`, else the literal MUST be refused at
-check time with [`E3010`](./errors.md#e3010-invalid-shape-in-literal). The type of a tensor parameter of a library
+An array literal whose expected type is `Tensor<D, S>` is a tensor literal, also when it is a repeat form `[v; n]`.
+Its nesting depth is the rank, and the lengths of its nested lists are the dimensions; those of a repeat form are `n`
+and the dimensions of the row `v`, also when `n` is 0. They MUST equal the shape `S`, else the literal MUST be refused
+at check time with [`E3010`](./errors.md#e3010-invalid-shape-in-literal). The type of a tensor parameter of a library
 function, such as the `Tensor<T>` of `sum`, writes no shape and is no such expected type: an array literal as its
 argument MUST be refused at check time with [`E2001`](./errors.md#e2001-type-mismatch), as in `sum([1, 2])`, and
 `sum(tensor([1, 2]))` is 3. A parameter of the type `T` that another argument decides gives the literal a type: beside

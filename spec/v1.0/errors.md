@@ -565,9 +565,9 @@ with the narrower trigger holds.
 
 ### E2020: Bimap non-nice pair value
 
-- **Trigger**: under the attribute `bimap`, the slot of a variant is not a string literal; a `const` has a type, or its
-  value is not an array literal of pairs `(key, "value")`; a key is neither a string literal nor an integer literal
-  from 0 to 4294967295; or one table has string keys and integer keys
+- **Trigger**: under the attribute `bimap`, the slot of a variant is not a string literal; a `const` has a type, or
+  its value is no array literal that lists its elements, or has an element that is no pair `(key, "value")`; a key is
+  neither a string literal nor an integer literal from 0 to 4294967295; or one table has string keys and integer keys
 - **Scope**: as for E2017
 - **Required context**: the broken rule and its location: the variant, the key, the value, the row (for mixed keys, each
   row whose kind of key is not that of the first), or the word `const` for a type
@@ -1060,11 +1060,12 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
 - **Example**: `E3005: Sum has duplicate axis 1 in axes [0, 1, 1] at line 12, column 15`
 
 ### E3006: Negative dimension
-- **Trigger**: a shape that contains a negative dimension
-  ([Tensor ranks and shapes](./shapes.md#tensor-ranks-and-shapes)), or a fixed array type `[T; n]` whose
-  length `n` is negative ([Fixed-array literal cardinality](./types.md#fixed-array-literal-cardinality)); a
-  dimension or a length of 0 is valid, and the marker `-1` of a reshape is not a dimension; a negative dimension that
-  is known only at run time makes the [defined stop](./memory.md#the-defined-stop), whose diagnostic names this code
+- **Trigger**: a shape that contains a negative dimension ([Tensor ranks and
+  shapes](./shapes.md#tensor-ranks-and-shapes)), or a fixed array type `[T; n]` whose length `n` is negative or a
+  repeat form `[v; n]` whose count `n` is negative ([Fixed-array literal
+  cardinality](./types.md#fixed-array-literal-cardinality)); a dimension or a length of 0 is valid, and the marker
+  `-1` of a reshape is not a dimension; a negative dimension that is known only at run time makes the [defined
+  stop](./memory.md#the-defined-stop), whose diagnostic names this code
 - **Required context**: shape, invalid dimension index, value
 - **Example**: `E3006: Invalid dimension -1 in shape [3, -1, 5] at line 18, column 10`
 
