@@ -279,8 +279,8 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 ### E1101: Unexpected token
 - **Trigger**: the parser expects one token of a set and finds another, and no other E11xx code describes the fault;
   this includes every form that has no derivation, for example `5(3)` and `(f)(2)` (a value is not a function in this
-  edition), `(x) = 5;` (a place in parentheses, for
-  `x = 5;`), `a < b < c`, `+x`, `&x`, `(T)` as a type, a type parameter of a function (`fn f<T: Get>(x: T) { }`), the
+  edition), `(x) = 5;` (a place in parentheses, for `x = 5;`), `a < b < c`, `+x`, `&x`, `(T)` as a type, a type
+  parameter of a function (`fn f<T: Get>(x: T) { }`), the
   sizes of a function in `<` `>` (`fn project<M, K>(w: Tensor<f64, [M, K]>, x: Tensor<f64, [K]>)`, [Sizes of a
   function](./shapes.md#sizes-of-a-function)), `import a.*;` (DN-89), `a[1..3]` and `let r = 0..4;`, a slot of an enum
   variant that is no integer literal, alone or after one `-`, in an enum without a provided attribute `bimap`
@@ -437,7 +437,8 @@ with the narrower trigger holds.
   reports a located E2002, and the project build refuses to embed the module
   as a runtime fallback.
 - **Also**: a name that is not a field of the struct, in an access `p.f`, a record literal or a record pattern; the
-  type `Tensor<f32>` with no shape; the bare names `Vec` and `Map`, and the names `array<T>`, `string` and `str`
+  type `Tensor<f32>` with no shape; a generic type with too few or too many type arguments (`Option`, `Result<i64>`);
+  the bare names `Vec` and `Map`, and the names `array<T>`, `string` and `str`
   ([Type formation](./types.md#type-formation)); the names `usize` and `isize` (fix `u64` or `i64`); `.` after a type, where `::` follows a type
   ([Module level](./language.md#module-level)); `::` after a module is
   [`E2731`](#e2731-path-separator-after-a-module); a qualified spelling of a predeclared variant (`Option::Some(1)`,
@@ -445,9 +446,9 @@ with the narrower trigger holds.
   that leads back to its own name ([Module level](./language.md#module-level)); the name of a `const` with the attribute
   `bimap` where a value stands ([Attributes](./language.md#attributes)); in the
   body of a [closure](./language.md#bindings-and-assignment), a local name of the function that is not its capture.
-- **Suggestions**: at most one, chosen by a fixed rule: a name in scope at that place at an edit distance of 2 or
-  less, the least distance first, then the first in source order. No further diagnostic follows from the
-  unresolved name.
+- **Suggestions**: at most one, chosen by a fixed rule: a name in scope at that place, or for a field a field of the
+  struct (in a record literal or a record pattern, one that it does not name), at an edit distance of 2 or less, the
+  least distance first, then the first in source order. No further diagnostic follows from the unresolved name.
 - **Required context**: unresolved name or qualified path and source location
 - **Examples**: `E2002: Undefined variable 'x' at line 8, column 5`;
   ``E2002: unknown module-qualified type `config.Mode` ``;
@@ -883,13 +884,14 @@ exclusivity analysis; those guarantees remain future work.
 ### E2407: Struct with no layout
 
 - **Trigger**: a struct or an enum that holds itself ([Type formation](./types.md#type-formation)), which has no
-  size; or a
-  struct with the attribute `#[repr(C)]` that has a field whose type has no layout in
+  size; or a struct with the attribute `#[repr(C)]` that has a field whose type has no layout in
   [Struct layout attribute](./ffi.md#struct-layout-attribute) (for example `unit`, a tuple or a tensor).
-- **Location**: the type of the field or the payload. When several types hold each other in a ring, it is the first type
-  of the ring in the order of the source, and there the field that leads into the ring.
-- **Required context**: the struct, the field and its type, with the fix: for a struct that holds itself, a field
-  that does not hold the struct; for a `#[repr(C)]` struct, a field type of that list.
+- **Location**: for a type that holds itself, the type of the first field or payload that holds it, with one diagnostic
+  for the type. When several types hold each other in a ring, the ring has one diagnostic: at the first type of the ring
+  in the order of the source, and there at the first field or payload that leads into the ring. For a `#[repr(C)]`
+  struct, the type of each field that has no layout, with one diagnostic for each such field.
+- **Required context**: the struct or the enum, the field or the payload and its type, with the fix: for a type that
+  holds itself, a field or a payload that does not hold it; for a `#[repr(C)]` struct, a field type of that list.
 - **Example**: `E2407: field 'b' of repr(C) struct 'Q' has the type '(i32, i32)' with no layout at line 4, column 8`
 - **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E2407`.
 
@@ -910,7 +912,8 @@ exclusivity analysis; those guarantees remain future work.
 
 - **Trigger**: a call `x(args)` whose name `x` resolves to a value that is neither a function, a closure nor a
   predeclared variant ([Bindings and assignment](./language.md#bindings-and-assignment)), such as a parameter or the
-  binding in `let f = 1; f(2)`, or to a struct (`P(1)`, for `P { x: 1 }`); Core v1 has no function values
+  binding in `let f = 1; f(2)`, or to a type (`P(1)` for a struct, where
+  `P { x: 1 }` is meant, or `E(1)` for an enum); Core v1 has no function values
 - **Required context**: the name, what it resolves to, and the location of the call
 - **Example**: ``E2409: `f` is a value of the type `i64`, not a function, at line 2, column 12``
 
@@ -1137,8 +1140,8 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
   For a fixed size write: const M: i64 = 2;`
 
 ### E3014: Too many index items
-- **Trigger**: an index of a tensor with more items than the rank of the tensor, or an index of an array or of a `Vec` with more
-  than one item ([Indexing a tensor](./shapes.md#indexing-a-tensor)); the list of a call of `index` is
+- **Trigger**: an index of a tensor with more items than the rank of the tensor, or an index of an array or of a
+  `Vec` with more than one item ([Indexing a tensor](./shapes.md#indexing-a-tensor)); the list of a call of `index` is
   [`E3002`](#e3002-rank-mismatch)
 - **Required context**: the index, the rank and the location
 - **Example**: `E3014: 3 index items for a tensor of rank 2 at line 1, column 45`

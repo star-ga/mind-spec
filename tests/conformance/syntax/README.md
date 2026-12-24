@@ -209,7 +209,7 @@ code, and a check that reads the table is later work.
 | [`array_index_stop_outside`](./array_index_stop_outside.yaml) | stop, exit status 77 | [Index bounds](../../../spec/v1.0/ir.md#index-bounds): an index outside its axis makes the defined stop |
 | [`array_plus_reject`](./array_plus_reject.yaml) | reject, `E2005` | [Operand and condition types](../../../spec/v1.0/language.md#operand-and-condition-types): an operand of a fixed array type MUST be refused |
 | [`array_reject_two_element_types`](./array_reject_two_element_types.yaml) | reject, `E2001` | [Fixed-array literal cardinality](../../../spec/v1.0/types.md#fixed-array-literal-cardinality): the elements of an array literal have one type |
-| [`assert_accept_not`](./assert_accept_not.yaml) | accept, returns 34 | [Statement separators](../../../spec/v1.0/language.md#statement-separators): a space stands before the `!` |
+| [`assert_accept_not`](./assert_accept_not.yaml) | accept, returns 34 | [Statement separators](../../../spec/v1.0/language.md#statement-separators): the `!` stands in the parentheses |
 | [`assert_accept_parenthesised_message`](./assert_accept_parenthesised_message.yaml) | accept, returns 8 | [Statement separators](../../../spec/v1.0/language.md#statement-separators): the older spelling of `assert c, "m";` |
 | [`assert_reject_macro_call`](./assert_reject_macro_call.yaml) | reject, `E1105` at 2:5 | [Statement separators](../../../spec/v1.0/language.md#statement-separators): the `!` stands directly after the word |
 | [`assert_reject_parenthesised_number`](./assert_reject_parenthesised_number.yaml) | reject, `E2001` | [Statement separators](../../../spec/v1.0/language.md#statement-separators): any other tuple is not a `bool` |
@@ -231,7 +231,7 @@ code, and a check that reads the table is later work.
 | [`for_bounds_accept_cast`](./for_bounds_accept_cast.yaml) | accept, returns 3 | [Loops](../../../spec/v1.0/language.md#loops): the accept side of the two rows below |
 | [`for_reject_array_element_type`](./for_reject_array_element_type.yaml) | reject, `E2005` | [Loops](../../../spec/v1.0/language.md#loops): the loop binds an element, here a `bool`, and `+` takes numbers |
 | [`for_reject_counter_type`](./for_reject_counter_type.yaml) | reject, `E2004` | [Loops](../../../spec/v1.0/language.md#loops): as above, with the rule of two integer types |
-| [`grad_accept_other_parameter`](./grad_accept_other_parameter.yaml) | accept, returns 5 | [Source form](../../../spec/v1.0/autodiff.md#source-form-the-gradient-attribute): a parameter that the attribute does not name may have any type |
+| [`grad_accept_other_parameter`](./grad_accept_other_parameter.yaml) | accept, returns 4 | [Source form](../../../spec/v1.0/autodiff.md#source-form-the-gradient-attribute): a parameter that the attribute does not name may have any type |
 | [`grad_accept_product`](./grad_accept_product.yaml) | accept, returns 5 | [Source form](../../../spec/v1.0/autodiff.md#source-form-the-gradient-attribute): the accept side of the row below |
 | [`grad_reject_division`](./grad_reject_division.yaml) | reject, `E5001` | [Source form](../../../spec/v1.0/autodiff.md#source-form-the-gradient-attribute): `/` has no derivative rule |
 | [`grad_reject_integer_parameter`](./grad_reject_integer_parameter.yaml) | reject, `E5005` | [Source form](../../../spec/v1.0/autodiff.md#source-form-the-gradient-attribute): the type of a named parameter |

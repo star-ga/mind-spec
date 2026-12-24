@@ -614,14 +614,14 @@ container needs `let mut` too, and a library function that takes a container and
 `vec_push(p, 1)`, does not ([Changing a container](./memory.md#changing-a-container)). A left operand
 that is not a place, a place whose root is not mutable, and a place whose root is a `const` MUST be refused at check
 time with [`E2402`](./errors.md#e2402-invalid-target-of-a-change): after `let a = [1, 2];`, the statement `a[0] = 5;`
-is refused. A place in parentheses has no derivation: `(x) = 5;` MUST be refused with
-[`E1101`](./errors.md#e1101-unexpected-token) at the operator, and the message names the form without parentheses,
-`x = 5;`. The right operand of `=` MUST have the type of the place, which is also the type of a literal there
-([Type of a literal](./types.md#type-of-a-literal)), or a number type that changes to it without a cast
+is refused. A left operand in parentheses has no derivation, a tuple too: `(x) = 5;`,
+`(x + 1) = 5;` and `(a, b) = (1, 2);` MUST be refused with [`E1101`](./errors.md#e1101-unexpected-token) at the
+operator, and for a place the message names the form without parentheses, `x = 5;`. The right operand of `=` MUST have
+the type of the place, which is also the type of a literal there ([Type of a literal](./types.md#type-of-a-literal)), or
+a number type that changes to it without a cast
 ([Implicit change of a number type](./types.md#implicit-change-of-a-number-type)); otherwise the statement MUST be
-refused at check time with
-[`E2001`](./errors.md#e2001-type-mismatch): after `let mut x = 1;`, the statement `x = true;` is refused. Where the
-trigger of a narrower code fits, that code holds, as that section says.
+refused at check time with [`E2001`](./errors.md#e2001-type-mismatch): after `let mut x = 1;`, the statement `x = true;`
+is refused. Where the trigger of a narrower code fits, that code holds, as that section says.
 
 The compound assignment operators are `+=`, `-=`, `*=`, `/=`, `%=`, `<<=`, `>>=`, `&=`, `|=` and `^=`; each is
 written with no space in it (`<<=` and `>>=` are formed from joined tokens, the others are one token each,
@@ -658,7 +658,9 @@ declaration and no binding can take the names `panic` and `unreachable`
 ([`E2042`](./errors.md#e2042-predeclared-name-taken-by-a-declaration-or-a-binding)). A body, a branch or a block that
 diverges satisfies every expected type: `let x: bool = { return 3; };` is valid. The fault of a missing value is
 reported at the `{` of the block that ends with no value: the body, a branch at its end, or another block where a value
-is expected.
+is expected. A block that ends in a tail expression of another type, an `if` without `else` and a loop too, has the
+fault at that expression. When that expression is an `if` with `else`, a `match` or a block, the fault stands in each
+branch, arm or inner block that ends with a value of another type, by the same rule.
 
 ## Loops
 
@@ -667,9 +669,9 @@ is expected.
 `unit`, and their value is `()` ([The unit value](./types.md#the-unit-value)): after `let u = while c { };`, `u` is `()`.
 `loop B` runs the block `B` again and again until a `break` ends it: a `loop` that a `break` ends has the type `unit`,
 and a `loop` that no `break` ends diverges, so `fn f() -> i64 { loop { return 1; } }` is valid. A loop that stands as a
-statement is a [block-like statement](#block-like-statements) and takes no `;`. The body of each of the three loops has the
-type `unit`: a body that ends in a value of another type, as in `while n < 3 { n += 1; n }`, MUST be refused at check
-time with [`E2001`](./errors.md#e2001-type-mismatch).
+statement is a [block-like statement](#block-like-statements) and takes no `;`. The body of each of the three loops has
+the type `unit`: a body that ends in a value of another type, as in `while n < 3 { n += 1; n }`, MUST be refused at
+check time with [`E2001`](./errors.md#e2001-type-mismatch).
 
 **Counting loops.** `for p in a..b B` counts from `a` up to `b`, `b` not included, and `for p in a..=b B` counts from
 `a` up to `b`, `b` included. `a` and `b` MUST have one integer type: two integer types are refused with `E2004`, and a
@@ -679,9 +681,9 @@ The loop `a..b` is empty when `b <= a`, and the loop `a..=b` is empty when `b < 
 `a..=b` whose `b` is the largest value of the type runs its last iteration with `b` and ends. `..` and `..=` stand only
 in the header of a `for` loop and, for `..=`, in a [range pattern](#patterns-and-match): a range is not a value, so
 `let r = 0..4;` and `a[1..3]` have no derivation and MUST be refused with `E1101`; the message for an index names the
-slice form `a[1:3]`. Without `..` or `..=`, the expression after `in` is an ordinary expression. A
-value there that is no fixed array, no container and no slice, such as a number, a struct, a tuple or an `Option`,
-MUST be refused at check time with `E2001`: `for x in 5 { }`.
+slice form `a[1:3]`. Without `..` or `..=`, the expression after `in` is an ordinary expression. A value
+there that is no fixed array, no container and no slice, such as a number, a struct, a tuple or an `Option`, MUST be
+refused at check time with `E2001`: `for x in 5 { }`.
 
 A `for` loop over a fixed array, a container ([Records and containers](./memory.md#records-and-containers)) or a slice
 reads its length one time, at the start of the loop. For each index from 0 to that length minus 1, in order, one
@@ -822,20 +824,23 @@ A call follows only a function name, the name of a [closure binding](#bindings-a
 (`E::A(x)`), a predeclared variant name (`Some(x)`) or a method name (`NamePath` and `MemberOperator` of the grammar).
 Core v1 has no function values, so a call of any other expression has no derivation and MUST be refused with `E1101`,
 with the message "a value is not a function in this edition": `5(3)`, `f(1)(2)`, `(f)(2)` and `(x.m)(a)` are refused.
-A call of a name that is bound to another value, as in `let f = 1; f(2)`, and of the name of a struct, as in `P(1)`,
-MUST be refused with
-[`E2409`](./errors.md#e2409-callee-is-not-a-function).
+A call of a name that is bound to another value, as in `let f = 1; f(2)`, and of the name of a type, as in `P(1)` for a
+struct, MUST be refused with [`E2409`](./errors.md#e2409-callee-is-not-a-function).
 
 ## Record literals
 
 `Name { f: e, ... }` (`NamePath` with a `RecordBody`) builds a value of the struct `Name`. It names each field of the
 struct once: a missing field and a field named twice MUST be refused at check time with
 [`E2001`](./errors.md#e2001-type-mismatch), and a name that is not a field of the struct as the access of such a field
-is ([Field access and method calls](#field-access-and-method-calls)). A literal with both faults gets both codes, in the
-order of the source ([Error recovery](./errors.md#error-recovery)): on `struct Box { width: i64, height: i64, }`,
-`Box { width: 1, depth: 2 }` is `E2001` at the name `Box` for the missing `height` and `E2002` at `depth`. Where the
-unknown name is the nearest spelling of the missing field, the missing field follows from it:
-`Box { width: 1, heigth: 2 }` is only `E2002` at `heigth`, and its help names `height`. The type of a field is also the type of a literal there ([Type of a literal](./types.md#type-of-a-literal)). The fields are evaluated in source order
+is ([Field access and method calls](#field-access-and-method-calls)). A missing field is reported at the name of the
+literal, a field named twice at its second name, and an unknown name at that name. A literal with a missing field and an
+unknown name gets both codes, in the order of the source ([Error recovery](./errors.md#error-recovery)): on
+`struct Box { width: i64, height: i64, }`, `Box { width: 1, depth: 2 }` is `E2001` at the name `Box` for the missing
+`height` and `E2002` at `depth`. Where the suggestion that
+[`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner) gives for the unknown name is the missing field, the
+missing field follows from the unknown name: `Box { width: 1, heigth: 2 }` is only `E2002` at `heigth`, and its help
+names `height`. The type of a field is also the type of a literal there
+([Type of a literal](./types.md#type-of-a-literal)). The fields are evaluated in source order
 ([Evaluation order](#evaluation-order)). In the head of `if`, `while`, `for ... in` and `match`, an identifier
 followed by `{` starts the block, and a record literal there is written in parentheses: `if (P { x: 1 }).x == 1 { }` is
 valid, and `if P { x: 1 }.x == 1 { }` has no derivation and MUST be refused with `E1101`, with the form in parentheses
@@ -864,6 +869,7 @@ the name rule below comes first and refuses it with
   **a record** `P { x, y: q }` (`RecordPattern`). A record pattern names every field of the struct once; `y: _`
   names the field `y` and binds nothing. A field that is left out or named twice MUST be refused at check time with
   [`E2001`](./errors.md#e2001-type-mismatch): on a struct with the fields `x` and `y`, `let P { x } = p;` is refused.
+  An unknown name is reported as in a [record literal](#record-literals), alone or beside the field that is left out.
 - **A literal** (`LiteralPattern`): an integer literal with an optional `-`, `true`, `false` or a string literal.
 - **A range** `a..=b` (`RangePattern`): it matches every integer `v` with `a <= v` and `v <= b`; its bounds are integer
   literals, each with an optional `-`, or `const` names. A range pattern has only the closed form: `a..b` in a
@@ -1015,8 +1021,8 @@ Constants that all lead to each other are one group, and a group has one diagnos
 in the source, for a group of several modules in the module of it whose name comes first. The message names the
 constants of the group.
 
-The order of the items of a module has no meaning: a function, a type or a constant may stand after the item that uses
-it.
+The order of the items of a module has no meaning for the use of a name: a function, a type or a constant may stand
+after the item that uses it.
 
 A module has one namespace for its items of every kind, its external functions and its import qualifiers; the
 parameters of a function, the fields of a struct, the variants of an enum and the functions of a `trait` or an `impl`

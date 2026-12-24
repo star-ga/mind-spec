@@ -52,11 +52,11 @@ The following forms are part of the core language:
 
 **Type names.** A scalar primitive type name is lower case, and every other predeclared type name is UpperCamel; a
 type that the program declares has the name that the program gives it. A generic type always writes all its type
-arguments: the bare names `Vec` and `Map`, and the names `array<T>`, `string` and `str` where the program declares no
-such type, MUST be refused at check time with [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner), and the
-message gives the rewrite (`Vec<T>`, `Map<K, V>`, `String`). Until the reference implementation follows, it reads
-`array<T>` as `Vec<T>`. In Core v1 the type arguments belong to the predeclared generic types `Option<T>`,
-`Result<T, E>`, `Vec<T>`, `Map<K, V>` and `Tensor<D, S>`.
+arguments: a type with too few or too many of them (`Option`, `Result<i64>`), the bare names `Vec` and `Map`, and the
+names `array<T>`, `string` and `str` where the program declares no such type, MUST be refused at check time with
+[`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner), and the message gives the rewrite (`Vec<T>`,
+`Map<K, V>`, `String`). Until the reference implementation follows, it reads `array<T>` as `Vec<T>`. In Core v1 the type
+arguments belong to the predeclared generic types `Option<T>`, `Result<T, E>`, `Vec<T>`, `Map<K, V>` and `Tensor<D, S>`.
 
 **Type aliases.** `type A = B;` makes `A` another name of the type `B`: the two names are one type at every place
 where a type is written or compared. This holds through a chain of aliases (`type C = A;`), for a struct (`A { x: 1 }`),
@@ -69,12 +69,13 @@ Implementations MAY extend the set of primitive types but MUST document the exte
 A struct holds itself when the type of one of its fields is the struct itself, or a type that holds a value of it:
 an array type `[S; n]` of it (also of the length 0),
 a tuple type with an element of it, `Option` or `Result` with it as a type
-argument, or another struct whose fields hold it (`struct N { next: N, }`, or
+argument, or another struct or an enum whose fields or payloads hold it (`struct N { next: N, }`, or
 `struct A { b: B, }` with `struct B { a: A, }`). A field of the type `Vec<S>` or `Map<K, S>` does not hold a value of
 `S`, because a container is a reference ([Records and containers](./memory.md#records-and-containers)):
 `struct N { kids: Vec<N>, }` is valid. A struct that holds itself has no size and MUST be refused at check
 time with [`E2407`](./errors.md#e2407-struct-with-no-layout). This rule holds for every struct, with or without an
-attribute, and for an enum whose payload holds the enum itself: `enum List { Nil, Cons(i64, List), }` is refused.
+attribute, and in the same way for an enum, with the types of its payloads in the place of the field types:
+`enum List { Nil, Cons(i64, List), }` is refused.
 
 ### The unit value
 
@@ -222,8 +223,8 @@ fixed-array nesting level that an implementation supports. A `for` loop over a
 place makes no copy ([Loops](./language.md#loops)).
 
 A tuple is a value container in the same way: binding, assigning, passing or returning a tuple copies its element
-values, and a record that is an element stays the same record. After `let a = (1, 2); let mut b = a; b.0 = 9;`, `a.0` is
-1.
+values, and a record that is an element stays the same record. After `let a = (1, 2); let mut b = a; b.0 = 9;`, the
+value of `a.0` is 1.
 
 These rules distinguish the two operations below:
 
@@ -320,9 +321,9 @@ Implementations MUST support bidirectional type inference:
   type-argument list ([Field access and method calls](./language.md#field-access-and-method-calls)).
 
 Where no context gives a type argument of `None`, `Ok(1)`, `Err("m")` or `[]`, it comes from another value of the same
-`if`, `match` or array literal, or from a later assignment to the binding: `let mut o = None; o = Some(1);` gives `o` the
-type `Option<i64>`. When none of these gives it, as for `let o = None;` alone, the source MUST be refused at check time
-with [`E2003`](./errors.md#e2003-cannot-infer-type).
+`if`, `match` or array literal, or from the first later assignment to the binding, in the order of the source, that
+gives it: `let mut o = None; o = Some(1);` gives `o` the type `Option<i64>`. When none of these gives it, as for
+`let o = None;` alone, the source MUST be refused at check time with [`E2003`](./errors.md#e2003-cannot-infer-type).
 
 Inference relies on unification with occurs checks. Implementations SHOULD emit informative error
 messages when inference requires additional annotations.

@@ -307,7 +307,7 @@ FieldPattern = Identifier , [ ":" , Pattern ] ;
 (* derived. `x op= e` means `x = x op e`, with the place x evaluated    *)
 (* once (language.md, "Bindings and assignment").                      *)
 (* With an AssignmentOperator the left Expression is no ParenExpression: *)
-(* `(x) = 5;` is not derived and is refused with E1101 at the "=".      *)
+(* `(x) = 5;` is not derived and is refused with E1101 at the operator. *)
 ExpressionStatement = Expression , [ AssignmentOperator , Expression ] , ";" ;
 AssignmentOperator = "=" | "+=" | "-=" | "*=" | "/=" | "%="
                    | "<<=" | ">>=" | "&=" | "|=" | "^=" ;

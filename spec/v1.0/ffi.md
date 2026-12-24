@@ -47,7 +47,7 @@ A block `extern "C" { fn f(x: i64) -> i64; }` ([Module level](./language.md#modu
   element type `T` is one of these field types, or a struct type that has the attribute `#[repr(C)]`. A struct
   with the attribute MUST be refused at check time with [`E2407`](./errors.md#e2407-struct-with-no-layout) when
   one of its fields has another type (`unit`, a tuple, a tensor, `diff T`, `Option` or `Result`, a struct without
-  the attribute, or a primitive type that an implementation adds as an extension). 📋 Until an implementation gives a
+  the attribute, or a primitive type that an implementation adds as an extension). Until an implementation gives a
   field of the type `i8`, `i16`, `u8`, `u16`, `u32` or `u64` this layout, it MAY refuse the struct with `E2407`, and the
   message names the type. A struct that holds itself is
   refused for every struct ([Type formation](./types.md#type-formation)). The layout is the same on every
@@ -65,7 +65,8 @@ A block `extern "C" { fn f(x: i64) -> i64; }` ([Module level](./language.md#modu
 | `[T; n]` | `n` times the size of `T` | the alignment of `T` |
 | a struct with `#[repr(C)]` | its size by this rule | its alignment by this rule |
 
-A `bool` is the byte 0 for `false` and the byte 1 for `true`. `i32` and `i64` are in two's complement, and
+A `bool` is the byte 0 for `false` and the byte 1 for `true`. The signed integer types are in two's
+complement, the unsigned ones are plain binary numbers, and
 `f32` and `f64` are the IEEE 754 binary32 and binary64 formats ([Canonical NaN](./types.md#canonical-nan)).
 The element `i` of an array starts at `i` times the size of `T` from the start of the array.
 

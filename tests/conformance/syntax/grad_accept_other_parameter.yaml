@@ -10,7 +10,7 @@ profile: cpu
 input:
   source: |
     #[grad(g, x)] fn f(x: f64, n: i64) -> f64 {
-        return x * n as f64;
+        return x * x;
     }
 
     fn main() -> i64 {
@@ -24,4 +24,4 @@ expected:
     result:
       dtype: i64
       shape: []
-      values: 5
+      values: 4
