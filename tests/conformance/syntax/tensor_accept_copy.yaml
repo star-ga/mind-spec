@@ -1,0 +1,25 @@
+# MIND Conformance Test: a write to a copy of a tensor does not change the tensor
+# Specification reference: spec/v1.0/shapes.md#indexing-a-tensor
+# Category: syntax
+# Profile: cpu
+
+description: "a write to a copy of a tensor does not change the tensor"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let a = tensor([1, 2]);
+        let mut b = a;
+        b[0] = 9;
+        return a[0] * 10 + b[0];
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 19

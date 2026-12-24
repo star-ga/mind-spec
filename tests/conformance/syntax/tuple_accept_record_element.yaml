@@ -1,0 +1,29 @@
+# MIND Conformance Test: a record in a copy of a tuple is the same record
+# Specification reference: spec/v1.0/types.md#record-identity-and-fixed-array-values
+# Category: syntax
+# Profile: cpu
+
+description: "a record in a copy of a tuple is the same record"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    struct C { n: i64, }
+
+    fn main() -> i64 {
+        let c = C { n: 1 };
+        let t = (c, 5);
+        let u = t;
+        let mut d = u.0;
+        d.n = 30;
+        return c.n + u.1;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 35

@@ -1,0 +1,22 @@
+# MIND Conformance Test: an enum that holds itself is refused with E2407
+# Specification reference: spec/v1.0/types.md#type-formation
+# Category: syntax
+# Profile: cpu
+
+description: "an enum that holds itself is refused with E2407"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    enum List { Nil, Cons(i64, List), }
+
+    fn main() -> i64 {
+        return 0;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2407
+    location: "not fixed by the text"

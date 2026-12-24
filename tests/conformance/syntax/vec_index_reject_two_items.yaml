@@ -1,0 +1,21 @@
+# MIND Conformance Test: an index of a Vec with two items is refused with E3014
+# Specification reference: spec/v1.0/shapes.md#indexing-a-tensor
+# Category: syntax
+# Profile: cpu
+
+description: "an index of a Vec with two items is refused with E3014"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let v: Vec<i64> = [1, 2];
+        return v[0, 1];
+    }
+
+expected:
+  status: error
+  error:
+    code: E3014
+    location: "not fixed by the text"

@@ -1,0 +1,25 @@
+# MIND Conformance Test: a block that ends in a return fits every type
+# Specification reference: spec/v1.0/language.md#bindings-and-assignment
+# Category: syntax
+# Profile: cpu
+
+description: "a block that ends in a return fits every type"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let x: bool = {
+            return 3;
+        };
+        return 4;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 3

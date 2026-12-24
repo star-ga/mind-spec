@@ -1,0 +1,29 @@
+# MIND Conformance Test: a ring of two structs is reported at the first one in the text
+# Specification reference: spec/v1.0/errors.md#e2407-struct-with-no-layout
+# Category: syntax
+# Profile: cpu
+
+description: "a ring of two structs is reported at the first one in the text"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    struct C { b: B, }
+
+    struct A { b: B, }
+
+    struct B { a: A, }
+
+    fn main() -> i64 {
+        return 0;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2407
+    location:
+      line: 3
+      column: 15
+    count: 1

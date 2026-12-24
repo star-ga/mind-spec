@@ -1,0 +1,23 @@
+# MIND Conformance Test: a call of a struct name is refused with E2409
+# Specification reference: spec/v1.0/language.md#field-access-and-method-calls
+# Category: syntax
+# Profile: cpu
+
+description: "a call of a struct name is refused with E2409"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    struct P { x: i64, }
+
+    fn main() -> i64 {
+        let p = P(1);
+        return 1;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2409
+    location: "not fixed by the text"

@@ -1,0 +1,28 @@
+# MIND Conformance Test: items stand after the items that use them
+# Specification reference: spec/v1.0/language.md#module-level
+# Category: syntax
+# Profile: cpu
+
+description: "items stand after the items that use them"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        return g(K);
+    }
+
+    const K: i64 = J + 1;
+    const J: i64 = 4;
+    fn g(a: i64) -> i64 {
+        return a + 1;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 6

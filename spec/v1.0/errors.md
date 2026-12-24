@@ -881,12 +881,15 @@ exclusivity analysis; those guarantees remain future work.
 
 ### E2407: Struct with no layout
 
-- **Trigger**: a struct that holds itself ([Type formation](./types.md#type-formation)), which has no size; or a
+- **Trigger**: a struct or an enum that holds itself ([Type formation](./types.md#type-formation)), which has no
+  size; or a
   struct with the attribute `#[repr(C)]` that has a field whose type has no layout in
   [Struct layout attribute](./ffi.md#struct-layout-attribute) (for example `unit`, a tuple or a tensor).
+- **Location**: the type of the field or the payload. When several types hold each other in a ring, it is the first type
+  of the ring in the order of the source, and there the field that leads into the ring.
 - **Required context**: the struct, the field and its type, with the fix: for a struct that holds itself, a field
   that does not hold the struct; for a `#[repr(C)]` struct, a field type of that list.
-- **Example**: `E2407: field 'b' of repr(C) struct 'Q' has the type '(i32, i32)' with no layout at line 4, column 5`
+- **Example**: `E2407: field 'b' of repr(C) struct 'Q' has the type '(i32, i32)' with no layout at line 4, column 8`
 - **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E2407`.
 
 ### E2408: Literal out of range
@@ -906,7 +909,7 @@ exclusivity analysis; those guarantees remain future work.
 
 - **Trigger**: a call `x(args)` whose name `x` resolves to a value that is neither a function, a closure nor a
   predeclared variant ([Bindings and assignment](./language.md#bindings-and-assignment)), such as a parameter or the
-  binding in `let f = 1; f(2)`; Core v1 has no function values
+  binding in `let f = 1; f(2)`, or to a struct (`P(1)`, for `P { x: 1 }`); Core v1 has no function values
 - **Required context**: the name, what it resolves to, and the location of the call
 - **Example**: ``E2409: `f` is a value of the type `i64`, not a function, at line 2, column 12``
 
@@ -1133,7 +1136,7 @@ Shape errors occur during shape inference, broadcasting, or shape validation.
   For a fixed size write: const M: i64 = 2;`
 
 ### E3014: Too many index items
-- **Trigger**: an index of a tensor with more items than the rank of the tensor, or an index of an array with more
+- **Trigger**: an index of a tensor with more items than the rank of the tensor, or an index of an array or of a `Vec` with more
   than one item ([Indexing a tensor](./shapes.md#indexing-a-tensor)); the list of a call of `index` is
   [`E3002`](#e3002-rank-mismatch)
 - **Required context**: the index, the rank and the location

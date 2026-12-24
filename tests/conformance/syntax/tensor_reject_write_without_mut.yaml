@@ -1,0 +1,22 @@
+# MIND Conformance Test: a write to an element of a tensor without let mut is refused with E2402
+# Specification reference: spec/v1.0/shapes.md#indexing-a-tensor
+# Category: syntax
+# Profile: cpu
+
+description: "a write to an element of a tensor without let mut is refused with E2402"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let t = tensor([[1, 2, 3], [4, 5, 6]]);
+        t[1, 0] = 9;
+        return t[1, 0];
+    }
+
+expected:
+  status: error
+  error:
+    code: E2402
+    location: "not fixed by the text"

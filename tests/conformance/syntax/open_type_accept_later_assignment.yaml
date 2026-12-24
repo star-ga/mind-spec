@@ -1,0 +1,24 @@
+# MIND Conformance Test: a later assignment gives None its type
+# Specification reference: spec/v1.0/types.md#type-inference
+# Category: syntax
+# Profile: cpu
+
+description: "a later assignment gives None its type"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let mut o = None;
+        o = Some(1);
+        return o.unwrap_or(0);
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 1

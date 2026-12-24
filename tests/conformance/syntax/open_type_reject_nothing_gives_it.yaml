@@ -1,0 +1,21 @@
+# MIND Conformance Test: None whose type nothing gives is refused with E2003
+# Specification reference: spec/v1.0/types.md#type-inference
+# Category: syntax
+# Profile: cpu
+
+description: "None whose type nothing gives is refused with E2003"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let o = None;
+        return 1;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2003
+    location: "not fixed by the text"

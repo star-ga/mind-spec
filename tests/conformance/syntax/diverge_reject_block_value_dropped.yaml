@@ -1,0 +1,23 @@
+# MIND Conformance Test: a block that ends in a dropped value has the type unit
+# Specification reference: spec/v1.0/language.md#bindings-and-assignment
+# Category: syntax
+# Profile: cpu
+
+description: "a block that ends in a dropped value has the type unit"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let x: bool = {
+            3;
+        };
+        return 4;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2001
+    location: "not fixed by the text"

@@ -650,10 +650,13 @@ value. A `push` as the tail of a block of the type `unit` is a statement
 `fn f() -> i64 { 2; }` and `fn f() -> i64 { let x = 1; }` MUST be refused at check time with
 [`E2001`](./errors.md#e2001-type-mismatch). An `if` without `else` has the type `unit`. Divergence is a property of the
 text alone: `return`, `break`, `continue`, a `loop` that no `break` ends, a call of `panic` or `unreachable` as a
-statement, as the tail of a block or as the body of an arm, and an `if` or a `match` all of whose branches diverge, diverge; `while` and `for` never diverge. No
+statement, as the tail of a block or as the body of an arm, a block that ends in one of these, and an `if` or a
+`match` all of whose branches diverge, diverge; `while` and `for` never diverge. No
 declaration and no binding can take the names `panic` and `unreachable`
-([`E2042`](./errors.md#e2042-predeclared-name-taken-by-a-declaration-or-a-binding)). A body or a branch that diverges
-satisfies every expected type.
+([`E2042`](./errors.md#e2042-predeclared-name-taken-by-a-declaration-or-a-binding)). A body, a branch or a block that
+diverges satisfies every expected type: `let x: bool = { return 3; };` is valid. The fault of a missing value is
+reported at the `{` of the block that ends with no value: the body, a branch at its end, or another block where a value
+is expected.
 
 ## Loops
 
@@ -662,7 +665,9 @@ satisfies every expected type.
 `unit`, and their value is `()` ([The unit value](./types.md#the-unit-value)): after `let u = while c { };`, `u` is `()`.
 `loop B` runs the block `B` again and again until a `break` ends it: a `loop` that a `break` ends has the type `unit`,
 and a `loop` that no `break` ends diverges, so `fn f() -> i64 { loop { return 1; } }` is valid. A loop that stands as a
-statement is a [block-like statement](#block-like-statements) and takes no `;`.
+statement is a [block-like statement](#block-like-statements) and takes no `;`. The body of each of the three loops has the
+type `unit`: a body that ends in a value of another type, as in `while n < 3 { n += 1; n }`, MUST be refused at check
+time with [`E2001`](./errors.md#e2001-type-mismatch).
 
 **Counting loops.** `for p in a..b B` counts from `a` up to `b`, `b` not included, and `for p in a..=b B` counts from
 `a` up to `b`, `b` included. `a` and `b` MUST have one integer type: two integer types are refused with `E2004`, and a
@@ -672,7 +677,9 @@ The loop `a..b` is empty when `b <= a`, and the loop `a..=b` is empty when `b < 
 `a..=b` whose `b` is the largest value of the type runs its last iteration with `b` and ends. `..` and `..=` stand only
 in the header of a `for` loop and, for `..=`, in a [range pattern](#patterns-and-match): a range is not a value, so
 `let r = 0..4;` and `a[1..3]` have no derivation and MUST be refused with `E1101`; the message for an index names the
-slice form `a[1:3]`. Without `..` or `..=`, the expression after `in` is an ordinary expression.
+slice form `a[1:3]`. Without `..` or `..=`, the expression after `in` is an ordinary expression. A
+value there that is no fixed array, no container and no slice, such as a number, a struct, a tuple or an `Option`,
+MUST be refused at check time with `E2001`: `for x in 5 { }`.
 
 A `for` loop over a fixed array, a container ([Records and containers](./memory.md#records-and-containers)) or a slice
 reads its length one time, at the start of the loop. For each index from 0 to that length minus 1, in order, one
@@ -813,7 +820,8 @@ A call follows only a function name, the name of a [closure binding](#bindings-a
 (`E::A(x)`), a predeclared variant name (`Some(x)`) or a method name (`NamePath` and `MemberOperator` of the grammar).
 Core v1 has no function values, so a call of any other expression has no derivation and MUST be refused with `E1101`,
 with the message "a value is not a function in this edition": `5(3)`, `f(1)(2)`, `(f)(2)` and `(x.m)(a)` are refused.
-A call of a name that is bound to another value, as in `let f = 1; f(2)`, MUST be refused with
+A call of a name that is bound to another value, as in `let f = 1; f(2)`, and of the name of a struct, as in `P(1)`,
+MUST be refused with
 [`E2409`](./errors.md#e2409-callee-is-not-a-function).
 
 ## Record literals
@@ -1001,6 +1009,9 @@ initializer or by its written type (`const A: i64 = A;`, `const A: i64 = B + 1;`
 Constants that all lead to each other are one group, and a group has one diagnostic: at the first of its declarations
 in the source, for a group of several modules in the module of it whose name comes first. The message names the
 constants of the group.
+
+The order of the items of a module has no meaning: a function, a type or a constant may stand after the item that uses
+it.
 
 A module has one namespace for its items of every kind, its external functions and its import qualifiers; the
 parameters of a function, the fields of a struct, the variants of an enum and the functions of a `trait` or an `impl`

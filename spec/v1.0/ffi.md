@@ -43,11 +43,13 @@ A block `extern "C" { fn f(x: i64) -> i64; }` ([Module level](./language.md#modu
   (3) The alignment of the struct is the largest alignment of its fields. (4) The size of the struct is the end
   of its last field, rounded up to a multiple of its alignment. A struct with no fields has the size 0 and the
   alignment 1. The size and the alignment of a field type are the ones of the table below.
-- **Field types.** The type of every field is `bool`, `i32`, `i64`, `f32` or `f64`, an array type `[T; n]` whose
+- **Field types.** The type of every field is `bool`, an integer type, `f32` or `f64`, an array type `[T; n]` whose
   element type `T` is one of these field types, or a struct type that has the attribute `#[repr(C)]`. A struct
   with the attribute MUST be refused at check time with [`E2407`](./errors.md#e2407-struct-with-no-layout) when
   one of its fields has another type (`unit`, a tuple, a tensor, `diff T`, `Option` or `Result`, a struct without
-  the attribute, or a primitive type that an implementation adds as an extension). A struct that holds itself is
+  the attribute, or a primitive type that an implementation adds as an extension). 📋 Until an implementation gives a
+  field of the type `i8`, `i16`, `u8`, `u16`, `u32` or `u64` this layout, it MAY refuse the struct with `E2407`, and the
+  message names the type. A struct that holds itself is
   refused for every struct ([Type formation](./types.md#type-formation)). The layout is the same on every
   substrate.
 - **Examples.** `#[repr(C)] struct P { a: i32, b: f32, }` has `a` at offset 0 and `b` at offset 4, the
@@ -56,9 +58,10 @@ A block `extern "C" { fn f(x: i64) -> i64; }` ([Module level](./language.md#modu
 
 | Field type | Size in bytes | Alignment in bytes |
 |------------|---------------|--------------------|
-| `bool` | 1 | 1 |
-| `i32`, `f32` | 4 | 4 |
-| `i64`, `f64` | 8 | 8 |
+| `bool`, `i8`, `u8` | 1 | 1 |
+| `i16`, `u16` | 2 | 2 |
+| `i32`, `u32`, `f32` | 4 | 4 |
+| `i64`, `u64`, `f64` | 8 | 8 |
 | `[T; n]` | `n` times the size of `T` | the alignment of `T` |
 | a struct with `#[repr(C)]` | its size by this rule | its alignment by this rule |
 

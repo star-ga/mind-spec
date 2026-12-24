@@ -1,0 +1,23 @@
+# MIND Conformance Test: an index of a Vec with one item
+# Specification reference: spec/v1.0/shapes.md#indexing-a-tensor
+# Category: syntax
+# Profile: cpu
+
+description: "an index of a Vec with one item"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let v: Vec<i64> = [1, 2];
+        return v[1];
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 2

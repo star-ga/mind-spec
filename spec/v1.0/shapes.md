@@ -302,7 +302,8 @@ An index of a tensor holds one item for each leading axis, separated by `,` (`In
 [`grammar-syntax.ebnf`](./grammar-syntax.ebnf)): `t[i, j]`. It holds at most rank items; a source with more MUST be
 refused at check time with [`E3014`](./errors.md#e3014-too-many-index-items). The axes after the last item are taken
 whole. An item that is a scalar index drops its axis, and an item that is a slice (`s:e:k` and its forms with omitted
-parts, [Tuple index](./language.md#tuple-index)) keeps it. An index of an array `[T; n]` holds one item.
+parts, [Tuple index](./language.md#tuple-index)) keeps it. An index of an array `[T; n]` or of
+a `Vec<T>` holds one item: `v[0, 1]` on a `Vec<i64>` is refused with `E3014` too.
 
 The start, the stop and the step that a slice writes MUST be constant expressions, as the initializer of a `const` is
 ([Module level](./language.md#module-level)), because they give a dimension of the type of the result: `t[0:i]` with a
@@ -319,6 +320,11 @@ fn pick(t: Tensor<f32, [4, 3]>) -> Tensor<f32, [4]> {
 
 `t[2]` has the shape `[3]`, `t[2, 1]` is an `f32`, `t[:, 1]` has the shape `[4]` and `t[1:3, :]` has the shape
 `[2, 3]`. `t[0, 1, 2]` on this rank-2 tensor is refused with `E3014`.
+
+**A tensor is a value.** Binding, assigning, passing or returning a tensor copies its elements, as for a fixed array
+([Record identity and fixed-array values](./types.md#record-identity-and-fixed-array-values)). An index with one scalar
+item for each axis is a place ([Bindings and assignment](./language.md#bindings-and-assignment)): after
+`let mut t = tensor([[1, 2], [3, 4]]);`, `t[1, 0] = 9;` changes that one element of `t` and no copy of `t`.
 
 ## Comparison of tensors
 

@@ -1,0 +1,24 @@
+# MIND Conformance Test: t[1, 0] = 9 changes one element
+# Specification reference: spec/v1.0/shapes.md#indexing-a-tensor
+# Category: syntax
+# Profile: cpu
+
+description: "t[1, 0] = 9 changes one element"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let mut t = tensor([[1, 2, 3], [4, 5, 6]]);
+        t[1, 0] = 9;
+        return t[1, 0] * 10 + t[0, 1];
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 92

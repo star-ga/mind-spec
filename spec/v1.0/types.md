@@ -74,7 +74,7 @@ argument, or another struct whose fields hold it (`struct N { next: N, }`, or
 `S`, because a container is a reference ([Records and containers](./memory.md#records-and-containers)):
 `struct N { kids: Vec<N>, }` is valid. A struct that holds itself has no size and MUST be refused at check
 time with [`E2407`](./errors.md#e2407-struct-with-no-layout). This rule holds for every struct, with or without an
-attribute.
+attribute, and for an enum whose payload holds the enum itself: `enum List { Nil, Cons(i64, List), }` is refused.
 
 ### The unit value
 
@@ -221,6 +221,10 @@ visible through both containers. The same element-value rule applies at each
 fixed-array nesting level that an implementation supports. A `for` loop over a
 place makes no copy ([Loops](./language.md#loops)).
 
+A tuple is a value container in the same way: binding, assigning, passing or returning a tuple copies its element
+values, and a record that is an element stays the same record. After `let a = (1, 2); let mut b = a; b.0 = 9;`, `a.0` is
+1.
+
 These rules distinguish the two operations below:
 
 | Operation | Required observable behavior |
@@ -314,6 +318,11 @@ Implementations MUST support bidirectional type inference:
   function: `let r: Result<i64, String> = Ok(4);` is valid. When the arguments leave a type parameter open, the call
   MUST be refused with [`E2003`](./errors.md#e2003-cannot-infer-type), because a call of a function has no
   type-argument list ([Field access and method calls](./language.md#field-access-and-method-calls)).
+
+Where no context gives a type argument of `None`, `Ok(1)`, `Err("m")` or `[]`, it comes from another value of the same
+`if`, `match` or array literal, or from a later assignment to the binding: `let mut o = None; o = Some(1);` gives `o` the
+type `Option<i64>`. When none of these gives it, as for `let o = None;` alone, the source MUST be refused at check time
+with [`E2003`](./errors.md#e2003-cannot-infer-type).
 
 Inference relies on unification with occurs checks. Implementations SHOULD emit informative error
 messages when inference requires additional annotations.

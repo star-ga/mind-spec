@@ -375,6 +375,32 @@ code, and a check that reads the table is later work.
 | [`slice_param_accept_write`](./slice_param_accept_write.yaml) | accept, returns 44 | [Slice call implementation boundary](../../../spec/v1.0/types.md#slice-call-implementation-boundary): the parameter needs no `let mut`, the container does |
 | [`slice_param_reject_container_without_mut`](./slice_param_reject_container_without_mut.yaml) | reject, `E2402` | [Slice call implementation boundary](../../../spec/v1.0/types.md#slice-call-implementation-boundary): the root of the argument is not mutable |
 | [`slice_param_reject_read_only_write`](./slice_param_reject_read_only_write.yaml) | reject, `E2033` | [Slice call implementation boundary](../../../spec/v1.0/types.md#slice-call-implementation-boundary): the slice is read-only |
+| [`call_reject_struct_name`](./call_reject_struct_name.yaml) | reject, `E2409` | [Field access and method calls](../../../spec/v1.0/language.md#field-access-and-method-calls): the name of a struct is not callable |
+| [`diverge_accept_block_return`](./diverge_accept_block_return.yaml) | accept, returns 3 | [Bindings and assignment](../../../spec/v1.0/language.md#bindings-and-assignment): a block that ends in one of these forms diverges |
+| [`diverge_reject_block_value_dropped`](./diverge_reject_block_value_dropped.yaml) | reject, `E2001` | [Bindings and assignment](../../../spec/v1.0/language.md#bindings-and-assignment): the value is discarded, so the block has the type `unit` |
+| [`missing_value_reject_body`](./missing_value_reject_body.yaml) | reject, `E2001` at 1:15 | [Bindings and assignment](../../../spec/v1.0/language.md#bindings-and-assignment): at the block that ends with no value, at its `{` |
+| [`missing_value_reject_branch`](./missing_value_reject_branch.yaml) | reject, `E2001` at 4:12 | [Bindings and assignment](../../../spec/v1.0/language.md#bindings-and-assignment): the branch at the end of the body, at its `{` |
+| [`loop_body_accept_unit`](./loop_body_accept_unit.yaml) | accept, returns 3 | [Loops](../../../spec/v1.0/language.md#loops): the accept side of the two rows below |
+| [`loop_body_reject_value_for`](./loop_body_reject_value_for.yaml) | reject, `E2001` | [Loops](../../../spec/v1.0/language.md#loops): as above |
+| [`loop_body_reject_value_while`](./loop_body_reject_value_while.yaml) | reject, `E2001` | [Loops](../../../spec/v1.0/language.md#loops): the body has the type `unit` |
+| [`for_accept_one_element`](./for_accept_one_element.yaml) | accept, returns 5 | [Loops](../../../spec/v1.0/language.md#loops): the accept side of the two rows below |
+| [`for_reject_number`](./for_reject_number.yaml) | reject, `E2001` | [Loops](../../../spec/v1.0/language.md#loops): a number is not what a loop runs over |
+| [`for_reject_option`](./for_reject_option.yaml) | reject, `E2001` | [Loops](../../../spec/v1.0/language.md#loops): an `Option` is not what a loop runs over |
+| [`enum_reject_holds_itself`](./enum_reject_holds_itself.yaml) | reject, `E2407` | [Type formation](../../../spec/v1.0/types.md#type-formation): a type that holds itself has no size |
+| [`struct_ring_reject_place`](./struct_ring_reject_place.yaml) | reject, `E2407` at 3:15 | [E2407](../../../spec/v1.0/errors.md#e2407-struct-with-no-layout): `C` holds the ring and is not in it; `A` is its first struct |
+| [`items_accept_any_order`](./items_accept_any_order.yaml) | accept, returns 6 | [Module level](../../../spec/v1.0/language.md#module-level): the order of the items has no meaning |
+| [`items_reject_argument_before_declaration`](./items_reject_argument_before_declaration.yaml) | reject, `E2001` | [Module level](../../../spec/v1.0/language.md#module-level): as above: the signature holds in the whole module |
+| [`open_type_accept_later_assignment`](./open_type_accept_later_assignment.yaml) | accept, returns 1 | [Type inference](../../../spec/v1.0/types.md#type-inference): the missing part comes from a later assignment |
+| [`open_type_accept_other_branch`](./open_type_accept_other_branch.yaml) | accept, returns 7 | [Type inference](../../../spec/v1.0/types.md#type-inference): the missing part comes from another branch |
+| [`open_type_reject_nothing_gives_it`](./open_type_reject_nothing_gives_it.yaml) | reject, `E2003` | [Type inference](../../../spec/v1.0/types.md#type-inference): nothing in the body gives the missing part |
+| [`tensor_accept_copy`](./tensor_accept_copy.yaml) | accept, returns 19 | [Indexing a tensor](../../../spec/v1.0/shapes.md#indexing-a-tensor): a tensor is a value |
+| [`tensor_accept_element_write`](./tensor_accept_element_write.yaml) | accept, returns 92 | [Indexing a tensor](../../../spec/v1.0/shapes.md#indexing-a-tensor): an index with one item for each axis is a place |
+| [`tensor_reject_write_without_mut`](./tensor_reject_write_without_mut.yaml) | reject, `E2402` | [Indexing a tensor](../../../spec/v1.0/shapes.md#indexing-a-tensor): as above: the root of the place is not mutable |
+| [`tuple_accept_copy`](./tuple_accept_copy.yaml) | accept, returns 19 | [Record identity and fixed-array values](../../../spec/v1.0/types.md#record-identity-and-fixed-array-values): a tuple is a value container |
+| [`tuple_accept_record_element`](./tuple_accept_record_element.yaml) | accept, returns 35 | [Record identity and fixed-array values](../../../spec/v1.0/types.md#record-identity-and-fixed-array-values): a record that is an element stays the same record |
+| [`tuple_reject_write_without_mut`](./tuple_reject_write_without_mut.yaml) | reject, `E2402` | [Bindings and assignment](../../../spec/v1.0/language.md#bindings-and-assignment): the root of the place `b.0` is not mutable |
+| [`vec_index_accept_one_item`](./vec_index_accept_one_item.yaml) | accept, returns 2 | [Indexing a tensor](../../../spec/v1.0/shapes.md#indexing-a-tensor): the accept side of the row below |
+| [`vec_index_reject_two_items`](./vec_index_reject_two_items.yaml) | reject, `E3014` | [Indexing a tensor](../../../spec/v1.0/shapes.md#indexing-a-tensor): an index of a `Vec` holds one item |
 
 ## Rows of the grammar decisions
 
