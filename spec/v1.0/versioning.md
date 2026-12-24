@@ -239,13 +239,14 @@ Implementations MUST provide version information:
 - **Implementation version**: Compiler/runtime own version number
 - **Supported features**: List of optional features (GPU profile, etc.)
 
-Example (the output of the reference compiler `mindc` v0.10.4 built with the `autodiff` and
-`mlir-lowering` features; it lists only the components compiled into the binary, and it has no line for the specification version):
+Example (the output of the reference compiler `mindc` v0.10.6, the release binary for x86-64 Linux; the second line
+lists the features compiled into the binary, and there is no line for the specification version):
 
 ```console
 $ mindc --version
-mind 0.10.4
-core-ir=1.0  core-autodiff=1.0  mlir-lowering=0.1
+mind 0.10.6 (88efbbd8ecd9feabdbeadc3b116b109280e32766)
+config: profile=release features=autodiff,cross-module-imports,default,evidence-mldsa,evidence-slhdsa,fips204,mlir-build,mlir-lowering,mlir-subprocess,sha2,std-surface,which target=x86_64-unknown-linux-gnu
+digest: sha256:3be1a2f1aa5b46c6543cf35340423147c83d8f9f02d3ecfbc6868a69ad7e05ba
 ```
 
 (A GPU-profile implementation would additionally list the GPU profile and its backend
