@@ -1,0 +1,23 @@
+# MIND Conformance Test: a number in a place that expects a struct is refused with E2026
+# Specification reference: spec/v1.0/types.md#struct-literal-bindings
+# Category: syntax
+# Profile: cpu
+
+description: "a number in a place that expects a struct is refused with E2026"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    struct P { x: i64, }
+
+    fn main() -> i64 {
+        let p: P = 5;
+        return p.x;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2026
+    location: "not fixed by the text"

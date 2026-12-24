@@ -1,0 +1,24 @@
+# MIND Conformance Test: an f32 value is cast to f64
+# Specification reference: spec/v1.0/types.md#implicit-change-of-a-number-type
+# Category: syntax
+# Profile: cpu
+
+description: "an f32 value is cast to f64"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let x: f32 = 1.5;
+        let d: f64 = x as f64;
+        return (d * 2.0) as i64;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 3

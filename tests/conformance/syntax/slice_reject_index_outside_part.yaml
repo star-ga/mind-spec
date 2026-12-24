@@ -1,0 +1,22 @@
+# MIND Conformance Test: the literal index 3 on a slice of three elements is refused with E3011
+# Specification reference: spec/v1.0/ir.md#index-bounds
+# Category: syntax
+# Profile: cpu
+
+description: "the literal index 3 on a slice of three elements is refused with E3011"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let a = [10, 21, 32, 43, 54];
+        let b = a[1:4];
+        return b[3];
+    }
+
+expected:
+  status: error
+  error:
+    code: E3011
+    location: "not fixed by the text"

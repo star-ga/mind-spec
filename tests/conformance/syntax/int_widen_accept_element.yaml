@@ -1,0 +1,25 @@
+# MIND Conformance Test: an i32 is widened to i64 as an element of a tuple and of an array
+# Specification reference: spec/v1.0/types.md#implicit-change-of-a-number-type
+# Category: syntax
+# Profile: cpu
+
+description: "an i32 is widened to i64 as an element of a tuple and of an array"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let k: i32 = -5;
+        let t: (i64, i64) = (k, 2);
+        let a: [i64; 2] = [k, 7];
+        return t.0 * t.1 + a[0] * a[1] + 50;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 5

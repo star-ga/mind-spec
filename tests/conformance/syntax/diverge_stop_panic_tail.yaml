@@ -1,0 +1,17 @@
+# MIND Conformance Test: the entry function ends in a call of panic
+# Specification reference: spec/v1.0/language.md#bindings-and-assignment
+# Category: syntax
+# Profile: cpu
+
+description: "the entry function ends in a call of panic"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 { panic("end") }
+
+expected:
+  status: stop
+  stop:
+    exit_status: 77

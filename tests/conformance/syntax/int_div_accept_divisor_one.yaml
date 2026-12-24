@@ -1,0 +1,27 @@
+# MIND Conformance Test: the same division with the divisor 1 gives a value
+# Specification reference: spec/v1.0/language.md#integer-division-and-remainder
+# Category: syntax
+# Profile: cpu
+
+description: "the same division with the divisor 1 gives a value"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(a: i64, b: i64) -> i64 {
+        return a / b;
+    }
+
+    fn main() -> i64 {
+        let q = f(5, 1);
+        return 3;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 3

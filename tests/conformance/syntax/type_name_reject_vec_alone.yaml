@@ -1,0 +1,21 @@
+# MIND Conformance Test: Vec with no type argument is refused with E2002
+# Specification reference: spec/v1.0/types.md#type-formation
+# Category: syntax
+# Profile: cpu
+
+description: "Vec with no type argument is refused with E2002"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let v: Vec = [1, 2];
+        return v[1];
+    }
+
+expected:
+  status: error
+  error:
+    code: E2002
+    location: "not fixed by the text"

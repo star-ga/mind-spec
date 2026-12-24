@@ -1,0 +1,24 @@
+# MIND Conformance Test: a reshape with one marker
+# Specification reference: spec/v1.0/ir.md#shape-manipulation
+# Category: syntax
+# Profile: cpu
+
+description: "a reshape with one marker"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let a = tensor([[1, 2, 3], [4, 5, 6]]);
+        let k = reshape(a, [-1, 2]);
+        return k[2, 1];
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 6

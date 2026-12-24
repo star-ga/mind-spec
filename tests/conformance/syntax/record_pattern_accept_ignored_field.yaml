@@ -1,0 +1,25 @@
+# MIND Conformance Test: a record pattern names a field that it does not read with _
+# Specification reference: spec/v1.0/language.md#patterns-and-match
+# Category: syntax
+# Profile: cpu
+
+description: "a record pattern names a field that it does not read with _"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    struct P { x: i64, y: i64, }
+
+    fn main() -> i64 {
+        let P { x, y: _ } = P { x: 5, y: 2 };
+        return x;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 5

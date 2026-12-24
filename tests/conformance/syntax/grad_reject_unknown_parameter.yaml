@@ -1,0 +1,24 @@
+# MIND Conformance Test: a grad attribute with a name that is no parameter is refused with E2502
+# Specification reference: spec/v1.0/autodiff.md#source-form-the-gradient-attribute
+# Category: syntax
+# Profile: cpu
+
+description: "a grad attribute with a name that is no parameter is refused with E2502"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    #[grad(g, y)] fn f(x: f64) -> f64 {
+        return x * x;
+    }
+
+    fn main() -> i64 {
+        return 1;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2502
+    location: "not fixed by the text"

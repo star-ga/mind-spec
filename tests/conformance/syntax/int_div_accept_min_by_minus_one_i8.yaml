@@ -1,0 +1,26 @@
+# MIND Conformance Test: the smallest i8 divided by -1 is the smallest i8
+# Specification reference: spec/v1.0/language.md#integer-division-and-remainder
+# Category: syntax
+# Profile: cpu
+
+description: "the smallest i8 divided by -1 is the smallest i8"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(a: i8, b: i8) -> i64 {
+        return ((a / b) / 10) as i64;
+    }
+
+    fn main() -> i64 {
+        return f(-128, -1) + 50;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 38

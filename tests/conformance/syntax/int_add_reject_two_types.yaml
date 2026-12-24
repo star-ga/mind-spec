@@ -1,0 +1,25 @@
+# MIND Conformance Test: a u8 and an i64 operand of + are refused with E2004
+# Specification reference: spec/v1.0/language.md#integer-division-and-remainder
+# Category: syntax
+# Profile: cpu
+
+description: "a u8 and an i64 operand of + are refused with E2004"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(a: u8, b: i64) -> i64 {
+        let c = a + b;
+        return 1;
+    }
+
+    fn main() -> i64 {
+        return f(1, 1);
+    }
+
+expected:
+  status: error
+  error:
+    code: E2004
+    location: "not fixed by the text"

@@ -1,0 +1,28 @@
+# MIND Conformance Test: a write through a parameter of the type &[i64] is refused with E2033
+# Specification reference: spec/v1.0/types.md#slice-call-implementation-boundary
+# Category: syntax
+# Profile: cpu
+
+description: "a write through a parameter of the type &[i64] is refused with E2033"
+category: syntax
+profile: cpu
+
+extension: slices
+
+input:
+  source: |
+    fn f(xs: &[i64]) -> i64 {
+        xs[0] = 4;
+        return xs[0];
+    }
+
+    fn main() -> i64 {
+        let v: Vec<i64> = [1, 2];
+        return f(v);
+    }
+
+expected:
+  status: error
+  error:
+    code: E2033
+    location: "not fixed by the text"

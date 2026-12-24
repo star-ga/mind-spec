@@ -1,0 +1,25 @@
+# MIND Conformance Test: a struct value in a place that expects the struct
+# Specification reference: spec/v1.0/types.md#struct-literal-bindings
+# Category: syntax
+# Profile: cpu
+
+description: "a struct value in a place that expects the struct"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    struct P { x: i64, }
+
+    fn main() -> i64 {
+        let p: P = P { x: 5 };
+        return p.x;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 5

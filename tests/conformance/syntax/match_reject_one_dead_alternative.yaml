@@ -1,0 +1,25 @@
+# MIND Conformance Test: an alternative that no value can reach is refused with E2312
+# Specification reference: spec/v1.0/language.md#patterns-and-match
+# Category: syntax
+# Profile: cpu
+
+description: "an alternative that no value can reach is refused with E2312"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let n = 3;
+        return match n {
+            1 => 1,
+            1 | 3 => 2,
+            _ => 4,
+        };
+    }
+
+expected:
+  status: error
+  error:
+    code: E2312
+    location: "not fixed by the text"

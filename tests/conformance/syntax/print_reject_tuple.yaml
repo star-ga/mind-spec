@@ -1,0 +1,22 @@
+# MIND Conformance Test: print of a tuple is refused with E2001
+# Specification reference: spec/v1.0/errors.md#e2006-trait-bound-not-satisfied
+# Category: syntax
+# Profile: cpu
+
+description: "print of a tuple is refused with E2001"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let t = (1, 2);
+        print(t);
+        return 1;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2001
+    location: "not fixed by the text"

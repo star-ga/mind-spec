@@ -1,0 +1,28 @@
+# MIND Conformance Test: the variable of a counting loop has the type of the bounds
+# Specification reference: spec/v1.0/language.md#loops
+# Category: syntax
+# Profile: cpu
+
+description: "the variable of a counting loop has the type of the bounds"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let a: u8 = 199;
+        let b: u8 = 200;
+        let mut s: i64 = 0;
+        for i in a..b {
+            s = ((i + i) / 3) as i64;
+        }
+        return s;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 47

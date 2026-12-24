@@ -1,0 +1,29 @@
+# MIND Conformance Test: a call of panic fits the result type of the function
+# Specification reference: spec/v1.0/language.md#bindings-and-assignment
+# Category: syntax
+# Profile: cpu
+
+description: "a call of panic fits the result type of the function"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(n: i64) -> i64 {
+        if n > 0 {
+            return n;
+        }
+        panic("not positive")
+    }
+
+    fn main() -> i64 {
+        return f(3);
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 3

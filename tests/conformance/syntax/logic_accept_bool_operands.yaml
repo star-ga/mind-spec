@@ -1,0 +1,22 @@
+# MIND Conformance Test: && on two bool values
+# Specification reference: spec/v1.0/language.md#operand-and-condition-types
+# Category: syntax
+# Profile: cpu
+
+description: "&& on two bool values"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        return if false && true { 1 } else { 2 };
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 2

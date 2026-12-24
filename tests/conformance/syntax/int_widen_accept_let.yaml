@@ -1,0 +1,28 @@
+# MIND Conformance Test: an i16 is widened to i32 and an i32 to i64 with no cast
+# Specification reference: spec/v1.0/types.md#implicit-change-of-a-number-type
+# Category: syntax
+# Profile: cpu
+
+description: "an i16 is widened to i32 and an i32 to i64 with no cast"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(a: i16) -> i64 {
+        let b: i32 = a;
+        let c: i64 = b;
+        return c / 100;
+    }
+
+    fn main() -> i64 {
+        return f(-3000) + 40;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 10

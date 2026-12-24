@@ -1,0 +1,25 @@
+# MIND Conformance Test: the first field written makes the stop, and the second field does not run
+# Specification reference: spec/v1.0/language.md#record-literals
+# Category: syntax
+# Profile: cpu
+
+description: "the first field written makes the stop, and the second field does not run"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    struct R { a: i64, b: i64, }
+
+    fn main() -> i64 {
+        let z = 0;
+        let i = 5;
+        let xs = [1, 2];
+        let r = R { b: 1 / z, a: xs[i] };
+        return r.a;
+    }
+
+expected:
+  status: stop
+  stop:
+    exit_status: 79

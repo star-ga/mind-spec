@@ -1,0 +1,27 @@
+# MIND Conformance Test: the u8 variable of a counting loop beside an i64 operand is refused with E2004
+# Specification reference: spec/v1.0/language.md#loops
+# Category: syntax
+# Profile: cpu
+
+description: "the u8 variable of a counting loop beside an i64 operand is refused with E2004"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let a: u8 = 1;
+        let b: u8 = 3;
+        let n: i64 = 5;
+        let mut s: i64 = 0;
+        for i in a..b {
+            s = n + i;
+        }
+        return s;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2004
+    location: "not fixed by the text"

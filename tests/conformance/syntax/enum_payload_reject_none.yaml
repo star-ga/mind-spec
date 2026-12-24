@@ -1,0 +1,23 @@
+# MIND Conformance Test: a variant with a payload written as a value with no list is refused with E2007
+# Specification reference: spec/v1.0/language.md#module-level
+# Category: syntax
+# Profile: cpu
+
+description: "a variant with a payload written as a value with no list is refused with E2007"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    enum Shape { Circle(i64), Square(i64), Pair(i64, i64), }
+
+    fn main() -> i64 {
+        let s = Shape::Circle;
+        return 1;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2007
+    location: "not fixed by the text"

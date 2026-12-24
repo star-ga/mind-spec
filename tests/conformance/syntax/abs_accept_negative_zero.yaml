@@ -1,0 +1,26 @@
+# MIND Conformance Test: abs of -0.0 is 0.0
+# Specification reference: spec/v1.0/stdlib.md#basic-arithmetic
+# Category: syntax
+# Profile: cpu
+
+description: "abs of -0.0 is 0.0"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(x: f64) -> i64 {
+        return if 1.0 / abs(x) > 0.0 { 1 } else { 2 };
+    }
+
+    fn main() -> i64 {
+        return f(-0.0);
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 1

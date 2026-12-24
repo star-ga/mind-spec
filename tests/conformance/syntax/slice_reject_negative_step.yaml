@@ -1,0 +1,22 @@
+# MIND Conformance Test: a slice with a negative step is refused with E3017
+# Specification reference: spec/v1.0/shapes.md#indexing-a-tensor
+# Category: syntax
+# Profile: cpu
+
+description: "a slice with a negative step is refused with E3017"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let v = tensor([1, 2, 3]);
+        let k = v[0:3:-1];
+        return k[0];
+    }
+
+expected:
+  status: error
+  error:
+    code: E3017
+    location: "not fixed by the text"

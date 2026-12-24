@@ -1,0 +1,27 @@
+# MIND Conformance Test: the sum of two u8 values wraps before it is widened
+# Specification reference: spec/v1.0/types.md#implicit-change-of-a-number-type
+# Category: syntax
+# Profile: cpu
+
+description: "the sum of two u8 values wraps before it is widened"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(a: u8, b: u8) -> i64 {
+        let x: i64 = a + b;
+        return x / 4;
+    }
+
+    fn main() -> i64 {
+        return f(200, 100);
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 11

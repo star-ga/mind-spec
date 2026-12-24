@@ -1,0 +1,21 @@
+# MIND Conformance Test: < on two tuples is refused with E2005
+# Specification reference: spec/v1.0/language.md#operand-and-condition-types
+# Category: syntax
+# Profile: cpu
+
+description: "< on two tuples is refused with E2005"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let k = (1, 2) < (1, 3);
+        return 0;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2005
+    location: "not fixed by the text"

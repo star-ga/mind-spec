@@ -1,0 +1,25 @@
+# MIND Conformance Test: a tensor with a NaN element is not equal to its copy
+# Specification reference: spec/v1.0/shapes.md#comparison-of-tensors
+# Category: syntax
+# Profile: cpu
+
+description: "a tensor with a NaN element is not equal to its copy"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let z = 0.0;
+        let a = tensor([1.0, z / z]);
+        let b = a;
+        return if a == b { 5 } else { 6 };
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 6

@@ -1,0 +1,28 @@
+# MIND Conformance Test: a match whose only arm for a variant has a guard is refused with E2311
+# Specification reference: spec/v1.0/language.md#patterns-and-match
+# Category: syntax
+# Profile: cpu
+
+description: "a match whose only arm for a variant has a guard is refused with E2311"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    enum Color { Red, Green, Blue, }
+
+    fn main() -> i64 {
+        let c = Color::Red;
+        let k = 1;
+        return match c {
+            Color::Red if k > 0 => 1,
+            Color::Green => 2,
+            Color::Blue => 3,
+        };
+    }
+
+expected:
+  status: error
+  error:
+    code: E2311
+    location: "not fixed by the text"

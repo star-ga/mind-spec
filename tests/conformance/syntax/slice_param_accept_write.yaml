@@ -1,0 +1,31 @@
+# MIND Conformance Test: a write through a parameter of the type &mut [i64]
+# Specification reference: spec/v1.0/types.md#slice-call-implementation-boundary
+# Category: syntax
+# Profile: cpu
+
+description: "a write through a parameter of the type &mut [i64]"
+category: syntax
+profile: cpu
+
+extension: slices
+
+input:
+  source: |
+    fn f(xs: &mut [i64]) -> i64 {
+        xs[0] = 4;
+        return xs[0];
+    }
+
+    fn main() -> i64 {
+        let mut v: Vec<i64> = [1, 2];
+        let a = f(v);
+        return a * 10 + v[0];
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 44

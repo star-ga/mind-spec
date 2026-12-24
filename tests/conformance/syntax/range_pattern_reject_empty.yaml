@@ -1,0 +1,24 @@
+# MIND Conformance Test: a range pattern whose end is below its start is refused with E2312
+# Specification reference: spec/v1.0/language.md#patterns-and-match
+# Category: syntax
+# Profile: cpu
+
+description: "a range pattern whose end is below its start is refused with E2312"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let n = 5;
+        return match n {
+            9..=1 => 1,
+            _ => 2,
+        };
+    }
+
+expected:
+  status: error
+  error:
+    code: E2312
+    location: "not fixed by the text"

@@ -1,0 +1,24 @@
+# MIND Conformance Test: == on two values of an enum with a payload is refused with E2005
+# Specification reference: spec/v1.0/language.md#operand-and-condition-types
+# Category: syntax
+# Profile: cpu
+
+description: "== on two values of an enum with a payload is refused with E2005"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    enum Shape { Circle(i64), Dot, }
+
+    fn main() -> i64 {
+        let a = Shape::Dot;
+        let b = Shape::Dot;
+        return if a == b { 1 } else { 2 };
+    }
+
+expected:
+  status: error
+  error:
+    code: E2005
+    location: "not fixed by the text"

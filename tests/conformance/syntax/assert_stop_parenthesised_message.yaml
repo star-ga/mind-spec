@@ -1,0 +1,20 @@
+# MIND Conformance Test: assert(c, "m"); with a false condition ends the program with the exit status 77
+# Specification reference: spec/v1.0/language.md#statement-separators
+# Category: syntax
+# Profile: cpu
+
+description: "assert(c, \"m\"); with a false condition ends the program with the exit status 77"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        assert(1 > 2, "m");
+        return 8;
+    }
+
+expected:
+  status: stop
+  stop:
+    exit_status: 77

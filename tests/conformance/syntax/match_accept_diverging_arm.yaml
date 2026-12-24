@@ -1,0 +1,27 @@
+# MIND Conformance Test: an arm that returns fits the type of the other arm
+# Specification reference: spec/v1.0/language.md#patterns-and-match
+# Category: syntax
+# Profile: cpu
+
+description: "an arm that returns fits the type of the other arm"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let x = 1;
+        let y = match x {
+            0 => 1,
+            _ => return 9,
+        };
+        return y;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 9

@@ -1,0 +1,24 @@
+# MIND Conformance Test: an integer literal is stored in a u8 element
+# Specification reference: spec/v1.0/language.md#bindings-and-assignment
+# Category: syntax
+# Profile: cpu
+
+description: "an integer literal is stored in a u8 element"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let mut a: [u8; 2] = [1, 2];
+        a[0] = 7;
+        return a[0] as i64;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 7

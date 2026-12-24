@@ -1,0 +1,22 @@
+# MIND Conformance Test: a floating-point literal beside an integer value is refused with E2001
+# Specification reference: spec/v1.0/types.md#type-of-a-literal
+# Category: syntax
+# Profile: cpu
+
+description: "a floating-point literal beside an integer value is refused with E2001"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let n = 5;
+        let k = n + 1.0;
+        return k;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2001
+    location: "not fixed by the text"

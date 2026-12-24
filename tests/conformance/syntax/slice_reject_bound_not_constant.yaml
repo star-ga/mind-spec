@@ -1,0 +1,23 @@
+# MIND Conformance Test: a slice bound that is a variable is refused with E3018
+# Specification reference: spec/v1.0/shapes.md#indexing-a-tensor
+# Category: syntax
+# Profile: cpu
+
+description: "a slice bound that is a variable is refused with E3018"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let v = tensor([1, 2, 3]);
+        let i = 2;
+        let k = v[0:i];
+        return k[0];
+    }
+
+expected:
+  status: error
+  error:
+    code: E3018
+    location: "not fixed by the text"

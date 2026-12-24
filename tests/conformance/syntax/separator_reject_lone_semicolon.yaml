@@ -1,0 +1,25 @@
+# MIND Conformance Test: a lone ; in a block is refused with E1101
+# Specification reference: spec/v1.0/language.md#statement-separators
+# Category: syntax
+# Profile: cpu
+
+description: "a lone ; in a block is refused with E1101"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let x = 5;
+        ;
+        return x;
+    }
+
+expected:
+  status: error
+  error:
+    code: E1101
+    location:
+      line: 3
+      column: 5
+    count: 1

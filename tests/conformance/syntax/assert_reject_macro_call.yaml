@@ -1,0 +1,31 @@
+# MIND Conformance Test: assert!(c); is refused with E1105 at the word assert
+# Specification reference: spec/v1.0/language.md#statement-separators
+# Category: syntax
+# Profile: cpu
+
+description: "assert!(c); is refused with E1105 at the word assert"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        assert!(true);
+        return 0;
+    }
+
+expected:
+  status: error
+  error:
+    code: E1105
+    location:
+      line: 2
+      column: 5
+    count: 1
+  fix:
+    class: EXACT
+    source: |
+      fn main() -> i64 {
+          assert true;
+          return 0;
+      }

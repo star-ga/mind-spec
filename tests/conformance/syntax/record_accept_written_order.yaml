@@ -1,0 +1,34 @@
+# MIND Conformance Test: the fields of a record literal run in the order in which they are written
+# Specification reference: spec/v1.0/language.md#record-literals
+# Category: syntax
+# Profile: cpu
+
+description: "the fields of a record literal run in the order in which they are written"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    struct C { n: i64, }
+
+    struct R { a: i64, b: i64, }
+
+    fn t(c: C, k: i64) -> i64 {
+        let mut d = c;
+        d.n = d.n * 10 + k;
+        return k;
+    }
+
+    fn main() -> i64 {
+        let c = C { n: 0 };
+        let r = R { b: t(c, 1), a: t(c, 2) };
+        return c.n + r.a;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 14

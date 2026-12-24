@@ -1,0 +1,25 @@
+# MIND Conformance Test: xs.len() is the number of elements, also after a push
+# Specification reference: spec/v1.0/memory.md#records-and-containers
+# Category: syntax
+# Profile: cpu
+
+description: "xs.len() is the number of elements, also after a push"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let mut v: Vec<i64> = [1];
+        v.push(2);
+        v.push(3);
+        return v.len();
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 3

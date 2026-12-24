@@ -1,0 +1,21 @@
+# MIND Conformance Test: an integer value compared with a floating-point literal is refused with E2001
+# Specification reference: spec/v1.0/language.md#operand-and-condition-types
+# Category: syntax
+# Profile: cpu
+
+description: "an integer value compared with a floating-point literal is refused with E2001"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let n = 1;
+        return if n == 1.0 { 1 } else { 2 };
+    }
+
+expected:
+  status: error
+  error:
+    code: E2001
+    location: "not fixed by the text"

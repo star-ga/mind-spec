@@ -1,0 +1,25 @@
+# MIND Conformance Test: matmul of two tensors of one dtype
+# Specification reference: spec/v1.0/shapes.md#matrix-multiplication
+# Category: syntax
+# Profile: cpu
+
+description: "matmul of two tensors of one dtype"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let a = tensor([[1, 2]]);
+        let b = tensor([[3], [4]]);
+        let k = matmul(a, b);
+        return k[0, 0];
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 11

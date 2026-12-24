@@ -1,0 +1,28 @@
+# MIND Conformance Test: two Option values compare by the variant and the payload
+# Specification reference: spec/v1.0/language.md#operand-and-condition-types
+# Category: syntax
+# Profile: cpu
+
+description: "two Option values compare by the variant and the payload"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let a: Option<i64> = Some(3);
+        let b: Option<i64> = Some(4);
+        let c: Option<i64> = None;
+        let x = if a == b { 1 } else { 2 };
+        let y = if a == c { 10 } else { 20 };
+        let z = if a == Some(3) { 100 } else { 200 };
+        return x + y + z;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 122

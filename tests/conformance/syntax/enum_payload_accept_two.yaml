@@ -1,0 +1,28 @@
+# MIND Conformance Test: a variant with two payload types takes two values
+# Specification reference: spec/v1.0/language.md#module-level
+# Category: syntax
+# Profile: cpu
+
+description: "a variant with two payload types takes two values"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    enum Shape { Circle(i64), Square(i64), Pair(i64, i64), }
+
+    fn main() -> i64 {
+        let s = Shape::Pair(4, 2);
+        return match s {
+            Shape::Pair(a, b) => a * 10 + b,
+            _ => 1,
+        };
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 42

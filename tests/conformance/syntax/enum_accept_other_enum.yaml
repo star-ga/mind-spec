@@ -1,0 +1,30 @@
+# MIND Conformance Test: an enum with another enum as a payload is accepted
+# Specification reference: spec/v1.0/types.md#type-formation
+# Category: syntax
+# Profile: cpu
+
+description: "an enum with another enum as a payload is accepted"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    enum Side { Left, Right, }
+
+    enum Step { Turn(Side), Go(i64), }
+
+    fn main() -> i64 {
+        let s = Step::Turn(Side::Right);
+        return match s {
+            Step::Turn(Side::Right) => 6,
+            _ => 1,
+        };
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 6

@@ -1,0 +1,29 @@
+# MIND Conformance Test: unwrap on Some gives the payload
+# Specification reference: spec/v1.0/stdlib.md#pattern-matching-support
+# Category: syntax
+# Profile: cpu
+
+description: "unwrap on Some gives the payload"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn half(a: i64) -> Option<i64> {
+        if a % 2 == 1 {
+            return None;
+        }
+        return Some(a / 2);
+    }
+
+    fn main() -> i64 {
+        return half(8).unwrap();
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 4

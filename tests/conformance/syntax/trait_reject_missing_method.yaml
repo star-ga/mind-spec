@@ -1,0 +1,28 @@
+# MIND Conformance Test: an impl block that leaves out a method is refused with E2707
+# Specification reference: spec/v1.0/types.md#traits-and-generics
+# Category: syntax
+# Profile: cpu
+
+description: "an impl block that leaves out a method is refused with E2707"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    struct P { x: i64, }
+
+    trait Get {
+        fn get(p: P) -> i64;
+    }
+
+    impl Get for P { }
+
+    fn main() -> i64 {
+        return 0;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2707
+    location: "not fixed by the text"

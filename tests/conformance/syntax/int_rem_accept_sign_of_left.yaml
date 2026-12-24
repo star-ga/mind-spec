@@ -1,0 +1,26 @@
+# MIND Conformance Test: -7 % 2 is -1 and 7 % -2 is 1
+# Specification reference: spec/v1.0/language.md#integer-division-and-remainder
+# Category: syntax
+# Profile: cpu
+
+description: "-7 % 2 is -1 and 7 % -2 is 1"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(a: i64, b: i64) -> i64 {
+        return a % b;
+    }
+
+    fn main() -> i64 {
+        return 20 + f(-7, 2) * 5 + f(7, -2);
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 16

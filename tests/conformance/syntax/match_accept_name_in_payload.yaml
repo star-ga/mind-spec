@@ -1,0 +1,30 @@
+# MIND Conformance Test: a name in a payload binds, also when it is the name of a variant
+# Specification reference: spec/v1.0/language.md#patterns-and-match
+# Category: syntax
+# Profile: cpu
+
+description: "a name in a payload binds, also when it is the name of a variant"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    enum Color { Red, Blue, }
+
+    enum Shape { Circle(i64), Dot, }
+
+    fn main() -> i64 {
+        let s = Shape::Circle(3);
+        return match s {
+            Shape::Circle(Blue) => Blue,
+            _ => 0,
+        };
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 3

@@ -1,0 +1,24 @@
+# MIND Conformance Test: a grad attribute that names an integer parameter is refused with E5005
+# Specification reference: spec/v1.0/autodiff.md#source-form-the-gradient-attribute
+# Category: syntax
+# Profile: cpu
+
+description: "a grad attribute that names an integer parameter is refused with E5005"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    #[grad(g, n)] fn f(x: f64, n: i64) -> f64 {
+        return x;
+    }
+
+    fn main() -> i64 {
+        return 1;
+    }
+
+expected:
+  status: error
+  error:
+    code: E5005
+    location: "not fixed by the text"

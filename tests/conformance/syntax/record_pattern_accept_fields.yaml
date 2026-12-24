@@ -1,0 +1,26 @@
+# MIND Conformance Test: a record pattern binds the fields that it names
+# Specification reference: spec/v1.0/language.md#patterns-and-match
+# Category: syntax
+# Profile: cpu
+
+description: "a record pattern binds the fields that it names"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    struct Pt { x: i64, y: i64, }
+
+    fn main() -> i64 {
+        let p = Pt { x: 1, y: 2 };
+        let Pt { x, y } = p;
+        return x * 10 + y;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 12

@@ -1,0 +1,27 @@
+# MIND Conformance Test: the outer binding is visible again after the block of the inner one
+# Specification reference: spec/v1.0/language.md#bindings-and-assignment
+# Category: syntax
+# Profile: cpu
+
+description: "the outer binding is visible again after the block of the inner one"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let c = true;
+        let x: u8 = 200;
+        if c {
+            let x: i64 = 7;
+        }
+        return ((x + x) / 3) as i64;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 48

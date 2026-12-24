@@ -1,0 +1,21 @@
+# MIND Conformance Test: a ragged tensor literal is refused with E3010
+# Specification reference: spec/v1.0/shapes.md#tensor-literals
+# Category: syntax
+# Profile: cpu
+
+description: "a ragged tensor literal is refused with E3010"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let t: Tensor<i64, [2, 2]> = [[1, 2], [3]];
+        return 1;
+    }
+
+expected:
+  status: error
+  error:
+    code: E3010
+    location: "not fixed by the text"

@@ -32,7 +32,10 @@ A row exists only where a normative sentence decides the result.
   for each top-level item" holds one fault in each of several items, and gives the first diagnostic and the count.
 
 No row's verdict depends on a form that is marked NOT IN CORE v1, an extension or an open form: an
-implementation MAY accept or refuse those.
+implementation MAY accept or refuse those. The one exception is a row with the field `extension`: it
+holds only for an implementation that provides the extension that the field names (`slices`), and a Core v1
+implementation without it skips the row. A row with the status `stop` states the exit status of the
+[defined stop](../../../spec/v1.0/memory.md#the-defined-stop).
 
 **Position and count.** A reject row whose code is a lexical or a syntax code (E1xxx) carries the position of its
 diagnostic (`location`, line and column): the first token that cannot continue, or the point that the entry of the
@@ -199,6 +202,179 @@ code, and a check that reads the table is later work.
 | [`set_reject_root_not_mut`](./set_reject_root_not_mut.yaml) | reject, `E2402` | [Changing a container](../../../spec/v1.0/memory.md#changing-a-container): `xs.set(i, v)` needs a `let mut` root |
 | [`slice_accept_double_colon_step`](./slice_accept_double_colon_step.yaml) | accept | [Tuple index](../../../spec/v1.0/language.md#tuple-index): inside an index bracket the token `::` is read as two `:` |
 | [`slice_reject_three_colons`](./slice_reject_three_colons.yaml) | reject | as above: `a[:::2]` is not derived |
+| [`abs_accept_min_wraps`](./abs_accept_min_wraps.yaml) | accept, returns 1 | [Basic arithmetic](../../../spec/v1.0/stdlib.md#basic-arithmetic): the smallest value wraps to itself |
+| [`abs_accept_negative_zero`](./abs_accept_negative_zero.yaml) | accept, returns 1 | [Basic arithmetic](../../../spec/v1.0/stdlib.md#basic-arithmetic): the quotient is the positive infinity |
+| [`array_accept_length_zero`](./array_accept_length_zero.yaml) | accept, returns 4 | [Fixed-array literal cardinality](../../../spec/v1.0/types.md#fixed-array-literal-cardinality): a length of 0 is valid |
+| [`array_index_accept_last`](./array_index_accept_last.yaml) | accept, returns 4 | [Index bounds](../../../spec/v1.0/ir.md#index-bounds): the control of the row above |
+| [`array_index_stop_outside`](./array_index_stop_outside.yaml) | stop, exit status 77 | [Index bounds](../../../spec/v1.0/ir.md#index-bounds): an index outside its axis makes the defined stop |
+| [`array_plus_reject`](./array_plus_reject.yaml) | reject, `E2005` | [Operand and condition types](../../../spec/v1.0/language.md#operand-and-condition-types): an operand of a fixed array type MUST be refused |
+| [`array_reject_two_element_types`](./array_reject_two_element_types.yaml) | reject, `E2001` | [Fixed-array literal cardinality](../../../spec/v1.0/types.md#fixed-array-literal-cardinality): the elements of an array literal have one type |
+| [`assert_accept_not`](./assert_accept_not.yaml) | accept, returns 34 | [Statement separators](../../../spec/v1.0/language.md#statement-separators): a space stands before the `!` |
+| [`assert_accept_parenthesised_message`](./assert_accept_parenthesised_message.yaml) | accept, returns 8 | [Statement separators](../../../spec/v1.0/language.md#statement-separators): the older spelling of `assert c, "m";` |
+| [`assert_reject_macro_call`](./assert_reject_macro_call.yaml) | reject, `E1105` at 2:5 | [Statement separators](../../../spec/v1.0/language.md#statement-separators): the `!` stands directly after the word |
+| [`assert_reject_parenthesised_number`](./assert_reject_parenthesised_number.yaml) | reject, `E2001` | [Statement separators](../../../spec/v1.0/language.md#statement-separators): any other tuple is not a `bool` |
+| [`assert_stop_parenthesised_message`](./assert_stop_parenthesised_message.yaml) | stop, exit status 77 | [Statement separators](../../../spec/v1.0/language.md#statement-separators): as above: it asserts `c`, not a tuple |
+| [`bool_equal_accept`](./bool_equal_accept.yaml) | accept, returns 6 | [Operand and condition types](../../../spec/v1.0/language.md#operand-and-condition-types): the row of `bool` |
+| [`diverge_accept_panic_tail`](./diverge_accept_panic_tail.yaml) | accept, returns 3 | [Bindings and assignment](../../../spec/v1.0/language.md#bindings-and-assignment): a call of a function whose result type is `!` diverges |
+| [`diverge_reject_other_call_tail`](./diverge_reject_other_call_tail.yaml) | reject, `E2001` | [Bindings and assignment](../../../spec/v1.0/language.md#bindings-and-assignment): the result type of `println` is `unit` |
+| [`diverge_stop_panic_tail`](./diverge_stop_panic_tail.yaml) | stop, exit status 77 | [Bindings and assignment](../../../spec/v1.0/language.md#bindings-and-assignment): as above, and the call runs |
+| [`enum_accept_other_enum`](./enum_accept_other_enum.yaml) | accept, returns 6 | [Type formation](../../../spec/v1.0/types.md#type-formation): only an enum that holds itself is refused |
+| [`enum_payload_accept_two`](./enum_payload_accept_two.yaml) | accept, returns 42 | [Module level](../../../spec/v1.0/language.md#module-level): one value for each payload type |
+| [`enum_payload_reject_extra`](./enum_payload_reject_extra.yaml) | reject, `E2007` | [Module level](../../../spec/v1.0/language.md#module-level): as above |
+| [`enum_payload_reject_missing`](./enum_payload_reject_missing.yaml) | reject, `E2007` | [Module level](../../../spec/v1.0/language.md#module-level): another number of values MUST be refused |
+| [`enum_payload_reject_none`](./enum_payload_reject_none.yaml) | reject, `E2007` | [Module level](../../../spec/v1.0/language.md#module-level): as above |
+| [`equal_reject_literal_of_other_kind`](./equal_reject_literal_of_other_kind.yaml) | reject, `E2001` | [Operand and condition types](../../../spec/v1.0/language.md#operand-and-condition-types): a literal of the wrong kind beside an operand that is not a literal |
+| [`field_reject_unknown`](./field_reject_unknown.yaml) | reject, `E2002` | [Field access and method calls](../../../spec/v1.0/language.md#field-access-and-method-calls): a name that is no field MUST be refused |
+| [`float_widen_accept_cast`](./float_widen_accept_cast.yaml) | accept, returns 3 | [Implicit change of a number type](../../../spec/v1.0/types.md#implicit-change-of-a-number-type): the program writes the cast |
+| [`for_accept_counter_type`](./for_accept_counter_type.yaml) | accept, returns 47 | [Loops](../../../spec/v1.0/language.md#loops): `p` binds a value of the type of the bounds: 199 + 199 is 142 for `u8` |
+| [`for_accept_fixed_array`](./for_accept_fixed_array.yaml) | accept, returns 30 | [Loops](../../../spec/v1.0/language.md#loops): a `for` loop over a fixed array |
+| [`for_bounds_accept_cast`](./for_bounds_accept_cast.yaml) | accept, returns 3 | [Loops](../../../spec/v1.0/language.md#loops): the accept side of the two rows below |
+| [`for_reject_array_element_type`](./for_reject_array_element_type.yaml) | reject, `E2005` | [Loops](../../../spec/v1.0/language.md#loops): the loop binds an element, here a `bool`, and `+` takes numbers |
+| [`for_reject_counter_type`](./for_reject_counter_type.yaml) | reject, `E2004` | [Loops](../../../spec/v1.0/language.md#loops): as above, with the rule of two integer types |
+| [`grad_accept_other_parameter`](./grad_accept_other_parameter.yaml) | accept, returns 5 | [Source form](../../../spec/v1.0/autodiff.md#source-form-the-gradient-attribute): a parameter that the attribute does not name may have any type |
+| [`grad_accept_product`](./grad_accept_product.yaml) | accept, returns 5 | [Source form](../../../spec/v1.0/autodiff.md#source-form-the-gradient-attribute): the accept side of the row below |
+| [`grad_reject_division`](./grad_reject_division.yaml) | reject, `E5001` | [Source form](../../../spec/v1.0/autodiff.md#source-form-the-gradient-attribute): `/` has no derivative rule |
+| [`grad_reject_integer_parameter`](./grad_reject_integer_parameter.yaml) | reject, `E5005` | [Source form](../../../spec/v1.0/autodiff.md#source-form-the-gradient-attribute): the type of a named parameter |
+| [`grad_reject_parameter_twice`](./grad_reject_parameter_twice.yaml) | reject, `E2502` | [Source form](../../../spec/v1.0/autodiff.md#source-form-the-gradient-attribute): each parameter once |
+| [`grad_reject_unknown_parameter`](./grad_reject_unknown_parameter.yaml) | reject, `E2502` | [Source form](../../../spec/v1.0/autodiff.md#source-form-the-gradient-attribute): `y` is no parameter of `f` |
+| [`if_reject_branch_types`](./if_reject_branch_types.yaml) | reject, `E2001` | [Patterns and match](../../../spec/v1.0/language.md#patterns-and-match): as above, for an `if` with `else` |
+| [`int_add_accept_wrap_i32`](./int_add_accept_wrap_i32.yaml) | accept, returns 8 | [Integer division and remainder](../../../spec/v1.0/language.md#integer-division-and-remainder): row 1: the sum has the low 32 bits (-2147483648), and -2147483648 / 1000000000 is -2 |
+| [`int_add_accept_wrap_u32`](./int_add_accept_wrap_u32.yaml) | accept, returns 3 | [Integer division and remainder](../../../spec/v1.0/language.md#integer-division-and-remainder): an operator gives a value of its type inside a larger expression too |
+| [`int_add_reject_two_types`](./int_add_reject_two_types.yaml) | reject, `E2004` | [Integer division and remainder](../../../spec/v1.0/language.md#integer-division-and-remainder): operands of two different integer types MUST be refused, also when one type holds every value of the other |
+| [`int_div_accept_divisor_one`](./int_div_accept_divisor_one.yaml) | accept, returns 3 | [Integer division and remainder](../../../spec/v1.0/language.md#integer-division-and-remainder): the control of the zero divisor |
+| [`int_div_accept_min_by_minus_one`](./int_div_accept_min_by_minus_one.yaml) | accept, returns 41 | [Integer division and remainder](../../../spec/v1.0/language.md#integer-division-and-remainder): row 2: the wrap of row 1, and no stop |
+| [`int_div_accept_min_by_minus_one_i8`](./int_div_accept_min_by_minus_one_i8.yaml) | accept, returns 38 | [Integer division and remainder](../../../spec/v1.0/language.md#integer-division-and-remainder): as above, for `i8` |
+| [`int_div_accept_toward_zero`](./int_div_accept_toward_zero.yaml) | accept, returns 11 | [Integer division and remainder](../../../spec/v1.0/language.md#integer-division-and-remainder): row 2: the quotient is truncated toward zero |
+| [`int_div_stop_zero`](./int_div_stop_zero.yaml) | stop, exit status 79 | [Integer division and remainder](../../../spec/v1.0/language.md#integer-division-and-remainder): zero divisor: the program ends at the operation, also when the quotient is not used |
+| [`int_less_accept_unsigned`](./int_less_accept_unsigned.yaml) | accept, returns 4 | [Integer division and remainder](../../../spec/v1.0/language.md#integer-division-and-remainder): rows 2 and 5: an operand is the number that its unsigned type gives it |
+| [`int_less_reject_two_types`](./int_less_reject_two_types.yaml) | reject, `E2004` | [Integer division and remainder](../../../spec/v1.0/language.md#integer-division-and-remainder): as above, for a comparison |
+| [`int_rem_accept_min_by_minus_one`](./int_rem_accept_min_by_minus_one.yaml) | accept, returns 5 | [Integer division and remainder](../../../spec/v1.0/language.md#integer-division-and-remainder): row 3: the divisor -1 always gives 0 |
+| [`int_rem_accept_sign_of_left`](./int_rem_accept_sign_of_left.yaml) | accept, returns 16 | [Integer division and remainder](../../../spec/v1.0/language.md#integer-division-and-remainder): row 3: a remainder that is not 0 has the sign of the left operand |
+| [`int_rem_stop_zero_u16`](./int_rem_stop_zero_u16.yaml) | stop, exit status 79 | [Integer division and remainder](../../../spec/v1.0/language.md#integer-division-and-remainder): as above, for `%` and an unsigned type |
+| [`int_widen_accept_after_operator`](./int_widen_accept_after_operator.yaml) | accept, returns 11 | [Implicit change of a number type](../../../spec/v1.0/types.md#implicit-change-of-a-number-type): the value is computed before it is widened: 200 + 100 is 44 |
+| [`int_widen_accept_argument_return_field`](./int_widen_accept_argument_return_field.yaml) | accept, returns 26 | [Implicit change of a number type](../../../spec/v1.0/types.md#implicit-change-of-a-number-type): as above, for an argument, a `return` and a field |
+| [`int_widen_accept_assignment`](./int_widen_accept_assignment.yaml) | accept, returns 200 | [Implicit change of a number type](../../../spec/v1.0/types.md#implicit-change-of-a-number-type): the right operand of an assignment is one of the places |
+| [`int_widen_accept_branches`](./int_widen_accept_branches.yaml) | accept, returns 5 | [Implicit change of a number type](../../../spec/v1.0/types.md#implicit-change-of-a-number-type): each branch widens on its own |
+| [`int_widen_accept_element`](./int_widen_accept_element.yaml) | accept, returns 5 | [Implicit change of a number type](../../../spec/v1.0/types.md#implicit-change-of-a-number-type): as above, for an element whose type is given |
+| [`int_widen_accept_let`](./int_widen_accept_let.yaml) | accept, returns 10 | [Implicit change of a number type](../../../spec/v1.0/types.md#implicit-change-of-a-number-type): a place that holds every value accepts it, and the number does not change |
+| [`int_widen_accept_narrower_with_cast`](./int_widen_accept_narrower_with_cast.yaml) | accept, returns 200 | [Implicit change of a number type](../../../spec/v1.0/types.md#implicit-change-of-a-number-type): the program writes the cast |
+| [`int_widen_reject_argument`](./int_widen_reject_argument.yaml) | reject, `E2001` | [Implicit change of a number type](../../../spec/v1.0/types.md#implicit-change-of-a-number-type): as above, for an argument |
+| [`int_widen_reject_assignment`](./int_widen_reject_assignment.yaml) | reject, `E2001` | [Implicit change of a number type](../../../spec/v1.0/types.md#implicit-change-of-a-number-type): `i64` into `u8` can lose a value |
+| [`int_widen_reject_branches`](./int_widen_reject_branches.yaml) | reject, `E2001` | [Implicit change of a number type](../../../spec/v1.0/types.md#implicit-change-of-a-number-type): with no expected type there is no widening |
+| [`int_widen_reject_element`](./int_widen_reject_element.yaml) | reject, `E2001` | [Implicit change of a number type](../../../spec/v1.0/types.md#implicit-change-of-a-number-type): as above, for an element |
+| [`int_widen_reject_field`](./int_widen_reject_field.yaml) | reject, `E2001` | [Implicit change of a number type](../../../spec/v1.0/types.md#implicit-change-of-a-number-type): as above, for a field |
+| [`int_widen_reject_narrower`](./int_widen_reject_narrower.yaml) | reject, `E2001` | [Implicit change of a number type](../../../spec/v1.0/types.md#implicit-change-of-a-number-type): a pair that can lose a value MUST be refused |
+| [`int_widen_reject_return`](./int_widen_reject_return.yaml) | reject, `E2001` | [Implicit change of a number type](../../../spec/v1.0/types.md#implicit-change-of-a-number-type): as above, for a `return` |
+| [`int_widen_reject_sign`](./int_widen_reject_sign.yaml) | reject, `E2001` | [Implicit change of a number type](../../../spec/v1.0/types.md#implicit-change-of-a-number-type): as above: two types of one width |
+| [`int_widen_reject_signed_into_wider_unsigned`](./int_widen_reject_signed_into_wider_unsigned.yaml) | reject, `E2001` | [Implicit change of a number type](../../../spec/v1.0/types.md#implicit-change-of-a-number-type): as above: `u64` does not hold a negative number |
+| [`literal_beside_integer_accept`](./literal_beside_integer_accept.yaml) | accept, returns 6 | [Type of a literal](../../../spec/v1.0/types.md#type-of-a-literal): the accept side of the row below |
+| [`literal_beside_integer_reject_float`](./literal_beside_integer_reject_float.yaml) | reject, `E2001` | [Type of a literal](../../../spec/v1.0/types.md#type-of-a-literal): a literal beside an operand that is not a literal |
+| [`literal_reject_two_kinds`](./literal_reject_two_kinds.yaml) | reject, `E2004` | [Type of a literal](../../../spec/v1.0/types.md#type-of-a-literal): each has its default type |
+| [`literal_type_accept_assignment_and_pattern`](./literal_type_accept_assignment_and_pattern.yaml) | accept, returns 20 | [Type of a literal](../../../spec/v1.0/types.md#type-of-a-literal): the place of an assignment and a literal pattern expect a type |
+| [`literal_type_reject_assignment_out_of_range`](./literal_type_reject_assignment_out_of_range.yaml) | reject, `E2408` | [Type of a literal](../../../spec/v1.0/types.md#type-of-a-literal): as above, with rule 3 |
+| [`literal_type_reject_return_out_of_range`](./literal_type_reject_return_out_of_range.yaml) | reject, `E2408` | [Type of a literal](../../../spec/v1.0/types.md#type-of-a-literal): rule 3, for a `return` |
+| [`logic_accept_bool_operands`](./logic_accept_bool_operands.yaml) | accept, returns 2 | [Operand and condition types](../../../spec/v1.0/language.md#operand-and-condition-types): the accept side of the row below |
+| [`match_accept_diverging_arm`](./match_accept_diverging_arm.yaml) | accept, returns 9 | [Patterns and match](../../../spec/v1.0/language.md#patterns-and-match): an arm that diverges fits every type |
+| [`match_accept_guard_and_cover`](./match_accept_guard_and_cover.yaml) | accept, returns 4 | [Patterns and match](../../../spec/v1.0/language.md#patterns-and-match): the guard is false, and the next arm runs |
+| [`match_accept_name_in_payload`](./match_accept_name_in_payload.yaml) | accept, returns 3 | [Patterns and match](../../../spec/v1.0/language.md#patterns-and-match): the rule for a bare name arm is for a whole arm |
+| [`match_reject_arm_types`](./match_reject_arm_types.yaml) | reject, `E2001` | [Patterns and match](../../../spec/v1.0/language.md#patterns-and-match): the arms of a `match` have one type |
+| [`match_reject_dead_alternatives`](./match_reject_dead_alternatives.yaml) | reject, `E2312` | [Patterns and match](../../../spec/v1.0/language.md#patterns-and-match): no value reaches any alternative |
+| [`match_reject_guard_covers_nothing`](./match_reject_guard_covers_nothing.yaml) | reject, `E2311` | [Patterns and match](../../../spec/v1.0/language.md#patterns-and-match): an arm with a guard covers no value |
+| [`match_reject_variant_of_other_enum`](./match_reject_variant_of_other_enum.yaml) | reject, `E2301` | [Patterns and match](../../../spec/v1.0/language.md#patterns-and-match): a variant of any enum in scope |
+| [`matmul_accept_one_dtype`](./matmul_accept_one_dtype.yaml) | accept, returns 11 | [Matrix multiplication](../../../spec/v1.0/shapes.md#matrix-multiplication): the accept side of the two rows below |
+| [`matmul_reject_two_dtypes`](./matmul_reject_two_dtypes.yaml) | reject, `E2004` | [Matrix multiplication](../../../spec/v1.0/shapes.md#matrix-multiplication): the two inputs have one dtype |
+| [`max_accept_one_type`](./max_accept_one_type.yaml) | accept, returns 4 | [Basic arithmetic](../../../spec/v1.0/stdlib.md#basic-arithmetic): two values of one type |
+| [`max_reject_two_types`](./max_reject_two_types.yaml) | reject, `E2004` | [Basic arithmetic](../../../spec/v1.0/stdlib.md#basic-arithmetic): two types MUST be refused |
+| [`method_call_reject_extra_argument`](./method_call_reject_extra_argument.yaml) | reject, `E2007` | [Field access and method calls](../../../spec/v1.0/language.md#field-access-and-method-calls): the number of arguments of a method |
+| [`method_call_reject_missing_argument`](./method_call_reject_missing_argument.yaml) | reject, `E2007` | [Field access and method calls](../../../spec/v1.0/language.md#field-access-and-method-calls): as above |
+| [`narrow_element_accept_integer`](./narrow_element_accept_integer.yaml) | accept, returns 7 | [Bindings and assignment](../../../spec/v1.0/language.md#bindings-and-assignment): the accept side of the two rows below |
+| [`narrow_element_reject_float`](./narrow_element_reject_float.yaml) | reject, `E2036` | [Bindings and assignment](../../../spec/v1.0/language.md#bindings-and-assignment): an element of the type `u8` |
+| [`narrow_element_reject_string`](./narrow_element_reject_string.yaml) | reject, `E2036` | [Bindings and assignment](../../../spec/v1.0/language.md#bindings-and-assignment): as above |
+| [`option_equal_accept`](./option_equal_accept.yaml) | accept, returns 122 | [Operand and condition types](../../../spec/v1.0/language.md#operand-and-condition-types): as above, for `Option` |
+| [`option_plus_accept_payload`](./option_plus_accept_payload.yaml) | accept, returns 4 | [Operand and condition types](../../../spec/v1.0/language.md#operand-and-condition-types): the accept side of the row above |
+| [`option_plus_reject`](./option_plus_reject.yaml) | reject, `E2005` | [Operand and condition types](../../../spec/v1.0/language.md#operand-and-condition-types): an operand of the type `Option` MUST be refused |
+| [`option_reject_no_type_argument`](./option_reject_no_type_argument.yaml) | reject, `E2002` | [Type formation](../../../spec/v1.0/types.md#type-formation): a generic type always writes all its type arguments |
+| [`option_some_reject_empty`](./option_some_reject_empty.yaml) | reject, `E2007` | [Module level](../../../spec/v1.0/language.md#module-level): as above, for a predeclared variant |
+| [`option_unwrap_accept_some`](./option_unwrap_accept_some.yaml) | accept, returns 4 | [Pattern matching support](../../../spec/v1.0/stdlib.md#pattern-matching-support): the control of the row above |
+| [`option_unwrap_stop_none`](./option_unwrap_stop_none.yaml) | stop, exit status 77 | [Pattern matching support](../../../spec/v1.0/stdlib.md#pattern-matching-support): a panic is the defined stop, also when the value is not used |
+| [`pattern_order_reject_refutable_first`](./pattern_order_reject_refutable_first.yaml) | reject, `E2310` | [Patterns and match](../../../spec/v1.0/language.md#patterns-and-match): the form comes before the types |
+| [`print_accept_element`](./print_accept_element.yaml) | accept, returns 5 | [`io` module](../../../spec/v1.0/stdlib.md#io-module): the accept side of the two rows below |
+| [`range_pattern_accept_constant`](./range_pattern_accept_constant.yaml) | accept, returns 1 | [Patterns and match](../../../spec/v1.0/language.md#patterns-and-match): the accept side of the row below |
+| [`range_pattern_reject_constant_type`](./range_pattern_reject_constant_type.yaml) | reject, `E2001` | [Patterns and match](../../../spec/v1.0/language.md#patterns-and-match): the type of the `const` is the type of the matched value |
+| [`range_pattern_reject_empty`](./range_pattern_reject_empty.yaml) | reject, `E2312` | [Patterns and match](../../../spec/v1.0/language.md#patterns-and-match): it matches no value |
+| [`record_accept_all_fields`](./record_accept_all_fields.yaml) | accept, returns 12 | [Record literals](../../../spec/v1.0/language.md#record-literals): the accept side of the three rows below |
+| [`record_accept_written_order`](./record_accept_written_order.yaml) | accept, returns 14 | [Record literals](../../../spec/v1.0/language.md#record-literals): `b` is written first, so `t(c, 1)` runs first; the order of the declaration gives 23 |
+| [`record_pattern_accept_fields`](./record_pattern_accept_fields.yaml) | accept, returns 12 | [Patterns and match](../../../spec/v1.0/language.md#patterns-and-match): the accept side of the row above |
+| [`record_pattern_accept_ignored_field`](./record_pattern_accept_ignored_field.yaml) | accept, returns 5 | [Patterns and match](../../../spec/v1.0/language.md#patterns-and-match): the accept side of the row below |
+| [`record_pattern_reject_missing_field`](./record_pattern_reject_missing_field.yaml) | reject, `E2001` | [Patterns and match](../../../spec/v1.0/language.md#patterns-and-match): a record pattern names every field |
+| [`record_pattern_reject_unknown_field`](./record_pattern_reject_unknown_field.yaml) | reject, `E2002` | [Patterns and match](../../../spec/v1.0/language.md#patterns-and-match): a name that is no field MUST be refused |
+| [`record_reject_missing_field`](./record_reject_missing_field.yaml) | reject, `E2001` | [Record literals](../../../spec/v1.0/language.md#record-literals): each field is named |
+| [`record_reject_unknown_field`](./record_reject_unknown_field.yaml) | reject, `E2002` | [Record literals](../../../spec/v1.0/language.md#record-literals): a name that is no field MUST be refused |
+| [`record_stop_written_order`](./record_stop_written_order.yaml) | stop, exit status 79 | [Record literals](../../../spec/v1.0/language.md#record-literals): as above: the zero divisor (79) comes before the index outside the array (77) |
+| [`reduction_reject_max_empty_axis`](./reduction_reject_max_empty_axis.yaml) | reject, `E3004` | [Empty axes](../../../spec/v1.0/ir.md#empty-axes): `max` has no value there |
+| [`reshape_accept_one_marker`](./reshape_accept_one_marker.yaml) | accept, returns 6 | [Shape manipulation](../../../spec/v1.0/ir.md#shape-manipulation): the marker is 3 here |
+| [`result_reject_one_type_argument`](./result_reject_one_type_argument.yaml) | reject, `E2002` | [Type formation](../../../spec/v1.0/types.md#type-formation): as above; the accept side is `result_unwrap_stop_err` |
+| [`result_unwrap_stop_err`](./result_unwrap_stop_err.yaml) | stop, exit status 77 | [Pattern matching support](../../../spec/v1.0/stdlib.md#pattern-matching-support): as above, for `Result` |
+| [`scope_accept_outer_after_block`](./scope_accept_outer_after_block.yaml) | accept, returns 48 | [Bindings and assignment](../../../spec/v1.0/language.md#bindings-and-assignment): scope: the outer `x` has its own type and value |
+| [`scope_reject_after_block`](./scope_reject_after_block.yaml) | reject, `E2002` | [Bindings and assignment](../../../spec/v1.0/language.md#bindings-and-assignment): scope: the names of a `let` end at the closing brace of its block |
+| [`separator_accept_no_lone_semicolon`](./separator_accept_no_lone_semicolon.yaml) | accept, returns 5 | [Statement separators](../../../spec/v1.0/language.md#statement-separators): the accept side of the row above |
+| [`separator_reject_lone_semicolon`](./separator_reject_lone_semicolon.yaml) | reject, `E1101` at 3:5 | [Statement separators](../../../spec/v1.0/language.md#statement-separators): a `;` that no statement needs MUST be refused |
+| [`shift_reject_float_literal_count`](./shift_reject_float_literal_count.yaml) | reject, `E2005` | [Type of a literal](../../../spec/v1.0/types.md#type-of-a-literal): a bit operator takes integers only |
+| [`slice_accept_copy`](./slice_accept_copy.yaml) | accept, returns 11 | [Tuple index](../../../spec/v1.0/language.md#tuple-index): a slice of a fixed array is a new fixed array |
+| [`slice_accept_middle`](./slice_accept_middle.yaml) | accept, returns 64 | [Tuple index](../../../spec/v1.0/language.md#tuple-index): the elements from the start up to, and not including, the end |
+| [`slice_accept_step_two`](./slice_accept_step_two.yaml) | accept, returns 3 | [Indexing and slicing](../../../spec/v1.0/ir.md#indexing-and-slicing): the accept side of the row below |
+| [`slice_reject_index_outside_part`](./slice_reject_index_outside_part.yaml) | reject, `E3011` | [Index bounds](../../../spec/v1.0/ir.md#index-bounds): the slice has the extent 3, which its literal bounds give |
+| [`string_equal_accept_bytes`](./string_equal_accept_bytes.yaml) | accept, returns 5 | [Operand and condition types](../../../spec/v1.0/language.md#operand-and-condition-types): the length and the bytes |
+| [`string_plus_reject`](./string_plus_reject.yaml) | reject, `E2005` | [Operand and condition types](../../../spec/v1.0/language.md#operand-and-condition-types): `String` is no operand of an arithmetic operator |
+| [`struct_place_accept_struct`](./struct_place_accept_struct.yaml) | accept, returns 5 | [Struct literal bindings](../../../spec/v1.0/types.md#struct-literal-bindings): the accept side of the row below |
+| [`struct_place_reject_number`](./struct_place_reject_number.yaml) | reject, `E2026` | [Struct literal bindings](../../../spec/v1.0/types.md#struct-literal-bindings): an annotated `let` |
+| [`tensor_accept_negate`](./tensor_accept_negate.yaml) | accept, returns 77 | [Elementwise binary](../../../spec/v1.0/shapes.md#elementwise-binary): the prefix `-` on a tensor |
+| [`tensor_ctor_reject_ragged_list`](./tensor_ctor_reject_ragged_list.yaml) | reject, `E2001` | [Tensor literals](../../../spec/v1.0/shapes.md#tensor-literals): an array literal whose elements have two types |
+| [`tensor_div_accept`](./tensor_div_accept.yaml) | accept, returns 3 | [Elementwise binary](../../../spec/v1.0/shapes.md#elementwise-binary): the control of the row above |
+| [`tensor_div_stop_zero`](./tensor_div_stop_zero.yaml) | stop, exit status 79 | [Elementwise binary](../../../spec/v1.0/shapes.md#elementwise-binary): one zero divisor in one element stops the program on a CPU |
+| [`tensor_equal_accept_element`](./tensor_equal_accept_element.yaml) | accept, returns 1 | [Comparison of tensors](../../../spec/v1.0/shapes.md#comparison-of-tensors): the accept side of the two rows below |
+| [`tensor_equal_accept_nan`](./tensor_equal_accept_nan.yaml) | accept, returns 6 | [Comparison of tensors](../../../spec/v1.0/shapes.md#comparison-of-tensors): `==` is `false` when an element is NaN |
+| [`tensor_literal_reject_ragged_list`](./tensor_literal_reject_ragged_list.yaml) | reject, `E3010` | [Tensor literals](../../../spec/v1.0/shapes.md#tensor-literals): here a tensor type is expected |
+| [`tensor_type_reject_no_shape`](./tensor_type_reject_no_shape.yaml) | reject, `E2002` | [The tensor type](../../../spec/v1.0/shapes.md#the-tensor-type): both arguments are required |
+| [`tuple_less_reject`](./tuple_less_reject.yaml) | reject, `E2005` | [Operand and condition types](../../../spec/v1.0/language.md#operand-and-condition-types): `<` takes numbers only |
+| [`tuple_pattern_accept_one`](./tuple_pattern_accept_one.yaml) | accept, returns 21 | [Patterns and match](../../../spec/v1.0/language.md#patterns-and-match): `(p)` is the pattern of a tuple of one element |
+| [`tuple_pattern_reject_not_a_tuple`](./tuple_pattern_reject_not_a_tuple.yaml) | reject, `E2001` | [Patterns and match](../../../spec/v1.0/language.md#patterns-and-match): as above: 5 is not a tuple |
+| [`type_alias_accept_chain`](./type_alias_accept_chain.yaml) | accept, returns 48 | [Type formation](../../../spec/v1.0/types.md#type-formation): an alias and its type are the same type in every place |
+| [`type_alias_reject_out_of_range`](./type_alias_reject_out_of_range.yaml) | reject, `E2408` | [Type formation](../../../spec/v1.0/types.md#type-formation): as above |
+| [`type_name_accept_string`](./type_name_accept_string.yaml) | accept, returns 2 | [Type formation](../../../spec/v1.0/types.md#type-formation): the accept side of the two rows below |
+| [`type_name_reject_str`](./type_name_reject_str.yaml) | reject, `E2002` | [Type formation](../../../spec/v1.0/types.md#type-formation): `str` is not the name of a type |
+| [`type_name_reject_string_lower_case`](./type_name_reject_string_lower_case.yaml) | reject, `E2002` | [Type formation](../../../spec/v1.0/types.md#type-formation): `string` is not the name of a type |
+| [`type_name_reject_vec_alone`](./type_name_reject_vec_alone.yaml) | reject, `E2002` | [Type formation](../../../spec/v1.0/types.md#type-formation): `Vec` without its type argument is no type |
+| [`unsigned_reject_negative_literal`](./unsigned_reject_negative_literal.yaml) | reject, `E2408` | [Type of a literal](../../../spec/v1.0/types.md#type-of-a-literal): a literal and its `-` are one value |
+| [`vec_accept_len`](./vec_accept_len.yaml) | accept, returns 3 | [Records and containers](../../../spec/v1.0/memory.md#records-and-containers): `xs.len()` is an `i64` |
+| [`vec_index_stop_outside`](./vec_index_stop_outside.yaml) | stop, exit status 77 | [Records and containers](../../../spec/v1.0/memory.md#records-and-containers): an index outside the container makes the defined stop |
+| [`vec_reject_len_as_i32`](./vec_reject_len_as_i32.yaml) | reject, `E2001` | [Records and containers](../../../spec/v1.0/memory.md#records-and-containers): as above: the type of the length is `i64` |
+| [`for_accept_fixed_array_reads_place`](./for_accept_fixed_array_reads_place.yaml) | accept, returns 53 | [Loops](../../../spec/v1.0/language.md#loops): the loop makes no copy of the place |
+| [`for_bounds_reject_bool`](./for_bounds_reject_bool.yaml) | reject, `E2005` | [Loops](../../../spec/v1.0/language.md#loops): a bound of another type than an integer type |
+| [`for_bounds_reject_two_types`](./for_bounds_reject_two_types.yaml) | reject, `E2004` | [Loops](../../../spec/v1.0/language.md#loops): the two bounds have one integer type |
+| [`float_change_accept`](./float_change_accept.yaml) | accept, returns 3 | [Implicit change of a number type](../../../spec/v1.0/types.md#implicit-change-of-a-number-type): `f32` into `f64` |
+| [`float_change_reject_narrower`](./float_change_reject_narrower.yaml) | reject, `E2001` | [Implicit change of a number type](../../../spec/v1.0/types.md#implicit-change-of-a-number-type): `f64` into `f32` |
+| [`grad_reject_integer_result`](./grad_reject_integer_result.yaml) | reject, `E2502` | [Source form](../../../spec/v1.0/autodiff.md#source-form-the-gradient-attribute): the result is no floating-point scalar |
+| [`literal_step_reject_out_of_range`](./literal_step_reject_out_of_range.yaml) | reject, `E2408` | [Type of a literal](../../../spec/v1.0/types.md#type-of-a-literal): an integer step of literals only |
+| [`logic_reject_number_operand`](./logic_reject_number_operand.yaml) | reject, `E2001` | [Operand and condition types](../../../spec/v1.0/language.md#operand-and-condition-types): the operands of `&&` are `bool` |
+| [`match_reject_one_dead_alternative`](./match_reject_one_dead_alternative.yaml) | reject, `E2312` | [Patterns and match](../../../spec/v1.0/language.md#patterns-and-match): the arm before it matches 1 |
+| [`record_reject_field_twice`](./record_reject_field_twice.yaml) | reject, `E2001` | [Record literals](../../../spec/v1.0/language.md#record-literals): a field named twice MUST be refused |
+| [`reshape_reject_two_markers`](./reshape_reject_two_markers.yaml) | reject, `E3007` | [Shape manipulation](../../../spec/v1.0/ir.md#shape-manipulation): no marker can be computed |
+| [`slice_reject_negative_step`](./slice_reject_negative_step.yaml) | reject, `E3017` | [Indexing a tensor](../../../spec/v1.0/shapes.md#indexing-a-tensor): the step is not positive |
+| [`slice_reject_bound_not_constant`](./slice_reject_bound_not_constant.yaml) | reject, `E3018` | [Indexing a tensor](../../../spec/v1.0/shapes.md#indexing-a-tensor): a bound is a constant expression |
+| [`struct_equal_reject`](./struct_equal_reject.yaml) | reject, `E2005` | [Operand and condition types](../../../spec/v1.0/language.md#operand-and-condition-types): a struct has no `==` |
+| [`enum_payload_equal_reject`](./enum_payload_equal_reject.yaml) | reject, `E2005` | [Operand and condition types](../../../spec/v1.0/language.md#operand-and-condition-types): an enum with a payload in some variant has no `==` |
+| [`enum_equal_accept`](./enum_equal_accept.yaml) | accept, returns 2 | [Operand and condition types](../../../spec/v1.0/language.md#operand-and-condition-types): the variants are compared |
+| [`tensor_not_reject`](./tensor_not_reject.yaml) | reject, `E2001` | [Operand and condition types](../../../spec/v1.0/language.md#operand-and-condition-types): the operand of `!` is a `bool` |
+| [`tuple_equal_reject_length`](./tuple_equal_reject_length.yaml) | reject, `E2004` | [Operand and condition types](../../../spec/v1.0/language.md#operand-and-condition-types): two types under a comparison |
+| [`unit_equal_reject`](./unit_equal_reject.yaml) | reject, `E2001` | [Operand and condition types](../../../spec/v1.0/language.md#operand-and-condition-types): a bare operand of the type `unit` |
+| [`unit_plus_reject`](./unit_plus_reject.yaml) | reject, `E2001` | [Operand and condition types](../../../spec/v1.0/language.md#operand-and-condition-types): an operand of the type `unit` where the operator needs another type |
+| [`print_reject_tuple`](./print_reject_tuple.yaml) | reject, `E2001` | [E2006](../../../spec/v1.0/errors.md#e2006-trait-bound-not-satisfied): an argument that the library function does not take is `E2001` |
+| [`trait_accept_method`](./trait_accept_method.yaml) | accept, returns 5 | [Traits and generics](../../../spec/v1.0/types.md#traits-and-generics): the receiver selects the function |
+| [`trait_reject_missing_method`](./trait_reject_missing_method.yaml) | reject, `E2707` | [Traits and generics](../../../spec/v1.0/types.md#traits-and-generics): every method of the trait |
+| [`slice_param_accept_write`](./slice_param_accept_write.yaml) | accept, returns 44 | [Slice call implementation boundary](../../../spec/v1.0/types.md#slice-call-implementation-boundary): the parameter needs no `let mut`, the container does |
+| [`slice_param_reject_container_without_mut`](./slice_param_reject_container_without_mut.yaml) | reject, `E2402` | [Slice call implementation boundary](../../../spec/v1.0/types.md#slice-call-implementation-boundary): the root of the argument is not mutable |
+| [`slice_param_reject_read_only_write`](./slice_param_reject_read_only_write.yaml) | reject, `E2033` | [Slice call implementation boundary](../../../spec/v1.0/types.md#slice-call-implementation-boundary): the slice is read-only |
 
 ## Rows of the grammar decisions
 

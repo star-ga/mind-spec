@@ -1,0 +1,18 @@
+# MIND Conformance Test: a call of println does not fit the result type i64
+# Specification reference: spec/v1.0/language.md#bindings-and-assignment
+# Category: syntax
+# Profile: cpu
+
+description: "a call of println does not fit the result type i64"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 { println("end") }
+
+expected:
+  status: error
+  error:
+    code: E2001
+    location: "not fixed by the text"

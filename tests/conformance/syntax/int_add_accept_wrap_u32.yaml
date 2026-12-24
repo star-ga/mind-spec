@@ -1,0 +1,23 @@
+# MIND Conformance Test: the sum of two u32 values wraps at 32 bits inside a larger expression
+# Specification reference: spec/v1.0/language.md#integer-division-and-remainder
+# Category: syntax
+# Profile: cpu
+
+description: "the sum of two u32 values wraps at 32 bits inside a larger expression"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let p: u32 = 4000000000;
+        return ((p + p) / 1000000000) as i64;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 3

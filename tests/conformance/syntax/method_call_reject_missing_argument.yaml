@@ -1,0 +1,21 @@
+# MIND Conformance Test: unwrap_or with no argument is refused with E2007
+# Specification reference: spec/v1.0/language.md#field-access-and-method-calls
+# Category: syntax
+# Profile: cpu
+
+description: "unwrap_or with no argument is refused with E2007"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let o = Some(1);
+        return o.unwrap_or();
+    }
+
+expected:
+  status: error
+  error:
+    code: E2007
+    location: "not fixed by the text"

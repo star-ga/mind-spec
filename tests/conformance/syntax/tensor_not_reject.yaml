@@ -1,0 +1,22 @@
+# MIND Conformance Test: ! on a tensor is refused with E2001
+# Specification reference: spec/v1.0/language.md#operand-and-condition-types
+# Category: syntax
+# Profile: cpu
+
+description: "! on a tensor is refused with E2001"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let t = tensor([3, -8]);
+        let u = !t;
+        return 0;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2001
+    location: "not fixed by the text"

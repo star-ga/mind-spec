@@ -1,0 +1,24 @@
+# MIND Conformance Test: println of an element of a tuple
+# Specification reference: spec/v1.0/stdlib.md#io-module
+# Category: syntax
+# Profile: cpu
+
+description: "println of an element of a tuple"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let t = (1, 2);
+        println(t.0);
+        return 5;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 5

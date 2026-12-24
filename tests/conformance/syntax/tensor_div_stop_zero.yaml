@@ -1,0 +1,22 @@
+# MIND Conformance Test: a zero divisor in one element ends the program with the exit status 79
+# Specification reference: spec/v1.0/shapes.md#elementwise-binary
+# Category: syntax
+# Profile: cpu
+
+description: "a zero divisor in one element ends the program with the exit status 79"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let a = tensor([6, 7]);
+        let b = tensor([2, 0]);
+        let c = a / b;
+        return c[0];
+    }
+
+expected:
+  status: stop
+  stop:
+    exit_status: 79

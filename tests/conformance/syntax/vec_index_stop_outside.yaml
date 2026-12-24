@@ -1,0 +1,21 @@
+# MIND Conformance Test: an index outside a Vec ends the program with the exit status 77
+# Specification reference: spec/v1.0/memory.md#records-and-containers
+# Category: syntax
+# Profile: cpu
+
+description: "an index outside a Vec ends the program with the exit status 77"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let xs: Vec<i64> = [1, 2];
+        let i = 2;
+        return xs[i];
+    }
+
+expected:
+  status: stop
+  stop:
+    exit_status: 77

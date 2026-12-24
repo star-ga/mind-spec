@@ -1,0 +1,20 @@
+# MIND Conformance Test: unwrap on an Err ends the program with the exit status 77
+# Specification reference: spec/v1.0/stdlib.md#pattern-matching-support
+# Category: syntax
+# Profile: cpu
+
+description: "unwrap on an Err ends the program with the exit status 77"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let r: Result<i64, i64> = Err(5);
+        return r.unwrap();
+    }
+
+expected:
+  status: stop
+  stop:
+    exit_status: 77

@@ -1,0 +1,27 @@
+# MIND Conformance Test: an i64 value for an i32 field is refused with E2001
+# Specification reference: spec/v1.0/types.md#implicit-change-of-a-number-type
+# Category: syntax
+# Profile: cpu
+
+description: "an i64 value for an i32 field is refused with E2001"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    struct P { n: i32, }
+
+    fn f(n: i64) -> i64 {
+        let p = P { n: n };
+        return 1;
+    }
+
+    fn main() -> i64 {
+        return f(1);
+    }
+
+expected:
+  status: error
+  error:
+    code: E2001
+    location: "not fixed by the text"

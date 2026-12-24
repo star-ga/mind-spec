@@ -1,0 +1,23 @@
+# MIND Conformance Test: the pattern (a) binds the element of a one-tuple
+# Specification reference: spec/v1.0/language.md#patterns-and-match
+# Category: syntax
+# Profile: cpu
+
+description: "the pattern (a) binds the element of a one-tuple"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let (a) = (7,);
+        return a * 3;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 21

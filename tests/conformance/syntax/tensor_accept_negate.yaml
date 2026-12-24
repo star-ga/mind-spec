@@ -1,0 +1,24 @@
+# MIND Conformance Test: the prefix - negates each element of a tensor
+# Specification reference: spec/v1.0/shapes.md#elementwise-binary
+# Category: syntax
+# Profile: cpu
+
+description: "the prefix - negates each element of a tensor"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let t = tensor([3, -8]);
+        let u = -t;
+        return u[1] * 10 + u[0];
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 77

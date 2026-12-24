@@ -1,0 +1,26 @@
+# MIND Conformance Test: a bare arm named like a variant of an enum that is not matched is refused with E2301
+# Specification reference: spec/v1.0/language.md#patterns-and-match
+# Category: syntax
+# Profile: cpu
+
+description: "a bare arm named like a variant of an enum that is not matched is refused with E2301"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    enum Color { Red, Green, }
+
+    fn main() -> i64 {
+        let n = 5;
+        return match n {
+            Red => 1,
+            _ => 2,
+        };
+    }
+
+expected:
+  status: error
+  error:
+    code: E2301
+    location: "not fixed by the text"

@@ -1,0 +1,21 @@
+# MIND Conformance Test: a refutable pattern of another type is E2310
+# Specification reference: spec/v1.0/language.md#patterns-and-match
+# Category: syntax
+# Profile: cpu
+
+description: "a refutable pattern of another type is E2310"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let Some(x) = 5;
+        return 1;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2310
+    location: "not fixed by the text"

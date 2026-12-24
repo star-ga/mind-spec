@@ -1,0 +1,23 @@
+# MIND Conformance Test: a u16 remainder by zero ends the program with the exit status 79 on a CPU
+# Specification reference: spec/v1.0/language.md#integer-division-and-remainder
+# Category: syntax
+# Profile: cpu
+
+description: "a u16 remainder by zero ends the program with the exit status 79 on a CPU"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(a: u16, b: u16) -> i64 {
+        return (a % b) as i64;
+    }
+
+    fn main() -> i64 {
+        return f(5, 0);
+    }
+
+expected:
+  status: stop
+  stop:
+    exit_status: 79

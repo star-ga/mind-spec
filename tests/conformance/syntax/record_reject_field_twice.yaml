@@ -1,0 +1,23 @@
+# MIND Conformance Test: a record literal that names a field twice is refused with E2001
+# Specification reference: spec/v1.0/language.md#record-literals
+# Category: syntax
+# Profile: cpu
+
+description: "a record literal that names a field twice is refused with E2001"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    struct Pt { x: i64, y: i64, }
+
+    fn main() -> i64 {
+        let p = Pt { x: 1, y: 2, x: 3 };
+        return p.x;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2001
+    location: "not fixed by the text"

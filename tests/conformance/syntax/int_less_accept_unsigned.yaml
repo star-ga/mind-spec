@@ -1,0 +1,29 @@
+# MIND Conformance Test: 4000000000 is greater than 5 for u32, and its quotient is that of the unsigned number
+# Specification reference: spec/v1.0/language.md#integer-division-and-remainder
+# Category: syntax
+# Profile: cpu
+
+description: "4000000000 is greater than 5 for u32, and its quotient is that of the unsigned number"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(a: u32, b: u32) -> i64 {
+        if a > b {
+            return (a / 1000000000) as i64;
+        }
+        return 0;
+    }
+
+    fn main() -> i64 {
+        return f(4000000000, 5);
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 4

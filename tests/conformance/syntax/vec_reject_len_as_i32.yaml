@@ -1,0 +1,22 @@
+# MIND Conformance Test: xs.len() for an i32 binding is refused with E2001
+# Specification reference: spec/v1.0/memory.md#records-and-containers
+# Category: syntax
+# Profile: cpu
+
+description: "xs.len() for an i32 binding is refused with E2001"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let v: Vec<i64> = [1];
+        let n: i32 = v.len();
+        return 0;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2001
+    location: "not fixed by the text"

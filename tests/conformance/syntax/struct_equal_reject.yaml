@@ -1,0 +1,24 @@
+# MIND Conformance Test: == on two structs is refused with E2005
+# Specification reference: spec/v1.0/language.md#operand-and-condition-types
+# Category: syntax
+# Profile: cpu
+
+description: "== on two structs is refused with E2005"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    struct Pt { x: i64, y: i64, }
+
+    fn main() -> i64 {
+        let p = Pt { x: 1, y: 2 };
+        let q = p;
+        return if p == q { 1 } else { 2 };
+    }
+
+expected:
+  status: error
+  error:
+    code: E2005
+    location: "not fixed by the text"

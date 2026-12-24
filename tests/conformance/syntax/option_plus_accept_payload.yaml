@@ -1,0 +1,23 @@
+# MIND Conformance Test: + on the payload of an Option gives a value
+# Specification reference: spec/v1.0/language.md#operand-and-condition-types
+# Category: syntax
+# Profile: cpu
+
+description: "+ on the payload of an Option gives a value"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let o: Option<i64> = Some(3);
+        return o.unwrap_or(0) + 1;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 4

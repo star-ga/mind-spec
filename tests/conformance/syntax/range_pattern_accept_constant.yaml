@@ -1,0 +1,27 @@
+# MIND Conformance Test: a range pattern whose bound is a const of the type of the value
+# Specification reference: spec/v1.0/language.md#patterns-and-match
+# Category: syntax
+# Profile: cpu
+
+description: "a range pattern whose bound is a const of the type of the value"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    const J: i64 = 9;
+    fn main() -> i64 {
+        let n = 1;
+        return match n {
+            0..=J => 1,
+            _ => 2,
+        };
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 1

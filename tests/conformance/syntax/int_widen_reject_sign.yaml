@@ -1,0 +1,25 @@
+# MIND Conformance Test: an i8 value for a u8 binding is refused with E2001
+# Specification reference: spec/v1.0/types.md#implicit-change-of-a-number-type
+# Category: syntax
+# Profile: cpu
+
+description: "an i8 value for a u8 binding is refused with E2001"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(a: i8) -> i64 {
+        let b: u8 = a;
+        return 1;
+    }
+
+    fn main() -> i64 {
+        return f(1);
+    }
+
+expected:
+  status: error
+  error:
+    code: E2001
+    location: "not fixed by the text"

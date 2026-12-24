@@ -1,0 +1,24 @@
+# MIND Conformance Test: an integer literal takes the type of the other operand
+# Specification reference: spec/v1.0/types.md#type-of-a-literal
+# Category: syntax
+# Profile: cpu
+
+description: "an integer literal takes the type of the other operand"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let n: i32 = 5;
+        let k = n + 1;
+        return k as i64;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 6

@@ -1,0 +1,22 @@
+# MIND Conformance Test: two branches of two types are refused with E2001
+# Specification reference: spec/v1.0/language.md#patterns-and-match
+# Category: syntax
+# Profile: cpu
+
+description: "two branches of two types are refused with E2001"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let k = 3;
+        let x = if k > 1 { 5 } else { };
+        return x;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2001
+    location: "not fixed by the text"

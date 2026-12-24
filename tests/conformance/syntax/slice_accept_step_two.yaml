@@ -1,0 +1,24 @@
+# MIND Conformance Test: a slice of a tensor with the step 2
+# Specification reference: spec/v1.0/ir.md#indexing-and-slicing
+# Category: syntax
+# Profile: cpu
+
+description: "a slice of a tensor with the step 2"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let v = tensor([1, 2, 3]);
+        let k = v[0:3:2];
+        return k[1];
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 3

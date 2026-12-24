@@ -1,0 +1,23 @@
+# MIND Conformance Test: a field access with a name that is no field is refused with E2002
+# Specification reference: spec/v1.0/language.md#field-access-and-method-calls
+# Category: syntax
+# Profile: cpu
+
+description: "a field access with a name that is no field is refused with E2002"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    struct Pt { x: i64, y: i64, }
+
+    fn main() -> i64 {
+        let p = Pt { x: 1, y: 2 };
+        return p.z;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2002
+    location: "not fixed by the text"

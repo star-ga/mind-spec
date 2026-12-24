@@ -1,0 +1,22 @@
+# MIND Conformance Test: the literal 256 for an alias of u8 is refused with E2408
+# Specification reference: spec/v1.0/types.md#type-formation
+# Category: syntax
+# Profile: cpu
+
+description: "the literal 256 for an alias of u8 is refused with E2408"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    type A = u8;
+    fn main() -> i64 {
+        let a: A = 256;
+        return a as i64;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2408
+    location: "not fixed by the text"

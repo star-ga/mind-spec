@@ -1,0 +1,27 @@
+# MIND Conformance Test: a product with a constant in the body of a function with a gradient
+# Specification reference: spec/v1.0/autodiff.md#source-form-the-gradient-attribute
+# Category: syntax
+# Profile: cpu
+
+description: "a product with a constant in the body of a function with a gradient"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    #[grad(g, x)] fn f(x: f64) -> f64 {
+        return x * 0.5;
+    }
+
+    fn main() -> i64 {
+        let d = g(3.0);
+        return if d == 0.5 { 5 } else { 6 };
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 5

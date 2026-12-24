@@ -1,0 +1,25 @@
+# MIND Conformance Test: a slice of a fixed array holds copies of the elements
+# Specification reference: spec/v1.0/language.md#tuple-index
+# Category: syntax
+# Profile: cpu
+
+description: "a slice of a fixed array holds copies of the elements"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let a = [10, 21, 32, 43, 54];
+        let mut b = a[:];
+        b[0] = 1;
+        return a[0] + b[0];
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 11

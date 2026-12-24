@@ -1,0 +1,22 @@
+# MIND Conformance Test: a floating-point number stored in a u8 element is refused with E2036
+# Specification reference: spec/v1.0/language.md#bindings-and-assignment
+# Category: syntax
+# Profile: cpu
+
+description: "a floating-point number stored in a u8 element is refused with E2036"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let mut a: [u8; 2] = [1, 2];
+        a[0] = 2.5;
+        return a[0] as i64;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2036
+    location: "not fixed by the text"

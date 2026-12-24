@@ -303,7 +303,11 @@ input:
     # Pre-constructed IR module
 
 expected:
-  status: "success" | "error"
+  status: "success" | "error" | "stop"  # "stop": the program makes the defined stop (memory.md)
+
+  # For stop cases:
+  stop:
+    exit_status: 77  # 79 for an integer division or remainder by zero
 
   # For success cases:
   output:

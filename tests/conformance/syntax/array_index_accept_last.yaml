@@ -1,0 +1,27 @@
+# MIND Conformance Test: the last index of a fixed array gives its element
+# Specification reference: spec/v1.0/ir.md#index-bounds
+# Category: syntax
+# Profile: cpu
+
+description: "the last index of a fixed array gives its element"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn at(a: [i64; 4], i: i64) -> i64 {
+        return a[i];
+    }
+
+    fn main() -> i64 {
+        let x = at([1, 2, 3, 4], 3);
+        return x;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 4
