@@ -301,12 +301,20 @@ The following operations trigger `AutodiffError::UnsupportedOp`, and the source 
 - **`Div`**: Division autodiff is NOT implemented. Use `Mul` with reciprocal if differentiable division
   is required.
 
-Any other instruction not listed above MUST also trigger `AutodiffError::UnsupportedOp`. A library function is
-differentiable when this chapter has its rule or its entry in the [Standard Library](./stdlib.md) gives its derivative,
-as for `sigmoid`, or defines it by operations that have a rule, as for `flatten`; every other library function MUST be
-refused in the same way. An implementation that does not provide a gradient that this specification gives MUST refuse it
-in the same way. Implementations extending Core v1 with additional operations MUST document their derivative rules or
-explicitly mark them as non-differentiable.
+Any other instruction not listed above MUST also trigger `AutodiffError::UnsupportedOp`.
+
+A cast `e as T` has no derivative rule, but it is valid in `f` when no gradient goes through it. A gradient goes through
+it when `e` depends on a parameter that the attribute names and the rules of this chapter carry a gradient from the
+result of `f` back to the cast; they carry none to an index. With `#[grad(g, x)]` and an integer parameter `n`,
+`x * n as f64` is valid, and its gradient for `x` is `n as f64`. When a gradient goes through a cast, the source MUST be
+refused with `E5001` at the cast. Of casts that stand one inside the other, only the innermost one that a gradient
+reaches is reported, because the others follow from it: `x as i64 as f64` gets one `E5001`, for `x as i64`.
+
+A library function is differentiable when this chapter has its rule or its entry in the [Standard Library](./stdlib.md)
+gives its derivative, as for `sigmoid`, or defines it by operations that have a rule, as for `flatten`; every other
+library function MUST be refused in the same way. An implementation that does not provide a gradient that this
+specification gives MUST refuse it in the same way. Implementations extending Core v1 with additional operations MUST
+document their derivative rules or explicitly mark them as non-differentiable.
 
 > **Implementation note (2025):** Conv2d gradients are fully implemented in `star-ga/mind` (compiler
 > autodiff, IR lowering, and tests). See the gradient rules in [Linear and tensor algebra](#linear-and-tensor-algebra).

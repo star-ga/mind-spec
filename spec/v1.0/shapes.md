@@ -322,9 +322,12 @@ fn pick(t: Tensor<f32, [4, 3]>) -> Tensor<f32, [4]> {
 `[2, 3]`. `t[0, 1, 2]` on this rank-2 tensor is refused with `E3014`.
 
 **A tensor is a value.** Binding, assigning, passing or returning a tensor copies its elements, as for a fixed array
-([Record identity and fixed-array values](./types.md#record-identity-and-fixed-array-values)). An assignment to an
-element ([Bindings and assignment](./language.md#bindings-and-assignment)) changes the tensor of the place: after
-`let mut t = tensor([[1, 2], [3, 4]]);`, `t[1, 0] = 9;` changes that one element of `t` and no copy of `t`.
+([Record identity and fixed-array values](./types.md#record-identity-and-fixed-array-values)). A store into a
+tensor ([Bindings and assignment](./language.md#bindings-and-assignment)) names one element, with as many scalar indices
+as the rank, and changes the tensor of the place: after `let mut t = tensor([[1, 2], [3, 4]]);`, `t[1, 0] = 9;` changes
+that one element of `t` and no copy of `t`. A store into a row or a slice is not part of the language in release 0.10:
+`t[0] = u;`, `t[0] += u;` and `t[:, 1] = u;` on this `t` MUST be refused at check time with
+[`E2402`](./errors.md#e2402-invalid-target-of-a-change).
 
 ## Comparison of tensors
 

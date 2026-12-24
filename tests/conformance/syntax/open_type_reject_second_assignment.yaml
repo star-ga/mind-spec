@@ -1,0 +1,23 @@
+# MIND Conformance Test: the first later assignment gives None its type
+# Specification reference: spec/v1.0/types.md#type-inference
+# Category: syntax
+# Profile: cpu
+
+description: "the first later assignment gives None its type"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let mut o = None;
+        o = Some(1);
+        o = Some(true);
+        return 0;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2001
+    location: "not fixed by the text"

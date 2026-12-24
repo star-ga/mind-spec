@@ -1,0 +1,24 @@
+# MIND Conformance Test: a cast that a gradient goes through is refused with E5001
+# Specification reference: spec/v1.0/autodiff.md#unsupported-operations
+# Category: syntax
+# Profile: cpu
+
+description: "a cast that a gradient goes through is refused with E5001"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    #[grad(g, x)] fn f(x: f64) -> f64 {
+        return x as i64 as f64;
+    }
+
+    fn main() -> i64 {
+        return 1;
+    }
+
+expected:
+  status: error
+  error:
+    code: E5001
+    location: "not fixed by the text"

@@ -349,7 +349,8 @@ LoopExitStatement = ( "break" | "continue" ) , ";" ;
 (* Runtime assertion (no return value): `assert c;` or                 *)
 (* `assert c, "message";`. The Expression may be the pair              *)
 (* `(c, "message")`, which means the second form (language.md,         *)
-(* "Statement separators"). "assert" is a keyword.                     *)
+(* "Statement separators"). "assert" is a keyword. "assert" directly   *)
+(* followed by "!", with nothing between them, is refused with E1105.  *)
 AssertStatement = "assert" , Expression , [ "," , StringLiteral ] , ";" ;
 
 (* Expressions. Operator precedence of the binary operators and the     *)

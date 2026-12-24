@@ -606,12 +606,13 @@ Assignment is a statement and has no value: `p = e;` and `p op= e;` (`Expression
 `AssignmentOperator`). A chain `a = b = c;` and an assignment inside an expression, such as `if x = 1 { }` or
 `f(x = 1)`, have no derivation and MUST be refused with `E1107`. The left operand of an assignment or of a compound
 assignment is a place: a name, or a chain of index, field and tuple-index accesses on a name (`x`, `a[i]`, `p.f`,
-`t.0`, `a[i].f.1`). The name at the start of the chain is the root of the place. An assignment or a compound assignment
-to a place needs the root name to be declared with `let mut`; a `const` is never the root of a place. The one exception
-is a parameter of the type `&mut [T]`, which gives the right to store in its elements
-([Slice call implementation boundary](./types.md#slice-call-implementation-boundary)). A method call that changes a
-container needs `let mut` too, and a library function that takes a container and gives it back, such as
-`vec_push(p, 1)`, does not ([Changing a container](./memory.md#changing-a-container)). A left operand
+`t.0`, `a[i].f.1`). An index with a slice, and an index of a tensor with fewer items than its rank, is no left operand
+of an assignment ([Indexing a tensor](./shapes.md#indexing-a-tensor)). The name at the start of the chain is the root of
+the place. An assignment or a compound assignment to a place needs the root name to be declared with `let mut`; a
+`const` is never the root of a place. The one exception is a parameter of the type `&mut [T]`, which gives the right to
+store in its elements ([Slice call implementation boundary](./types.md#slice-call-implementation-boundary)). A method
+call that changes a container needs `let mut` too, and a library function that takes a container and gives it back, such
+as `vec_push(p, 1)`, does not ([Changing a container](./memory.md#changing-a-container)). A left operand
 that is not a place, a place whose root is not mutable, and a place whose root is a `const` MUST be refused at check
 time with [`E2402`](./errors.md#e2402-invalid-target-of-a-change): after `let a = [1, 2];`, the statement `a[0] = 5;`
 is refused. A left operand in parentheses has no derivation, a tuple too: `(x) = 5;`,
@@ -939,6 +940,14 @@ the check of the format, so a missing separator is reported as a syntax fault an
 pair whose second element is a string literal, is valid too and means `assert c, "message";`, which is the form that a
 source formatter writes. Every other tuple, such as in `assert(c, 9);` and, with a message after it, in
 `assert (c, "a"), "b";`, is not a `bool` and MUST be refused at check time with `E2001`.
+
+The word `assert` directly followed by `!`, with nothing between the two, as in `assert!(c);`, MUST be refused with
+[`E1105`](./errors.md#e1105-form-that-mind-writes-another-way) at the word `assert`, and the message names `assert c;`
+and `assert (!(c));`: a writer who knows a macro of this name means the first, and the tokens alone say the second.
+Apart from the joined angles that form one operator ([Tokens](./lexical.md#tokens)), this is the one place in the
+language where a space between two tokens counts. In release 0.10 `assert !(c);`, with a space,
+is valid and asserts that `c` is false. Planned for release 0.11: `assert` followed by `!` is refused in the same way
+with a space too. `assert (!(c));` is valid in both.
 
 A source formatter MAY read a source in which one of these separators is missing and write it with the
 separator. That reading is a repair of the text that the formatter does before it writes the strict form;

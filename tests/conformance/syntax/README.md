@@ -404,6 +404,14 @@ code, and a check that reads the table is later work.
 | [`record_reject_missing_and_unknown_field`](./record_reject_missing_and_unknown_field.yaml) | reject, `E2001` at 4:13 | [Record literals](../../../spec/v1.0/language.md#record-literals): `E2001` at the name of the literal, then `E2002` at `depth` |
 | [`record_reject_misspelled_field`](./record_reject_misspelled_field.yaml) | reject, `E2002` at 4:29 | [Record literals](../../../spec/v1.0/language.md#record-literals): the missing field follows from the unknown name |
 | [`assign_reject_place_in_parentheses`](./assign_reject_place_in_parentheses.yaml) | reject, `E1101` at 3:9 | [Bindings and assignment](../../../spec/v1.0/language.md#bindings-and-assignment): a place in parentheses has no derivation |
+| [`assert_accept_not_after_space`](./assert_accept_not_after_space.yaml) | accept, returns 34 | [Statement separators](../../../spec/v1.0/language.md#statement-separators): a space stands before the `!`; valid in release 0.10, planned to be refused from 0.11 |
+| [`tensor_reject_row_store`](./tensor_reject_row_store.yaml) | reject, `E2402` | [Indexing a tensor](../../../spec/v1.0/shapes.md#indexing-a-tensor): a store names one element |
+| [`tensor_reject_slice_store`](./tensor_reject_slice_store.yaml) | reject, `E2402` | [Indexing a tensor](../../../spec/v1.0/shapes.md#indexing-a-tensor): as above, with a slice |
+| [`grad_accept_cast_of_other_parameter`](./grad_accept_cast_of_other_parameter.yaml) | accept, returns 5 | [Unsupported operations](../../../spec/v1.0/autodiff.md#unsupported-operations): `n` is not named in the attribute |
+| [`grad_reject_cast_of_named_parameter`](./grad_reject_cast_of_named_parameter.yaml) | reject, `E5001` | [Unsupported operations](../../../spec/v1.0/autodiff.md#unsupported-operations): the casts stand between `x` and the result |
+| [`assign_reject_tuple_in_parentheses`](./assign_reject_tuple_in_parentheses.yaml) | reject, `E1101` at 4:12 | [Bindings and assignment](../../../spec/v1.0/language.md#bindings-and-assignment): a tuple in parentheses is no left operand |
+| [`open_type_reject_second_assignment`](./open_type_reject_second_assignment.yaml) | reject, `E2001` | [Type inference](../../../spec/v1.0/types.md#type-inference): `Some(1)` gives `Option<i64>`, so `Some(true)` is the fault |
+| [`tail_reject_place_in_branch`](./tail_reject_place_in_branch.yaml) | reject, `E2001` at 2:12 | [Bindings and assignment](../../../spec/v1.0/language.md#bindings-and-assignment): the fault stands at `true`, not at the `if` |
 
 ## Rows of the grammar decisions
 

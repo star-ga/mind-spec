@@ -346,7 +346,8 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 | `?` as a dimension | an integer literal, the name of a `const` of the type `i64`, or a [size of the function](./shapes.md#sizes-of-a-function) | Core v1 refuses | NONE | refused with `E1001`, "expected dimension (integer or symbol)" (`e4_x_qdim`) |
 | `name = value` as a named argument of an attribute or of the tensor constructor | `name: value` | Core v1 refuses | EXACT | the constructor is refused with `E2003`, "unsupported call to `tensor`" (`e4_x_named_eq`) |
 | `use a.b;` where an item can start | `import a.b;` | Core v1 refuses | EXACT | with the format check, `mindc check` reports a format drift (`fmt::drift`) at 1:1 for `use std.vec;` and `use std::vec;`, and `mindc fmt` writes `import std.vec;`, which passes the check (`e5_use_dot`, `e5_use_colon`, `e5_import`); with `--no-fmt --no-lint` the check accepts the `use` line, and the image exits with 0 (`e4_h_use`) |
-| A macro call `name!(...)`: `println!("x")`, `vec![1, 2]`, `assert!(c)` | the function call `println("x")`, the array literal `[1, 2]`, the statement `assert c;` ([Macros](./language.md#macros-are-not-part-of-the-language-informative)) | Core v1 refuses | EXACT | refused with `E1001`, "macro invocation `vec!` is not supported; MIND has no macros" (`e4_h_macro_vec`, `e4_h_macro_println`) |
+| A macro call `name!(...)`: `println!("x")`, `vec![1, 2]` | the function call `println("x")`, the array literal `[1, 2]` ([Macros](./language.md#macros-are-not-part-of-the-language-informative)) | Core v1 refuses | EXACT | refused with `E1001`, "macro invocation `vec!` is not supported; MIND has no macros" (`e4_h_macro_vec`, `e4_h_macro_println`) |
+| `assert!(c)`: `assert` directly followed by `!`, with nothing between the two | `assert c;` or `assert (!(c));`, in this order; with a message, `assert c, "m";` or `assert (!(c)), "m";` ([Statement separators](./language.md#statement-separators)) | Core v1 refuses | CHOICE | not measured on 0.10.4 (no probe); release 0.10.6 accepts it and asserts that `c` is false |
 | A reference type `&T` or `&mut T` where `T` is not a slice type: `fn f(x: &i64)` | the type `T`: Core v1 has no reference types; a struct or a container is passed as its record ([Record identity](./types.md#record-identity-and-fixed-array-values)), and every other value as a copy; the slice types `&[T]` and `&mut [T]` are an extension ([Slice call implementation boundary](./types.md#slice-call-implementation-boundary)) | Core v1 refuses | NONE | accepted; the native build refuses `&i64` and `&mut i64` with `lane.type.reference` (`e4_h_ref_type`, `e4_h_ref_mut`) |
 | A closure bar `\|x: i64\| x + 1` | a function item `fn`, or the one closure form of [Bindings and assignment](./language.md#bindings-and-assignment); Core v1 has no function values | Core v1 refuses | NONE | refused with `E1001`, "expected ';', found Some(':')" (`e4_h_closure`) |
 | `if let P = e { B }` | `match e { P => { B }, _ => { }, }` | Core v1 refuses | EXACT | refused with `E1001`, "expected '{', found Some('S')" (`e4_h_if_let`) |
@@ -827,7 +828,8 @@ exclusivity analysis; those guarantees remain future work.
 - **Required context**: the left operand or the receiver, the location of the assignment or of the call and, for
   a place, the location of the binding of its root, with the fix: declare the root with `let mut`, or change a
   place.
-- **Also**: a place whose root is a `const` item, an assignment to the capture of a
+- **Also**: a store into a row or a slice of a tensor, `t[0] = u;` on a tensor of rank 2 ([Indexing a
+  tensor](./shapes.md#indexing-a-tensor)), a place whose root is a `const` item, an assignment to the capture of a
   [closure binding](./language.md#bindings-and-assignment) in its body, the target of a compound assignment that is not
   a place, and a container whose root is not declared with `let mut` as the argument for a parameter of the type
   `&mut [T]`.
@@ -1262,9 +1264,9 @@ text only: the same fault in a source has a code of E2xxx or E3xxx.
 Autodiff errors occur during gradient computation.
 
 ### E5001: Unsupported operation
-- **Trigger**: Operation lacks derivative rule, or an implementation does not provide the gradient of an operation that
-  has one or of a call of a user function, or the call of a user function leads back to a function that is being
-  replaced ([Unsupported operations](./autodiff.md#unsupported-operations))
+- **Trigger**: Operation lacks derivative rule (a cast only when a gradient goes through it), or an implementation does
+  not provide the gradient of an operation that has one or of a call of a user function, or the call of a user function
+  leads back to a function that is being replaced ([Unsupported operations](./autodiff.md#unsupported-operations))
 - **Required context**: operation name, and its source location or, for an IR text, its ValueId
 - **Example**: `E5001: Autodiff unsupported operation 'CustomOp' at %25`
 - **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E5001`.

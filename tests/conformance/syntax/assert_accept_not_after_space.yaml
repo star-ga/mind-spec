@@ -1,0 +1,27 @@
+# MIND Conformance Test: assert !(c); with a space asserts that c is false in release 0.10
+# Specification reference: spec/v1.0/language.md#statement-separators
+# Category: syntax
+# Profile: cpu
+
+description: "assert !(c); with a space asserts that c is false in release 0.10"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(k: i64) -> i64 {
+        assert !(k > 5);
+        return k;
+    }
+
+    fn main() -> i64 {
+        return f(3) * 10 + f(4);
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 34

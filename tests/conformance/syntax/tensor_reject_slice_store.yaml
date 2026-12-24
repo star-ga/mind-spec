@@ -1,0 +1,23 @@
+# MIND Conformance Test: t[:, 1] = u on a tensor of rank 2 is refused with E2402
+# Specification reference: spec/v1.0/shapes.md#indexing-a-tensor
+# Category: syntax
+# Profile: cpu
+
+description: "t[:, 1] = u on a tensor of rank 2 is refused with E2402"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let mut t = tensor([[1, 2], [3, 4]]);
+        let u = tensor([5, 6]);
+        t[:, 1] = u;
+        return t[0, 1];
+    }
+
+expected:
+  status: error
+  error:
+    code: E2402
+    location: "not fixed by the text"

@@ -1,0 +1,27 @@
+# MIND Conformance Test: a cast is valid in a function with a gradient when no gradient goes through it
+# Specification reference: spec/v1.0/autodiff.md#unsupported-operations
+# Category: syntax
+# Profile: cpu
+
+description: "a cast is valid in a function with a gradient when no gradient goes through it"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    #[grad(g, x)] fn f(x: f64, n: i64) -> f64 {
+        return x * n as f64;
+    }
+
+    fn main() -> i64 {
+        let d = g(2.0, 5);
+        return d as i64;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 5
