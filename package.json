@@ -12,8 +12,8 @@
   "private": true,
   "scripts": {
     "build": "node tools/build-site.js",
-    "serve": "npx --yes docsify-cli@4 serve docs",
-    "preview": "npx --yes docsify-cli@4 serve dist"
+    "serve": "npx --yes docsify-cli@4.4.4 serve docs",
+    "preview": "npx --yes docsify-cli@4.4.4 serve dist"
   },
   "engines": {
     "node": ">=18.12"

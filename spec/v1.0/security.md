@@ -359,7 +359,7 @@ These rules are about the implementation. What the language checks in a MIND pro
 ### Vulnerability reporting
 
 Security issues SHOULD be reported via:
-- Email: security@mindlang.dev
+- Email: security@star.ga
 - GitHub Security Advisories (private disclosure)
 
 **Disclosure timeline**:
