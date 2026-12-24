@@ -1,0 +1,26 @@
+# MIND Conformance Test: a misspelled field is one fault, the unknown name
+# Specification reference: spec/v1.0/language.md#record-literals
+# Category: syntax
+# Profile: cpu
+
+description: "a misspelled field is one fault, the unknown name"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    struct Box { width: i64, height: i64, }
+
+    fn main() -> i64 {
+        let b = Box { width: 1, heigth: 2 };
+        return b.width;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2002
+    location:
+      line: 4
+      column: 29
+    count: 1

@@ -401,6 +401,9 @@ code, and a check that reads the table is later work.
 | [`tuple_reject_write_without_mut`](./tuple_reject_write_without_mut.yaml) | reject, `E2402` | [Bindings and assignment](../../../spec/v1.0/language.md#bindings-and-assignment): the root of the place `b.0` is not mutable |
 | [`vec_index_accept_one_item`](./vec_index_accept_one_item.yaml) | accept, returns 2 | [Indexing a tensor](../../../spec/v1.0/shapes.md#indexing-a-tensor): the accept side of the row below |
 | [`vec_index_reject_two_items`](./vec_index_reject_two_items.yaml) | reject, `E3014` | [Indexing a tensor](../../../spec/v1.0/shapes.md#indexing-a-tensor): an index of a `Vec` holds one item |
+| [`record_reject_missing_and_unknown_field`](./record_reject_missing_and_unknown_field.yaml) | reject, `E2001` at 4:13 | [Record literals](../../../spec/v1.0/language.md#record-literals): `E2001` at the name of the literal, then `E2002` at `depth` |
+| [`record_reject_misspelled_field`](./record_reject_misspelled_field.yaml) | reject, `E2002` at 4:29 | [Record literals](../../../spec/v1.0/language.md#record-literals): the missing field follows from the unknown name |
+| [`assign_reject_place_in_parentheses`](./assign_reject_place_in_parentheses.yaml) | reject, `E1101` at 3:9 | [Bindings and assignment](../../../spec/v1.0/language.md#bindings-and-assignment): a place in parentheses has no derivation |
 
 ## Rows of the grammar decisions
 

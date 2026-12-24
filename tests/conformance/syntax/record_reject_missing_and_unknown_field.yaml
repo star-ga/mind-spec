@@ -1,0 +1,26 @@
+# MIND Conformance Test: a missing field and an unknown field are two faults, the missing one first
+# Specification reference: spec/v1.0/language.md#record-literals
+# Category: syntax
+# Profile: cpu
+
+description: "a missing field and an unknown field are two faults, the missing one first"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    struct Box { width: i64, height: i64, }
+
+    fn main() -> i64 {
+        let b = Box { width: 1, depth: 2 };
+        return b.width;
+    }
+
+expected:
+  status: error
+  error:
+    code: E2001
+    location:
+      line: 4
+      column: 13
+    count: 2

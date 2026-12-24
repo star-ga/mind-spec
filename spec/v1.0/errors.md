@@ -279,7 +279,8 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 ### E1101: Unexpected token
 - **Trigger**: the parser expects one token of a set and finds another, and no other E11xx code describes the fault;
   this includes every form that has no derivation, for example `5(3)` and `(f)(2)` (a value is not a function in this
-  edition), `a < b < c`, `+x`, `&x`, `(T)` as a type, a type parameter of a function (`fn f<T: Get>(x: T) { }`), the
+  edition), `(x) = 5;` (a place in parentheses, for
+  `x = 5;`), `a < b < c`, `+x`, `&x`, `(T)` as a type, a type parameter of a function (`fn f<T: Get>(x: T) { }`), the
   sizes of a function in `<` `>` (`fn project<M, K>(w: Tensor<f64, [M, K]>, x: Tensor<f64, [K]>)`, [Sizes of a
   function](./shapes.md#sizes-of-a-function)), `import a.*;` (DN-89), `a[1..3]` and `let r = 0..4;`, a slot of an enum
   variant that is no integer literal, alone or after one `-`, in an enum without a provided attribute `bimap`

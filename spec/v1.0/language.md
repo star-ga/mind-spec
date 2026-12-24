@@ -614,7 +614,9 @@ container needs `let mut` too, and a library function that takes a container and
 `vec_push(p, 1)`, does not ([Changing a container](./memory.md#changing-a-container)). A left operand
 that is not a place, a place whose root is not mutable, and a place whose root is a `const` MUST be refused at check
 time with [`E2402`](./errors.md#e2402-invalid-target-of-a-change): after `let a = [1, 2];`, the statement `a[0] = 5;`
-is refused. The right operand of `=` MUST have the type of the place, which is also the type of a literal there
+is refused. A place in parentheses has no derivation: `(x) = 5;` MUST be refused with
+[`E1101`](./errors.md#e1101-unexpected-token) at the operator, and the message names the form without parentheses,
+`x = 5;`. The right operand of `=` MUST have the type of the place, which is also the type of a literal there
 ([Type of a literal](./types.md#type-of-a-literal)), or a number type that changes to it without a cast
 ([Implicit change of a number type](./types.md#implicit-change-of-a-number-type)); otherwise the statement MUST be
 refused at check time with
@@ -829,8 +831,11 @@ MUST be refused with
 `Name { f: e, ... }` (`NamePath` with a `RecordBody`) builds a value of the struct `Name`. It names each field of the
 struct once: a missing field and a field named twice MUST be refused at check time with
 [`E2001`](./errors.md#e2001-type-mismatch), and a name that is not a field of the struct as the access of such a field
-is ([Field access and method calls](#field-access-and-method-calls)). The type of a field is also the type of a literal
-there ([Type of a literal](./types.md#type-of-a-literal)). The fields are evaluated in source order
+is ([Field access and method calls](#field-access-and-method-calls)). A literal with both faults gets both codes, in the
+order of the source ([Error recovery](./errors.md#error-recovery)): on `struct Box { width: i64, height: i64, }`,
+`Box { width: 1, depth: 2 }` is `E2001` at the name `Box` for the missing `height` and `E2002` at `depth`. Where the
+unknown name is the nearest spelling of the missing field, the missing field follows from it:
+`Box { width: 1, heigth: 2 }` is only `E2002` at `heigth`, and its help names `height`. The type of a field is also the type of a literal there ([Type of a literal](./types.md#type-of-a-literal)). The fields are evaluated in source order
 ([Evaluation order](#evaluation-order)). In the head of `if`, `while`, `for ... in` and `match`, an identifier
 followed by `{` starts the block, and a record literal there is written in parentheses: `if (P { x: 1 }).x == 1 { }` is
 valid, and `if P { x: 1 }.x == 1 { }` has no derivation and MUST be refused with `E1101`, with the form in parentheses

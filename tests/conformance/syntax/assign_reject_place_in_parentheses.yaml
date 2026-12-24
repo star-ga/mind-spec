@@ -1,0 +1,25 @@
+# MIND Conformance Test: (x) = 5; is refused with E1101 at the operator
+# Specification reference: spec/v1.0/language.md#bindings-and-assignment
+# Category: syntax
+# Profile: cpu
+
+description: "(x) = 5; is refused with E1101 at the operator"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let mut x = 1;
+        (x) = 5;
+        return x;
+    }
+
+expected:
+  status: error
+  error:
+    code: E1101
+    location:
+      line: 3
+      column: 9
+    count: 1
