@@ -60,6 +60,14 @@ Implementations claiming **evidence-chain emission** (RFC 0016) MUST:
 unsigned chain as "signed", and MUST NOT treat `mindc verify` passing without
 `--signer-pubkey` as authorship verification.
 
+**Required cases** ([`vectors/evidence/`](./vectors/evidence/README.md)):
+
+- `vectors/evidence/changed.mic3`: a body that differs from `evidence.mic3`, with a
+  `trace_hash` that fits it and no signature. With no pinned key the verifier reports it
+  as structurally intact and MUST NOT report its origin as shown.
+- `vectors/evidence/leg-removed.mic3`: a hybrid artifact with one leg removed and the
+  scheme tag changed. The verifier MUST refuse it, with or without pinned keys.
+
 See [`ir-stability.md`](./ir-stability.md) for the normative IR-canon contract.
 
 ## Required behaviour

@@ -141,7 +141,8 @@ Separately, **scalar** IEEE-754 `f64`/`f32` arithmetic (+ − × ÷ √) is lowe
 
 **Compile-time evidence chains (RFC 0016)**:
 - Implementations MAY emit an **embedded, tamper-evident** evidence-chain
-  MAP epilogue on the compiled IR carrying
+  MAP epilogue (without a signature it shows a change by accident, or a change against a
+  `trace_hash` that the reader got by another path) on the compiled IR carrying
   `evidence_chain.{determinism,schema=1,substrate,toolchain,trace_hash[,parent]}`
   and the shipped kind key `evidence_chain.trace_hash_kind`
 - The `trace_hash` MUST anchor on the canonical `mic@3` bytes — `trace_hash = SHA-256(canonical
@@ -179,7 +180,7 @@ Separately, **scalar** IEEE-754 `f64`/`f32` arithmetic (+ − × ÷ √) is lowe
   (not valid UTF-8, not ASCII hex, or of the wrong length), and MUST NOT echo
   the seed in its diagnostic. For trust verification this supersedes the
   scheme-support statements of
-  [mic@2.1 §6.2](../mic/mic2.1-spec.md#62-crypto-agility-supersedes-288-one-primitive).
+  [mic@2.1 Appendix A.2](../mic/mic2.1-spec.md#a2-crypto-agility-historical).
 - **Reference status (informative, released in v0.10.3).** Compiler PR #262
   commits `83bebf39`, `2b8d5e2e` and `9881cb91` (all in v0.10.3, none in v0.10.2) implement
   the bullet above in `mindc`. `mindc verify` prints
@@ -195,10 +196,26 @@ Separately, **scalar** IEEE-754 `f64`/`f32` arithmetic (+ − × ÷ √) is lowe
 - A signed artifact can prove authorship relative to its pinned keys.
   An unsigned artifact only proves the
   `trace_hash` still matches the hashed mic@3 body
+  ([what a reader checks](./ir-stability.md#what-trace_hash-covers-and-what-a-reader-checks))
+
+**What the signature covers and which key is trusted** (mindc 0.10.6):
+- The signed bytes are: `trace_hash` (32 bytes), ULEB128 length and bytes of the
+  `signature.scheme` tag, ULEB128 count, then each epilogue entry except
+  `signature.*` and `evidence_chain.trace_hash`, in key order, encoded as in the
+  epilogue (ULEB128 key length, key, value tag, value). Both legs sign these bytes.
+- The public keys are not part of the signed bytes. They travel in the artifact. A key
+  that travels in the artifact is never a trusted key. Trust comes from the reader's own
+  list (`--signer-pubkey` or `MIND_EVIDENCE_VERIFY_PUBKEYS`), which holds both keys.
+- With no list, a valid signature shows only that the signature fits the entries. It
+  does not show who signed.
+- An artifact with every `signature.*` entry removed reads as unsigned. A reader that
+  needs a signature pins the keys or uses `--require-signed`.
 
 **Dependency pinning**:
 - Projects SHOULD use lock files (e.g., `Cargo.lock`) to pin exact dependency versions
-- Supply chain audits MUST verify cryptographic hashes of all dependencies
+- Supply chain audits MUST verify cryptographic hashes of all dependencies against
+  values that the project keeps (a lock file), not against values that arrive with the
+  file
 
 ### Reproducible training
 

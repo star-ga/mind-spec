@@ -108,8 +108,11 @@ Rules:
 
 Because step 2 reads only bytes that step 1 has already hash-verified, the check is
 **self-attesting**: it does not trust the build host, the compiler version string,
-or any out-of-band claim. A tampered or fast-tier artifact cannot pass, and a
-strict-tier artifact cannot be forged without producing a different `trace_hash`.
+or any out-of-band claim. An artifact whose body does not match its stored
+`trace_hash`, and a fast-tier artifact, cannot pass. The check does not show who made
+an artifact: `trace_hash` has no key, so a changed strict body with a new, fitting hash
+also passes. Origin needs a signature of a pinned key, or a `trace_hash` that the reader
+got by another path.
 
 This invariant adds **no wire-format surface**: `fp.tier` rides inside the existing
 `IRModule`, and the check consumes the existing `mic@3` bytes and existing

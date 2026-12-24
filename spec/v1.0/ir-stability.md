@@ -40,7 +40,7 @@ under `spec/v1.0/mic/` and `spec/mic/`:
 | `mic@1`  | `mic@1\n`    | `IRModule`       | this document                                           |
 | `mic@2`  | `mic@2\n`    | `Graph` (compat) | `spec/mic/mic2-spec.md`, deferred per RFC 0021          |
 | `mic@2.1`| `mic@2.1\n`  | `Graph` + MAP    | `spec/mic/mic2.1-spec.md` (RFC 0014 — MAP carrier)      |
-| `mic@3`  | `MIC3` magic | `IRModule` (binary) | `spec/mic/mic2.1-spec.md` §3 + RFC 0021 (steps 1–4 shipped, 5–6 in progress) |
+| `mic@3`  | `MIC3` magic | `IRModule` (binary) | [What `trace_hash` covers](#what-trace_hash-covers-and-what-a-reader-checks) + compiler RFC 0021 (`mind/docs/rfcs/0021-canonical-ir-unification.md`; steps 1–4 shipped, 5–6 in progress) |
 
 Per RFC 0021, `mic@3` is the **canonical binary serialisation of the
 `IRModule` data shape** that `mic@1` text serialises today; the two are
@@ -69,6 +69,51 @@ supersedes the original GAP-1 `mic@1`-text rule).  This makes `mic@3` the
 load-bearing anchor for the entire attestation surface.  Implementations
 claiming evidence-chain emission MUST honour this `mic@3` anchor; hashing on
 the `mic@1` textual form or the `mic@2.x` binary form is non-conformant.
+
+## What `trace_hash` covers and what a reader checks
+
+This section states what `mindc` 0.10.6 writes and what its `verify` command checks.
+
+### Bytes
+
+- An artifact is a **body**, then an optional **MAP epilogue**. Nothing follows.
+- The body starts with the four bytes `MIC3` and one version byte: `0x02` (base),
+  `0x03` (the module has scoped value-type tables) or `0x05` (the module holds a
+  string constant). The body grammar is in compiler RFC 0021 and
+  `mind/src/ir/compact/v3/`; this specification does not restate it.
+- The epilogue starts with the byte `0x4D`, then a ULEB128 entry count, then the
+  entries in ascending order of their key bytes. One entry is: ULEB128 key length,
+  key, one value tag, value. Tag `0x00` is a string and tag `0x02` is bytes, each as
+  ULEB128 length then the bytes. Tag `0x01` is an integer, as ULEB128 of its zigzag
+  form. Each ULEB128 number uses the shortest form.
+
+### Hash input
+
+`trace_hash` is SHA-256 of the **body bytes**: from the first byte of `MIC3` to the
+last byte before `0x4D`. No entry of the epilogue is in the input. The hash has no key.
+
+### Checks of a reader
+
+1. Decode one body and the optional epilogue, encode both again, and refuse the
+   artifact unless the result equals its bytes. A trailing byte, a duplicate key and an
+   unknown `evidence_chain.*` or `signature.*` key are refused.
+2. Refuse a body that is not SSA well-formed.
+3. Require `evidence_chain.substrate`, `toolchain` (strings), `determinism`
+   (`deterministic` or `nondeterministic`), `schema` (`2` when `toolchain` has the form
+   `<version>+<id>`, else `1`), `trace_hash` (32 bytes) and `trace_hash_kind`
+   (`mic3-bytes`).
+4. Compute SHA-256 of the body and compare it with `evidence_chain.trace_hash`.
+5. Derive determinism and the floating-point mode from the body, not from the entries.
+6. Apply the signature rules of [`security.md`](./security.md).
+
+### What a pass means
+
+With no signature and no pinned key, a pass means **structurally intact, origin not
+shown**: the body fits the hash that travels with it. A party that changes the body can
+store a new hash that fits the new body. `substrate`, `toolchain`, `parent` and
+application keys are not checked. To know that a file is the expected one, compare
+`trace_hash` with a value that you got by another path, or require a signature of a
+pinned key. Vectors: [`vectors/evidence/`](./vectors/evidence/README.md).
 
 ## Bench-gate discipline
 

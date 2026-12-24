@@ -1,0 +1,13 @@
+{
+  "written_by": "mindc 0.10.6 (88efbbd8ecd9feabdbeadc3b116b109280e32766)",
+  "vectors": [
+    {"artifact": "evidence.mic3", "body": "body.mic3", "source": "source.mind",
+     "verify_without_key": "structurally intact, origin not shown"},
+    {"artifact": "changed.mic3", "body": "body-changed.mic3", "source": "source-changed.mind",
+     "verify_without_key": "structurally intact, origin not shown"},
+    {"artifact": "hybrid.mic3", "body": "body.mic3", "source": "source.mind",
+     "verify_without_key": "signature fits the entries, signer not shown"},
+    {"artifact": "leg-removed.mic3", "body": "body.mic3", "source": "source.mind",
+     "verify_without_key": "refused"}
+  ]
+}

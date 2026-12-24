@@ -64,7 +64,9 @@ Different parts of the specification have different stability guarantees:
   `IRModule` data shape are stable; `mic@3` bytes are the load-bearing anchor for the
   `trace_hash` field carried in evidence-chain MAP epilogues — `trace_hash = SHA-256(canonical mic@3
   bytes)` (RFC 0016 GAP-1; re-anchored 2026-05-31 after a collision audit, supersedes the original
-  `mic@1`-text rule).
+  `mic@1`-text rule). The stable `mic@3` wire is what `mindc` writes today (version bytes
+  `0x02`, `0x03`, `0x05`). The `0x04` layout is a draft that this guarantee does not cover
+  ([status](../../docs/spec/mic3-v04-status.md)).
 
 ### Evolving
 

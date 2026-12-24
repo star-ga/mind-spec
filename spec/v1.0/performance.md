@@ -590,7 +590,7 @@ This section contains empirically validated benchmark results for the reference 
 | Compilation Backend | XLA (C++) | Custom Rust | Specialized for tensor DSL |
 | Compilation Speed | 37.5-360.5 ms (cold-start) | 1.8-15.5 µs (frontend) | MIND 21,200-95,100× faster |
 | Autodiff | jax.grad() transforms | Compile-time IR | Zero runtime cost |
-| Determinism | Mostly deterministic | 100% guaranteed | Cryptographic proof |
+| Determinism | Mostly deterministic | Strict mode, checked by `mindc verify` | SHA-256 of the canonical IR |
 
 ### OpenAI Triton
 

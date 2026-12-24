@@ -312,6 +312,10 @@ non-determinism is a **traced, attested opt-in** across three layers:
 The attestation can never lie, and non-determinism is always **opt-in and
 labelled, never by accident**. ✅
 
+This is a statement about the label and the body. Who made an artifact is shown only
+by a signature of a pinned key
+([security](spec/v1.0/security.md)).
+
 ---
 
 ## Summary

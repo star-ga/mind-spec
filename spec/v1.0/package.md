@@ -100,6 +100,35 @@ features = ["gpu"]
 dependencies = ["core 1.0"]
 ```
 
+## Dependencies as `mindc` resolves them (0.10.6)
+
+`mindc` resolves `path` and `git` dependencies. It has no registry client. The registry
+source, the index protocol and the `[[package]]` form above are the design of a later
+client.
+
+`mindc lock` writes `Mind.lock` with `schema_version = 1` and one `[[dependencies]]` entry
+for each dependency:
+
+| Field | Meaning |
+|-------|---------|
+| `name` | Key of the dependency in `Mind.toml` |
+| `source` | `path:<path>` or `git+<url>` |
+| `rev` | Full 40-character commit of a git dependency; empty for a path dependency |
+| `tree_sha256` | Hash of the file tree |
+| `source_resolved` | Path on this machine |
+
+A git dependency can name `rev`, `tag` or `branch` in `Mind.toml`. The lock records the
+commit, and a later fetch takes that commit, not the branch. A symbolic link in a fetched
+tree is refused.
+
+`tree_sha256` is SHA-256 of the concatenation, over the files in ascending order of their
+relative path with `/` separators, of: path, `0x00`, lowercase hex SHA-256 of the file,
+`0x00`. `.git` and `.mind_tree_sha256` are left out. A build refuses a missing lock and a
+tree whose hash differs from the lock.
+
+The value protects the files against a change after `mindc lock`. It does not show who
+wrote them: review the commit that the lock names.
+
 ## Integrity Hash Format
 
 Package integrity uses the Subresource Integrity (SRI) format:
@@ -220,6 +249,9 @@ Attestations follow the in-toto SLSA format:
 | Level 2 | Hosted build service, signed provenance |
 | Level 3 | Hardened builds, non-falsifiable provenance |
 
+This chapter defines no check by which a client verifies the identity of a builder.
+Client verification of SLSA provenance is not specified in 1.x.
+
 ### SBOM Formats
 
 #### SPDX 3.0
@@ -278,6 +310,10 @@ POST body: {
 | `standard` | Block critical/high | Deny copyleft | Require all |
 | `strict` | Block all known | Allow-list only | Require + verify |
 
+"Verify" for a registry package is not specified in 1.x. A `cksum` from the registry that
+also serves the file shows damage in transfer, not a change by a party that controls the
+registry.
+
 ### License Categories
 
 | Category | Examples |
@@ -317,7 +353,7 @@ core.workspace = true  # Inherits version from workspace
 | P2001 | Dependency resolution conflict |
 | P2002 | Cycle detected in dependencies |
 | P3001 | Integrity verification failed |
-| P3002 | Signature verification failed |
+| P3002 | Signature verification failed (reserved: package signatures, keys and trust roots are not specified in 1.x; release signing is in [`security.md`](./security.md#cryptographic-integrity)) |
 | P4001 | Policy violation (vulnerability) |
 | P4002 | Policy violation (license) |
 
@@ -327,7 +363,7 @@ Implementations MUST:
 
 1. Support the manifest format specified above
 2. Generate lockfiles with integrity hashes
-3. Verify integrity on install
+3. Verify integrity on install, against the value that the project's lock file records
 4. Support the sparse registry protocol
 5. Implement PubGrub or equivalent resolver
 

@@ -178,7 +178,7 @@ silently truncate.
 | `target.*`         | RFC 0014  | Per-substrate lowering-tier metadata             |
 | `verify.*`         | RFC 0017  | Cross-substrate verification certificate hashes  |
 | `agent.*`          | RFC 0019  | Deterministic agent-substrate trace links        |
-| `signature.*`      | this spec | Detached signing (§6)                            |
+| `signature.*`      | this spec | Detached signing (Appendix A, historical)        |
 
 Key structure within each namespace is defined by the owning RFC, not here.
 
@@ -220,72 +220,10 @@ Byte-identity guarantees:
 
 ## 6. Signing surface
 
-**Historical format boundary:** this section specifies the detached mic@2.1
-surface. It does not authorize the reference compiler to trust a retired
-mic@3 evidence scheme. The current compiler production profile requires
-ML-DSA-87 AND SLH-DSA-SHAKE-256s; Ed25519 and the former Ed25519/ML-DSA-65
-hybrid are refused at signing and trust verification. See the
-[current evidence security contract](../v1.0/security.md).
-
-mic@2.1 reuses the Ed25519 primitive from
-`mind-mem/src/mind_mem/model_signing.py` (`sign_manifest` / `verify_manifest`).
-The signature is itself a MAP key:
-
-- `signature.scheme` — the crypto-agility algorithm tag (RECOMMENDED; selects the
-  verifier): `"ed25519"` | `"ml-dsa-65"` | `"hybrid-ed25519-ml-dsa-65"`. A verifier
-  MUST fail-closed on an unrecognized scheme (downgrade protection, per OMB M-26-15).
-  *(Was `signature.algo` in the Ed25519-only draft; renamed for the multi-scheme surface.)*
-- `signature.ed25519` — `bytes(...)` length 64. Classical Ed25519 signature (present for
-  scheme `ed25519` or `hybrid-*`).
-- `signature.pubkey` — `bytes(...)` length 32. OPTIONAL Ed25519 public key; if absent the
-  verifier resolves it out-of-band (key registry / CI publisher key).
-- `signature.mldsa` — `bytes(...)` ML-DSA-65 (FIPS-204) signature (present for scheme
-  `ml-dsa-65` or `hybrid-*`). The post-quantum signature.
-- `signature.mldsa_pubkey` — `bytes(...)` OPTIONAL ML-DSA-65 public key; resolved
-  out-of-band if absent.
-
-For scheme `hybrid-ed25519-ml-dsa-65`, BOTH `signature.ed25519` and `signature.mldsa` MUST
-be present and BOTH MUST verify (logical AND) — defence-in-depth across the classical→PQC
-transition. All `signature.*` keys remain additive and are stripped wholesale by the §6.1
-bytes-to-sign rule, so they never alter the `trace_hash` anchor.
-
-### 6.1 Bytes-to-sign rule (normative)
-
-The signature is computed over the **canonical mic@2.1 binary encoding of the
-artifact with the `signature.*` namespace removed**:
-
-1. Take graph G and MAP `m`.
-2. `m_signed = { k: v for k, v in m if not k.startswith("signature.") }`.
-3. `B = emit_micb(G, m_signed)` per §3.4 + §5.
-4. `sig = ed25519_sign(B, private_key)` — same primitive as
-   `mind_mem.model_signing.sign_manifest` but byte-oriented (expose the
-   bytes-form helper directly; do not UTF-8 round-trip).
-5. Set `m["signature.ed25519"] = sig` (+ optional pubkey/algo).
-6. Re-emit with populated `m`.
-
-Verification runs steps 1–3 against MAP-minus-`signature.*`, then
-`ed25519_verify(sig, B, pubkey)`.
-
-Why the binary form: it is deterministic-by-construction (interning, varint, no
-whitespace ambiguity) — the same discipline `model_signing` uses for its
-byte-canonical `MODEL_MANIFEST.txt`. Why omit the whole `signature.*` namespace:
-a signature cannot sign itself, and omitting the namespace lets a verifier
-attach its own `signature.pubkey` after-the-fact without invalidating.
-
-### 6.2 Crypto-agility (supersedes #288 "one primitive")
-
-The evidence chain is a covered surface under the US Federal PQC migration mandate
-(EO 14412: ML-DSA by 2031; OMB M-26-15: crypto-agility REQUIRED; FAR contractor rule),
-which makes classical-Ed25519-only signing non-conformant. The signing surface is therefore
-**crypto-agile**, not single-primitive: an implementation MUST support the ML-DSA-65
-(FIPS-204) post-quantum scheme, SHOULD support the `hybrid-ed25519-ml-dsa-65` scheme, and
-MAY retain classical `ed25519` for legacy verification. This supersedes the earlier #288
-"one signing primitive" decision, which predates the mandate.
-
-Ed25519 uses RFC 8032 parameters (byte-equivalent to `mind_mem.model_signing`); ML-DSA-65
-uses a conformant FIPS-204 implementation (the vetted `fips204` crate in the reference
-compiler). Do not re-implement the lattice math. The reference implementation lives in
-`mind/src/ir/compact/v3/{ed25519,mldsa}.rs` behind the `evidence-mldsa` feature.
+This specification sets no signing requirement for mic@2.1. The former text of this
+section is [Appendix A](#appendix-a-detached-signing-surface-historical-informative).
+The current signature of compiler artifacts is defined in the
+[evidence security contract](../v1.0/security.md).
 
 ## 7. Open questions for follow-up
 
@@ -338,5 +276,59 @@ value-tag space is small and any extension is a real change.
   on the `IRModule` data shape; `mic@3` binary + `mic@2.x` → `mind-model@2`
   demotion)
 - RFC 0019 — deterministic agent substrate (task #294, `agent.*`)
-- `mind-mem/src/mind_mem/model_signing.py` — Ed25519 primitive reused by §6
+- `mind-mem/src/mind_mem/model_signing.py` — Ed25519 primitive of Appendix A
 - RFC 8032 — EdDSA, §5.1 Ed25519 parameters
+
+## Appendix A. Detached signing surface (historical, informative)
+
+This appendix records an earlier design of a detached mic@2.1 signature. It sets no
+requirement, and it does not authorize the reference compiler to trust a retired mic@3
+evidence scheme. The compiler production profile is ML-DSA-87 AND SLH-DSA-SHAKE-256s;
+Ed25519 and the former Ed25519/ML-DSA-65 hybrid are refused at signing and trust
+verification. See the [current evidence security contract](../v1.0/security.md).
+
+Two limits of this design:
+
+- `signature.scheme` is inside the `signature.*` namespace, which the bytes-to-sign rule
+  leaves out. The tag is therefore not signed, and refusing an unknown tag does not stop
+  a change from one known tag to another. A reader takes the expected scheme from its own
+  policy.
+- A public key can stand in the artifact. A key from the artifact is never a trusted key.
+  A reader takes the expected key from its own policy.
+
+The design reused the Ed25519 primitive of `mind-mem/src/mind_mem/model_signing.py`
+(`sign_manifest` / `verify_manifest`). The signature is a MAP key:
+
+- `signature.scheme`: the algorithm tag, `"ed25519"`, `"ml-dsa-65"` or
+  `"hybrid-ed25519-ml-dsa-65"`. An unknown tag was refused.
+- `signature.ed25519`: `bytes(...)` of length 64, for `ed25519` or `hybrid-*`.
+- `signature.pubkey`: `bytes(...)` of length 32, optional Ed25519 public key.
+- `signature.mldsa`: `bytes(...)` ML-DSA-65 (FIPS-204) signature, for `ml-dsa-65` or
+  `hybrid-*`.
+- `signature.mldsa_pubkey`: `bytes(...)` optional ML-DSA-65 public key.
+
+For `hybrid-ed25519-ml-dsa-65` both signatures were to be present and to verify. All
+`signature.*` keys are additive and are removed by the bytes-to-sign rule, so they never
+alter the `trace_hash` anchor.
+
+### A.1 Bytes-to-sign rule (historical)
+
+The signature covers the canonical mic@2.1 binary encoding of the artifact with the
+`signature.*` namespace removed:
+
+1. Take graph G and MAP `m`.
+2. `m_signed = { k: v for k, v in m if not k.startswith("signature.") }`.
+3. `B = emit_micb(G, m_signed)` per §3.4 + §5.
+4. `sig = ed25519_sign(B, private_key)`, byte-oriented.
+5. Set `m["signature.ed25519"] = sig` (and the optional key and tag).
+6. Emit again with the filled `m`.
+
+Verification ran steps 1 to 3 on the MAP without `signature.*`, then
+`ed25519_verify(sig, B, pubkey)`.
+
+### A.2 Crypto-agility (historical)
+
+The draft asked for ML-DSA-65 (FIPS-204) support, recommended the
+`hybrid-ed25519-ml-dsa-65` scheme and kept `ed25519` for old artifacts. Ed25519 used
+RFC 8032 parameters. The compiler sources of these schemes are
+`mind/src/ir/compact/v3/{ed25519,mldsa}.rs`, behind the `evidence-mldsa` feature.
