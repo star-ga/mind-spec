@@ -97,3 +97,35 @@ def test_the_signature_rules_say_what_is_signed_and_what_is_trusted():
     appendix = detached[detached.index("## Appendix A."):]
     assert "signature.scheme" in appendix
     assert not re.search(r"\bMUST\b|\bSHOULD\b", appendix), "a retired surface sets no requirement"
+
+
+def words(path):
+    return " ".join((ROOT / path).read_text(encoding="utf-8").split())
+
+
+def test_the_hash_input_ends_where_the_body_grammar_ends_and_not_at_a_byte_value():
+    bodies = [read(vector["body"]) for vector in vectors()]
+    assert all(body[0] == 0x4D for body in bodies), "the body itself starts with the sentinel value"
+    text = words("spec/v1.0/ir-stability.md")
+    assert "before `0x4D`" not in text
+    assert "from the first byte of `MIC3` to the end of the body" in text
+    assert "A reader does not search for the byte `0x4D`" in text
+
+
+def test_the_schema_entry_follows_the_toolchain_string_in_every_chapter():
+    form = re.compile(r"[0-9][0-9A-Za-z.-]{0,31}\+(?:[0-9a-f]{40}(?:-dirty)?|unknown)")
+    for vector in vectors():
+        entries = epilogue(read(vector["artifact"]), read(vector["body"]))
+        toolchain = entries["evidence_chain.toolchain"].decode()
+        schema = entries["evidence_chain.schema"] >> 1  # an integer is stored in its zigzag form
+        assert schema == (2 if form.fullmatch(toolchain) else 1), toolchain
+    fixed = re.compile(r"schema=1\b|`evidence_chain\.schema`\s*\|\s*Integer `1`")
+    wrong = [page.name for page in SPEC.rglob("*.md") if fixed.search(page.read_text(encoding="utf-8"))]
+    assert not wrong, wrong
+    assert "`2` when `toolchain` has the form" in words("spec/v1.0/ir-stability.md")
+
+
+def test_the_float_tier_rfc_does_not_say_that_the_check_shows_who_made_an_artifact():
+    text = words("design/rfcs/0022-float-determinism-enforcement.md")
+    assert "The check does not show who made an artifact" in text
+    assert not re.search(r"tampered[^.]*cannot pass", text, re.I), "a changed body with a new hash does pass"

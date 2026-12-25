@@ -183,14 +183,14 @@ carries a Metadata-Attachment-Pair (MAP) epilogue with the following normative k
 | Key | Meaning |
 |---|---|
 | `evidence_chain.determinism` | `"deterministic"` or `"nondeterministic"` (the latter is a refusal-to-attest marker). These are the only legal values. Substrate-class strings such as `byte-identical-q16` are **not** MAP values. |
-| `evidence_chain.schema` | Integer `1` (RFC 0021). |
+| `evidence_chain.schema` | Integer `2` or `1`, by the form of `toolchain` ([schema number](./ir-stability.md#schema-number)). |
 | `evidence_chain.substrate` | RFC 0014 lowering-tier id as emitted by `mindc --target` (shipped default: `cpu`). |
-| `evidence_chain.toolchain` | `mindc` version string (e.g. `0.10.2`). Not a flags dump. |
+| `evidence_chain.toolchain` | `mindc` version string: `<version>+<id>` from mindc 0.10.6, a bare `<version>` in older artifacts (e.g. `0.10.2`). Not a flags dump. |
 | `evidence_chain.trace_hash` | **`SHA-256(canonical mic@3 bytes)`** — the full-fidelity binary `IRModule` (RFC 0016 GAP-1; re-anchored 2026-05-31 after a collision audit found `mic@1` text can drop function-body semantics, supersedes the original `mic@1`-text rule). Hashing on `mic@1` textual or `mic@2.x` bytes is **non-conformant.** |
 | `evidence_chain.trace_hash_kind` | `"mic3-bytes"` on current artifacts. |
 | `evidence_chain.parent` (OPTIONAL) | 32-byte `trace_hash` of the predecessor artifact. Absent on a root. |
 
-RFC 0021 emit set: `evidence_chain.{determinism,schema=1,substrate,toolchain,trace_hash[,parent]}`.
+RFC 0021 emit set: `evidence_chain.{determinism,schema,substrate,toolchain,trace_hash[,parent]}`.
 The chain is **tamper-evident**, not a signed authorship proof. Default emit is unsigned
 (`signature: absent`). Opt-in signing is additive (RFC 0016 Phase C). See
 [`ir-stability.md`](./ir-stability.md) for the normative carrier contract.

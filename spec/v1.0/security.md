@@ -143,7 +143,8 @@ Separately, **scalar** IEEE-754 `f64`/`f32` arithmetic (+ − × ÷ √) is lowe
 - Implementations MAY emit an **embedded, tamper-evident** evidence-chain
   MAP epilogue (without a signature it shows a change by accident, or a change against a
   `trace_hash` that the reader got by another path) on the compiled IR carrying
-  `evidence_chain.{determinism,schema=1,substrate,toolchain,trace_hash[,parent]}`
+  `evidence_chain.{determinism,schema,substrate,toolchain,trace_hash[,parent]}`
+  ([schema number](./ir-stability.md#schema-number))
   and the shipped kind key `evidence_chain.trace_hash_kind`
 - The `trace_hash` MUST anchor on the canonical `mic@3` bytes — `trace_hash = SHA-256(canonical
   mic@3 bytes)`, the full-fidelity binary `IRModule` (RFC 0016 GAP-1; re-anchored 2026-05-31 after a

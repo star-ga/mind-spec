@@ -55,7 +55,8 @@ The header `mic@1\n` MUST appear as the first non-whitespace bytes of any
 
 An `IRModule` may carry an **evidence-chain attestation** — a Metadata-
 Attachment-Pair (MAP) epilogue with the RFC 0021 emit set
-`evidence_chain.{determinism,schema=1,substrate,toolchain,trace_hash[,parent]}`
+`evidence_chain.{determinism,schema,substrate,toolchain,trace_hash[,parent]}`
+([schema number](#schema-number))
 and the shipped kind key `evidence_chain.trace_hash_kind`.  The MAP attaches to `mic@2.1`
 compact IR via the MAP-carrier extension (RFC 0014) and to `mic@3` binary
 IR via the trailing `0x4D` sentinel epilogue (RFC 0021 step 2).
@@ -90,7 +91,9 @@ This section states what `mindc` 0.10.6 writes and what its `verify` command che
 ### Hash input
 
 `trace_hash` is SHA-256 of the **body bytes**: from the first byte of `MIC3` to the
-last byte before `0x4D`. No entry of the epilogue is in the input. The hash has no key.
+end of the body. The body ends where the decoder of the body grammar stops. A reader
+does not search for the byte `0x4D`: a body holds that value too, and `MIC3` starts
+with it. No entry of the epilogue is in the input. The hash has no key.
 
 ### Checks of a reader
 
@@ -99,12 +102,17 @@ last byte before `0x4D`. No entry of the epilogue is in the input. The hash has 
    unknown `evidence_chain.*` or `signature.*` key are refused.
 2. Refuse a body that is not SSA well-formed.
 3. Require `evidence_chain.substrate`, `toolchain` (strings), `determinism`
-   (`deterministic` or `nondeterministic`), `schema` (`2` when `toolchain` has the form
-   `<version>+<id>`, else `1`), `trace_hash` (32 bytes) and `trace_hash_kind`
-   (`mic3-bytes`).
+   (`deterministic` or `nondeterministic`), `schema` (integer, see below),
+   `trace_hash` (32 bytes) and `trace_hash_kind` (`mic3-bytes`).
 4. Compute SHA-256 of the body and compare it with `evidence_chain.trace_hash`.
 5. Derive determinism and the floating-point mode from the body, not from the entries.
 6. Apply the signature rules of [`security.md`](./security.md).
+
+### Schema number
+
+`evidence_chain.schema` is `2` when `toolchain` has the form `<version>+<id>`, else `1`.
+`<version>` is 1 to 32 bytes of `[0-9A-Za-z.-]` that start with a digit. `<id>` is
+40 lowercase hexadecimal digits, with or without `-dirty`, or the word `unknown`.
 
 ### What a pass means
 

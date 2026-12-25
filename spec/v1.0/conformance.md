@@ -50,8 +50,8 @@ Implementations claiming **evidence-chain emission** (RFC 0016) MUST:
   `mic@1`-text rule). Hashing on the `mic@1` textual form, on the `mic@2.x` binary form, or on any
   derivative serialisation is **non-conformant**.
 - Emit the RFC 0021 key set when the chain is present:
-  `evidence_chain.{determinism,schema=1,substrate,toolchain,trace_hash}` plus
-  `evidence_chain.trace_hash_kind`. `evidence_chain.parent` is OPTIONAL.
+  `evidence_chain.{determinism,schema,substrate,toolchain,trace_hash}` plus
+  `evidence_chain.trace_hash_kind`, with the [schema number](./ir-stability.md#schema-number). `evidence_chain.parent` is OPTIONAL.
   `evidence_chain.determinism` MUST be `"deterministic"` or `"nondeterministic"`.
 
 **Signing status.** Default-emit conformance is **emission + hash anchoring**
