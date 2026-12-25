@@ -242,6 +242,11 @@ literal makes one negative value, so `let a: u8 = -1;` is `E2408`. `~e` is the b
 and has its type; `!` takes a `bool` only. The unary operators are `-`, `!` and `~`: there is no unary `+`, and Core
 v1 has no references, so `+x` and `&x` have no derivation and MUST be refused with `E1101`.
 
+> **Reference compiler 0.10.7.** The reference differs from the table above in these places: two arrays of numbers
+> keep their arithmetic and bit operators, element by element; two written units, `() == ()`, are equal in a build
+> (`mindc test` stops at a written `()` in a comparison with a message); and an operator on two values of the type
+> `bytes` calculates with their addresses, without a message.
+
 ### Floating-point comparisons
 
 For `f32` and `f64` operands, `<`, `<=`, `>`, `>=` and `==` are IEEE 754 ordered comparisons: each is
@@ -302,6 +307,18 @@ of its type does not wrap: `let x: u8 = 200 + 100;` is refused at check time
 
 An operator on tensors of an integer dtype gives these values for each element, and the integer reductions wrap at the
 width of the dtype ([Reductions](./ir.md#reductions)).
+
+> **Reference compiler 0.10.7.** An integer of 8, 16 or 32 bits has the width of its type in a calculation, also
+> behind a `let`, a field, an element, a payload or a call result, and `mindc check` names each such calculation that
+> goes into 64 bits with the warning `value_change`. The reference does not yet follow this section in these places:
+>
+> - Two integer types in one operator are not refused, and the wider operand keeps its value: an `i64` field of 1000
+>   plus a `u8` of 1 is 1001.
+> - A number that `vec_get` or `map_get` gives calculates in 64 bits, whatever the collection holds.
+> - A closure that captures a name without a written type calculates in 64 bits where the value of the name comes from
+>   a method or a tuple.
+>
+> The native back end refuses `i32` and `u32` by name in a `let`, a constant, a parameter, a result and a field.
 
 ### Integer division and remainder
 
@@ -695,6 +712,11 @@ is expected. A block that ends in a tail expression of another type, an `if` wit
 fault at that expression. When that expression is an `if` with `else`, a `match` or a block, the fault stands in each
 branch, arm or inner block that ends with a value of another type, by the same rule.
 
+> **Reference compiler 0.10.7.** A function with a result type that can come to its end without a value is built, with
+> the warning `no_value` at its closing brace, and such an end gives 0. A call whose value is read is refused with
+> `E2001` where no way of the function gives a value. A `return;` without a value in a function that names a result
+> gives 0, or an empty value, with no message.
+
 ## Loops
 
 `while c { ... }`, `for p in e { ... }` and `loop { ... }` are expressions (`WhileExpression`, `ForExpression` and
@@ -717,6 +739,10 @@ a value, so `let r = 0..4;` and `a[1..3]` have no derivation and MUST be refused
 names the slice form `a[1:3]`. Without `..` or `..=`, the expression after `in` is an ordinary expression. A value
 there that is no fixed array, no container and no slice, such as a number, a struct, a tuple or an `Option`, MUST be
 refused at check time with `E2001`: `for x in 5 { }`.
+
+> **Reference compiler 0.10.7.** The reference does not yet give `p` the type of the bounds: the counter of
+> `for i in 0..n` is an `i64`, also with an `i32` or a `u8` bound, so `i * i` is not cut. A range that starts at a
+> `u64` value has a `u64` counter.
 
 A `for` loop over a fixed array, a container ([Records and containers](./memory.md#records-and-containers)) or a slice
 reads its length one time, at the start of the loop. For each index from 0 to that length minus 1, in order, one
@@ -879,6 +905,9 @@ followed by `{` starts the block, and a record literal there is written in paren
 valid, and `if P { x: 1 }.x == 1 { }` has no derivation and MUST be refused with `E1101`, with the form in parentheses
 in the message. So `if b { }` reads the same as every other head.
 
+> **Reference compiler 0.10.7.** A record literal that leaves out a field or names one twice is refused with `E2001`.
+> The reference also refuses a name that is not a field of the struct with `E2001`, not with `E2002`.
+
 ## Patterns and match
 
 A pattern (`Pattern` of [`grammar-syntax.ebnf`](./grammar-syntax.ebnf)) stands in a `let`, in the header of a `for`
@@ -952,6 +981,10 @@ by a fixed order: the variants in declaration order, `false` before `true`, and 
 the arms before a dead arm, because its guard can be false: `match x { n if n >= 0 => 1, n if n < 0 => 2, }` is
 refused with `E2311`, and `5 if c => 1, 5 => 2, _ => 3,` has no dead arm.
 
+> **Reference compiler 0.10.7.** In a `match` arm, the reference does not yet ask a struct pattern for every field: a
+> field that the pattern does not name is not read (`..` may say so). It refuses an unknown field and a field that is
+> named twice with `match::struct_pattern` at the arm.
+
 ## Statement separators
 
 The separators are the ones that [`grammar-syntax.ebnf`](./grammar-syntax.ebnf) writes. `;` is required after a `let`,
@@ -980,6 +1013,9 @@ Beside `> =`, where a space breaks the joined angles of one operator ([Tokens](.
 place where a space counts between two tokens. In release 0.10 `assert !(c);`, with a space, is valid and asserts that
 `c` is false. Planned for release 0.11: `assert` followed by `!` is refused in the same way with a space too.
 `assert (!(c));` is valid in both.
+
+> **Reference compiler 0.10.7.** It refuses `assert!(c)` and `assert! (c)` with `E1105`. It does not yet refuse
+> `assert!c`, without brackets.
 
 A source formatter MAY read a source in which one of these separators is missing and write it with the
 separator. That reading is a repair of the text that the formatter does before it writes the strict form;

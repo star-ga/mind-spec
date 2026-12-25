@@ -58,6 +58,9 @@ names `array<T>`, `string` and `str` where the program declares no such type, MU
 `Map<K, V>`, `String`). Until the reference implementation follows, it reads `array<T>` as `Vec<T>`. In Core v1 the type
 arguments belong to the predeclared generic types `Option<T>`, `Result<T, E>`, `Vec<T>`, `Map<K, V>` and `Tensor<D, S>`.
 
+> **Reference compiler 0.10.7.** The reference reads `string` as the name of the type of texts, as in
+> `let v: string = "abc";`, and refuses a struct or an enum of the program with that name.
+
 **Type aliases.** `type A = B;` makes `A` another name of the type `B`: the two names are one type at every place
 where a type is written or compared. This holds through a chain of aliases (`type C = A;`), for a struct (`A { x: 1 }`),
 for an enum (`A::V`), and for the result type of `main`. An alias that leads back to its own name (`type A = A;`, or
@@ -374,6 +377,12 @@ with no expected type is an `i64` with the value 512, and in `let m: u8 = 1 << c
    [cast table](./language.md#casts) gives the value: `4294967297 as i32` is 1, `2.9 as i64` is 2, and
    `1.0e30 as i32` is 2147483647. Rules 3 and 4 apply to that default type, not to the target type of the cast.
 
+> **Reference compiler 0.10.7.** The reference does not yet refuse a literal outside the range of a written integer
+> type: the place keeps the low bits of the width (`300` in a `u8` is 44, `-1` is 255), and a number above the largest
+> of the type has a warning. A constant is judged by its value: `const BIG: i64 = 300;` in a `u8` is `E2001`. A
+> decimal literal above the largest `i64` is refused with `E2408` where the program computes with it and no type is
+> written for it.
+
 ### Implicit change of a number type
 
 A value of one number type may stand where another number type is expected only when the expected type holds every value
@@ -415,6 +424,18 @@ give, or among the elements of an array literal, also at one place inside them, 
 [`E2001`](./errors.md#e2001-type-mismatch), because the whole has one type: with an `i32` `a` and an `i64` `b`,
 `let y = if c { a } else { b };`, `if c { Some(a) } else { Some(b) }`, `[a, b]` and `[[a], [b]]`. In
 `if c { a } else { 1 }` the 1 is an `i32` ([Type of a literal](#type-of-a-literal)).
+
+> **Reference compiler 0.10.7.** The reference refuses with `E2001` an integer that goes into a place with a written
+> type when the type of the place does not hold each value of the type of the integer and has another width. It does
+> not yet refuse these; each one is a warning, and release 0.11 refuses the first two:
+>
+> - a value of the same width and the other sign, such as `u64` into `i64` (`sign_change`);
+> - a value of a `let` without a written type, of the counter of a `for` with no written bound, or of arithmetic on
+>   them, into a narrower place (`narrowing`);
+> - a length into a smaller place (`narrowing`).
+>
+> A length (`v.len()`, `vec_len(v)`) goes into a `u64` or `usize` place without a cast. A list, a map or a set at a
+> place that takes an `i64` is read as the address of its memory, with no message.
 
 ### Struct literal bindings
 

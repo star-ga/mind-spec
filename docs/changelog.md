@@ -9,6 +9,22 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed: the rulings that go with release 0.10.7 of the reference compiler (@@TAG_DATE@@)
+
+- **Integer width.** Every integer operator gives a value of its type at the width of that type, in every place; the
+  new section [Integer arithmetic](../spec/v1.0/language.md#integer-arithmetic) states it, and the layout of
+  `#[repr(C)]` takes all eight integer types.
+- **Statements and expressions.** The body of a loop is `unit`; a `for` over a value that is no container is refused;
+  a block that ends in a `return` diverges, and the place of a missing value is stated; a left operand in parentheses
+  has no derivation (`E1101`); `assert` directly followed by `!` is refused (`E1105`).
+- **Types and values.** A later assignment can give `None` its type; a tuple and a tensor are copied; an enum that
+  holds itself is refused (`E2407`); a generic type writes all its type arguments; a call of the name of a type is
+  `E2409`.
+- **Tensors and gradients.** A store names one element of a tensor of rank 1; a store into a row, a slice or an element
+  of a tensor of rank 2 or more is refused (`E2402`); a cast is refused (`E5001`) only when a gradient goes through it.
+- **Conformance rows.** New rows with the status `stop`, with its exit status, and with the field `extension`.
+- **Reference compiler.** Where release 0.10.7 does not yet follow a rule, a note at the rule says so.
+
 ### Fixed: notation, shape formulas, examples and the Core IR prototype (2026-12-21)
 
 - **Conv2d output shape.** [Core IR](../spec/v1.0/ir.md#linear-and-tensor-algebra) states one formula for each padding

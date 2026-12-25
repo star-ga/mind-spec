@@ -173,7 +173,8 @@ types, such as the `/` there, is refused with
 left operand is 8- or 16-bit also masks the shift count with the width minus
 one, so with `a: u8 = 1`, `a << 8` is 1. Known gaps,
 where agreement with compiled artifacts is not claimed, include: 32-bit
-intermediates are not re-masked by the evaluator; a field read through a
+intermediates are not re-masked by the evaluator before release 0.10.7 (since 0.10.7 it wraps an `i32` or `u32` result
+at 32 bits, as the compiled build does); a field read through a
 non-identifier receiver and an array element read by index are width-neutral in
 intermediate arithmetic; a binding, parameter or return value of narrow-element
 array or slice type is not narrowed by the evaluator (only struct fields are
