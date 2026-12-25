@@ -242,7 +242,7 @@ literal makes one negative value, so `let a: u8 = -1;` is `E2408`. `~e` is the b
 and has its type; `!` takes a `bool` only. The unary operators are `-`, `!` and `~`: there is no unary `+`, and Core
 v1 has no references, so `+x` and `&x` have no derivation and MUST be refused with `E1101`.
 
-> **Reference compiler 0.10.7.** The reference differs from the table above in these places: two arrays of numbers
+> **Reference compiler 0.10.7.** The reference differs from the table above in these places: two fixed arrays of numbers (`[T; N]`)
 > keep their arithmetic and bit operators, element by element; two written units, `() == ()`, are equal in a build
 > (`mindc test` stops at a written `()` in a comparison with a message); and an operator on two values of the type
 > `bytes` calculates with their addresses, without a message.
