@@ -244,7 +244,7 @@ lists the features compiled into the binary, and there is no line for the specif
 
 ```console
 $ mindc --version
-mind 0.10.7 (@@MIND_COMMIT@@)
+mind 0.10.7 (e4a8d9f6025b521cb7f647d5608edc0d578701ac)
 config: profile=release features=autodiff,cross-module-imports,default,evidence-mldsa,evidence-slhdsa,fips204,mlir-build,mlir-lowering,mlir-subprocess,sha2,std-surface,which target=x86_64-unknown-linux-gnu
 digest: sha256:@@MINDC_BINARY_SHA256@@
 ```
