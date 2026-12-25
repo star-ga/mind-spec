@@ -9,7 +9,7 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Changed: the rulings that go with release 0.10.7 of the reference compiler (@@TAG_DATE@@)
+### Changed: the rulings that go with release 0.10.7 of the reference compiler (2026-12-25)
 
 - **Integer width.** Every integer operator gives a value of its type at the width of that type, in every place; the
   new section [Integer arithmetic](../spec/v1.0/language.md#integer-arithmetic) states it, and the layout of
