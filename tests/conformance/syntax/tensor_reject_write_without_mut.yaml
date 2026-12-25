@@ -10,9 +10,12 @@ profile: cpu
 input:
   source: |
     fn main() -> i64 {
-        let t = tensor([[1, 2, 3], [4, 5, 6]]);
-        t[1, 0] = 9;
-        return t[1, 0];
+
+        let v = tensor([1, 2, 3]);
+
+        v[1] = 9;
+
+        return v[1];
     }
 
 expected:

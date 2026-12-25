@@ -1,18 +1,21 @@
-# MIND Conformance Test: t[1, 0] = 9 changes one element
+# MIND Conformance Test: v[1] = 9 on a tensor of rank 1 changes one element
 # Specification reference: spec/v1.0/shapes.md#indexing-a-tensor
 # Category: syntax
 # Profile: cpu
 
-description: "t[1, 0] = 9 changes one element"
+description: "v[1] = 9 on a tensor of rank 1 changes one element"
 category: syntax
 profile: cpu
 
 input:
   source: |
     fn main() -> i64 {
-        let mut t = tensor([[1, 2, 3], [4, 5, 6]]);
-        t[1, 0] = 9;
-        return t[1, 0] * 10 + t[0, 1];
+
+        let mut v = tensor([1, 2, 3]);
+
+        v[1] = 9;
+
+        return v[0] * 100 + v[1] * 10 + v[2];
     }
 
 expected:
@@ -21,4 +24,4 @@ expected:
     result:
       dtype: i64
       shape: []
-      values: 92
+      values: 193

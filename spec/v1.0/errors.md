@@ -827,14 +827,17 @@ exclusivity analysis; those guarantees remain future work.
   [`E2033`](#e2033-borrowed-slice-capability-violation), as is a push through either.
 - **Required context**: the left operand or the receiver, the location of the assignment or of the call and, for
   a place, the location of the binding of its root, with the fix: declare the root with `let mut`, or change a
-  place.
-- **Also**: a store into a row or a slice of a tensor, `t[0] = u;` on a tensor of rank 2 ([Indexing a
-  tensor](./shapes.md#indexing-a-tensor)), a place whose root is a `const` item, an assignment to the capture of a
-  [closure binding](./language.md#bindings-and-assignment) in its body, the target of a compound assignment that is not
-  a place, and a container whose root is not declared with `let mut` as the argument for a parameter of the type
+  place. For a store into one element of a tensor of rank 2 or more, the context is the left operand, the rank and the
+  location of the assignment; the message says that release 0.10 does not have the store and names no other form for it.
+- **Also**: a store into one element of a tensor of rank 2 or more, `t[0][1] = 9;`, and a store into a row of a
+  tensor, `t[0] = u;` on a tensor of rank 2 ([Indexing a tensor](./shapes.md#indexing-a-tensor)), a store into a slice
+  of a tensor, an array or a `Vec`, `a[0:2] = b;`, a place whose root is a `const` item, an assignment to the capture of
+  a [closure binding](./language.md#bindings-and-assignment) in its body, the target of a compound assignment that is
+  not a place, and a container whose root is not declared with `let mut` as the argument for a parameter of the type
   `&mut [T]`.
 - **Example**: `E2402: cannot assign to 'x', which is not declared with 'let mut', at line 3, column 5`;
-  `E2402: cannot change 'xs' by 'push': 'xs' is not declared with 'let mut', at line 3, column 5`
+  `E2402: cannot change 'xs' by 'push': 'xs' is not declared with 'let mut', at line 3, column 5`;
+  `E2402: release 0.10 has no store into an element of 't', a tensor of rank 2, at line 3, column 5`
 - **Check/build contract**: checking and artifact-producing builds MUST refuse the same source with `E2402`.
 
 ### E2403: Invalid entry function

@@ -394,8 +394,6 @@ code, and a check that reads the table is later work.
 | [`open_type_accept_other_branch`](./open_type_accept_other_branch.yaml) | accept, returns 7 | [Type inference](../../../spec/v1.0/types.md#type-inference): the missing part comes from another branch |
 | [`open_type_reject_nothing_gives_it`](./open_type_reject_nothing_gives_it.yaml) | reject, `E2003` | [Type inference](../../../spec/v1.0/types.md#type-inference): nothing in the body gives the missing part |
 | [`tensor_accept_copy`](./tensor_accept_copy.yaml) | accept, returns 19 | [Indexing a tensor](../../../spec/v1.0/shapes.md#indexing-a-tensor): a tensor is a value |
-| [`tensor_accept_element_write`](./tensor_accept_element_write.yaml) | accept, returns 92 | [Indexing a tensor](../../../spec/v1.0/shapes.md#indexing-a-tensor): an index with one item for each axis is a place |
-| [`tensor_reject_write_without_mut`](./tensor_reject_write_without_mut.yaml) | reject, `E2402` | [Indexing a tensor](../../../spec/v1.0/shapes.md#indexing-a-tensor): as above: the root of the place is not mutable |
 | [`tuple_accept_copy`](./tuple_accept_copy.yaml) | accept, returns 19 | [Record identity and fixed-array values](../../../spec/v1.0/types.md#record-identity-and-fixed-array-values): a tuple is a value container |
 | [`tuple_accept_record_element`](./tuple_accept_record_element.yaml) | accept, returns 35 | [Record identity and fixed-array values](../../../spec/v1.0/types.md#record-identity-and-fixed-array-values): a record that is an element stays the same record |
 | [`tuple_reject_write_without_mut`](./tuple_reject_write_without_mut.yaml) | reject, `E2402` | [Bindings and assignment](../../../spec/v1.0/language.md#bindings-and-assignment): the root of the place `b.0` is not mutable |
@@ -412,6 +410,10 @@ code, and a check that reads the table is later work.
 | [`assign_reject_tuple_in_parentheses`](./assign_reject_tuple_in_parentheses.yaml) | reject, `E1101` at 4:12 | [Bindings and assignment](../../../spec/v1.0/language.md#bindings-and-assignment): a tuple in parentheses is no left operand |
 | [`open_type_reject_second_assignment`](./open_type_reject_second_assignment.yaml) | reject, `E2001` | [Type inference](../../../spec/v1.0/types.md#type-inference): `Some(1)` gives `Option<i64>`, so `Some(true)` is the fault |
 | [`tail_reject_place_in_branch`](./tail_reject_place_in_branch.yaml) | reject, `E2001` at 2:12 | [Bindings and assignment](../../../spec/v1.0/language.md#bindings-and-assignment): the fault stands at `true`, not at the `if` |
+| [`tensor_accept_element_write`](./tensor_accept_element_write.yaml) | accept, returns 193 | [Indexing a tensor](../../../spec/v1.0/shapes.md#indexing-a-tensor): the accept side of the three rows below: a tensor of rank 1 |
+| [`tensor_reject_write_without_mut`](./tensor_reject_write_without_mut.yaml) | reject, `E2402` | [Indexing a tensor](../../../spec/v1.0/shapes.md#indexing-a-tensor): as above: the root of the place is not mutable |
+| [`tensor_reject_element_store_rank_2`](./tensor_reject_element_store_rank_2.yaml) | reject, `E2402` | [Indexing a tensor](../../../spec/v1.0/shapes.md#indexing-a-tensor): the store comes with a later release; the read `t[0][1]` is valid |
+| [`tensor_reject_element_store_two_items`](./tensor_reject_element_store_two_items.yaml) | reject, `E2402` | [Indexing a tensor](../../../spec/v1.0/shapes.md#indexing-a-tensor): as above, with two items in one index |
 
 ## Rows of the grammar decisions
 
