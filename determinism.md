@@ -299,8 +299,9 @@ non-determinism is a **traced, attested opt-in** across three layers:
    artifact by accident.
 2. **Honest attestation.** With that flag the program compiles, and its
    `evidence_chain.determinism` field — *derived from the IR* — declares
-   `nondeterministic`. Every deterministic module (including seeded
-   `randn(shape, seed)`) declares `deterministic`. The flag authorises the
+   `nondeterministic`. Every module that the compiler can prove deterministic
+   declares `deterministic`. A module that it cannot decide declares
+   `nondeterministic`, also when its runs agree. The flag authorises the
    *build*, never the *label*.
 3. **Verify re-derivation (tamper-proof).** The `determinism` field is a MAP-epilogue
    key, outside the `trace_hash` anchor, so on an unsigned artifact it would be
