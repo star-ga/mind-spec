@@ -47,8 +47,9 @@ interoperability and exotic-chip reach. Both paths MUST produce deterministic ou
 host; cross-substrate bit-identity is additionally required for integer/Q16.16 computations and — as
 of the 2026-07-05 hardware verification — for scalar IEEE-754 `f64`/`f32` arithmetic (+ − × ÷ √)
 on the strict no-FMA path, both proven byte-identical across x86_64 (AVX2) and ARM64 (NEON) (CPU measured). GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026).
-Cross-substrate bit-identity for `f32`/`f64` vector reductions and transcendentals remains roadmap
-(see `spec/v1.0/ir-stability.md` and `determinism.md`).
+`sum`, `mean`, `prod`, `dot`, `matmul` and `conv2d` are bit-exact too, each in its [order](../spec/v1.0/ir.md#order-of-a-sum).
+The tolerance for transcendental functions stands in [the standard library](../spec/v1.0/stdlib.md)
+(see also `spec/v1.0/ir-stability.md` and `determinism.md`).
 
 ## Predictable performance
 
