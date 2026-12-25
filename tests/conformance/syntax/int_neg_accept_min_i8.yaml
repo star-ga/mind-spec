@@ -1,0 +1,27 @@
+# MIND Conformance Test: the negative of the smallest i8 value is that value
+# Specification reference: spec/v1.0/language.md#integer-arithmetic
+# Category: syntax
+# Profile: cpu
+
+description: "the negative of the smallest i8 value is that value"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(a: i8) -> i64 {
+        let b = -a;
+        return if b < 0 { 1 } else { 2 };
+    }
+
+    fn main() -> i64 {
+        return f(-128);
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 1

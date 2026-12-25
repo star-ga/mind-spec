@@ -19,7 +19,8 @@ limitations under the License.
 MIND is a statically typed language with a focus on tensor operations and safety.
 
 ## Primitive Types
-- **i32 / i64**: Signed integers.
+- **i8 / i16 / i32 / i64**: Signed integers.
+- **u8 / u16 / u32 / u64**: Unsigned integers.
 - **f32 / f64**: IEEE 754 floating point numbers.
 - **bool**: Boolean (`true` / `false`).
 

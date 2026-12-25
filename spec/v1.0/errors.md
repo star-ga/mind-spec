@@ -673,9 +673,12 @@ exclusivity analysis; those guarantees remain future work.
 - **Scope**: best effort. A right-hand side whose type the checker cannot
   establish is admitted, and integer right-hand sides, including integer
   aliases and integer values outside the element's range, are not diagnosed by
-  this rule. The reference resolves module-local `type` aliases when it builds
-  the element types of struct fields; a destination whose element type is
-  written as an alias elsewhere, such as in a parameter annotation, is
+  this rule: a value of an integer type that does not change to the element type
+  without a cast is [`E2001`](#e2001-type-mismatch), and a literal outside the
+  range of the element type is [`E2408`](#e2408-literal-out-of-range). The
+  reference resolves module-local `type` aliases when it builds the element
+  types of struct fields; a destination whose element type is written as an
+  alias elsewhere, such as in a parameter annotation, is
   classified by its written spelling and is admitted, which is a gap of the
   reference ([Type formation](./types.md#type-formation)). The reference runs the
   check only in builds with the `std-surface` feature, which is a default
@@ -904,10 +907,10 @@ exclusivity analysis; those guarantees remain future work.
 
 - **Trigger**: an integer literal whose value is outside the range of its type, or a floating-point literal whose
   value, rounded to its type, is greater in magnitude than the largest finite value of that type; a literal after a
-  unary `-` is one negative value (`let a: u8 = -1;`); an integer step `+`, `-`, `*` or `/` of an expression made of
-  literals only whose value is outside the range of its type (`let x: u8 = 200 + 100;`) ([Type of a
-  literal](./types.md#type-of-a-literal)); the number of an enum variant, written or not, outside the range of `i64`
-  ([Numbers of variants](./language.md#numbers-of-variants)).
+  unary `-` is one negative value (`let a: u8 = -1;`); an integer step `+`, `-`, `*` or `/`, a unary `-` of a signed
+  type too, of an expression made of literals only whose value is outside the range of its type
+  (`let x: u8 = 200 + 100;`) ([Type of a literal](./types.md#type-of-a-literal)); the number of an enum variant, written
+  or not, outside the range of `i64` ([Numbers of variants](./language.md#numbers-of-variants)).
 - **Required context**: the literal or the value of the step, its type and its location, with the fix: a value in the
   range of the type, or another type.
 - **Example**: `E2408: the literal 3000000000 is outside the range of i32 at line 2, column 18`

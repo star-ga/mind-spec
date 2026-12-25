@@ -1,0 +1,26 @@
+# MIND Conformance Test: a cast before the sum names the width, a cast after it does not change the sum
+# Specification reference: spec/v1.0/language.md#integer-arithmetic
+# Category: syntax
+# Profile: cpu
+
+description: "a cast before the sum names the width, a cast after it does not change the sum"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(a: u8, b: u8) -> i64 {
+        return (a as i64 + b as i64) * 1000 + (a + b) as i64;
+    }
+
+    fn main() -> i64 {
+        return f(200, 100);
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 300044

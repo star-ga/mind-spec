@@ -46,7 +46,8 @@ shipped by the reference implementation.
 
 - **`unit`**: The unit type `()`, representing no value
 - **`bool`**: Boolean type with values `true` and `false`
-- **`i32`**, **`i64`**: Signed integers (32-bit and 64-bit)
+- **`i8`**, **`i16`**, **`i32`**, **`i64`**: Signed integers of 8, 16, 32 and 64 bits
+- **`u8`**, **`u16`**, **`u32`**, **`u64`**: Unsigned integers of 8, 16, 32 and 64 bits
 - **`f32`**, **`f64`**: IEEE 754 floating-point (single and double precision)
 - **`Option<T>`**: Optional value type
   - Variants: `Some(T)`, `None`
@@ -156,7 +157,8 @@ These rules hold for the functions of this module and of the [`tensor` module](#
 ### Basic arithmetic
 
 - **`abs<T: Numeric>(x: T) -> T`**
-  - Absolute value: `|x|`
+  - Absolute value: `|x|`; for an integer it wraps at the width of the type, so `abs` of the
+    smallest value is that value
   - Differentiable for floating-point: ∂abs/∂x = sign(x) (the value at x = 0 is 0)
   - Supported dtypes: i32, i64, f32, f64
 
@@ -959,7 +961,7 @@ run-to-run bit-identical and verified byte-identical across x86_64 + ARM64 on re
   of [`min` and `max`](#basic-arithmetic), the bits of a NaN ([Canonical NaN](./types.md#canonical-nan)), and what this
   specification says for an operation itself: `relu` of a NaN is 0
 - **Integer operations**: Exact (no approximation)
-  - Overflow wraps in two's complement, as section 1 of [`determinism.md`](../../determinism.md) says, so at every width
+  - Overflow wraps at the width of the type ([Integer arithmetic](./language.md#integer-arithmetic)), so at every width
     the smallest value divided by -1 is that value, and the remainder is 0; an overflow in an expression made of
     literals only is refused ([Type of a literal](./types.md#type-of-a-literal))
   - A division or a remainder by zero makes the [defined stop](./memory.md#the-defined-stop)

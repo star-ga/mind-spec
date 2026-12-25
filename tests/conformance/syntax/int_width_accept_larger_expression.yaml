@@ -1,0 +1,26 @@
+# MIND Conformance Test: a u8 sum inside a larger expression has the width of u8
+# Specification reference: spec/v1.0/language.md#integer-arithmetic
+# Category: syntax
+# Profile: cpu
+
+description: "a u8 sum inside a larger expression has the width of u8"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(a: u8, b: u8) -> i64 {
+        return ((a + b) / 4 + a) as i64;
+    }
+
+    fn main() -> i64 {
+        return f(250, 10);
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 251

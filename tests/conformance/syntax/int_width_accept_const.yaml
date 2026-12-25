@@ -1,0 +1,25 @@
+# MIND Conformance Test: the sum of two u8 constants wraps
+# Specification reference: spec/v1.0/language.md#integer-arithmetic
+# Category: syntax
+# Profile: cpu
+
+description: "the sum of two u8 constants wraps"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    const K: u8 = 200;
+    const S: u8 = K + 100;
+    fn main() -> i64 {
+        let a = K + K;
+        return (a / 4) as i64 * 100 + S as i64;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 3644

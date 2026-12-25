@@ -1,0 +1,26 @@
+# MIND Conformance Test: the difference of two u16 values wraps at 16 bits
+# Specification reference: spec/v1.0/language.md#integer-arithmetic
+# Category: syntax
+# Profile: cpu
+
+description: "the difference of two u16 values wraps at 16 bits"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(a: u16, b: u16) -> i64 {
+        return ((a - b) / 1000) as i64;
+    }
+
+    fn main() -> i64 {
+        return f(5, 9);
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 65

@@ -414,6 +414,30 @@ code, and a check that reads the table is later work.
 | [`tensor_reject_write_without_mut`](./tensor_reject_write_without_mut.yaml) | reject, `E2402` | [Indexing a tensor](../../../spec/v1.0/shapes.md#indexing-a-tensor): as above: the root of the place is not mutable |
 | [`tensor_reject_element_store_rank_2`](./tensor_reject_element_store_rank_2.yaml) | reject, `E2402` | [Indexing a tensor](../../../spec/v1.0/shapes.md#indexing-a-tensor): the store comes with a later release; the read `t[0][1]` is valid |
 | [`tensor_reject_element_store_two_items`](./tensor_reject_element_store_two_items.yaml) | reject, `E2402` | [Indexing a tensor](../../../spec/v1.0/shapes.md#indexing-a-tensor): as above, with two items in one index |
+| [`int_add_accept_wrap_u8`](./int_add_accept_wrap_u8.yaml) | accept, returns 22 | [Integer arithmetic](../../../spec/v1.0/language.md#integer-arithmetic): 200 + 100 is 44 for `u8` |
+| [`int_add_accept_wrap_i8`](./int_add_accept_wrap_i8.yaml) | accept, returns 1 | [Integer arithmetic](../../../spec/v1.0/language.md#integer-arithmetic): 100 + 100 is -56 for `i8`, in a condition |
+| [`int_sub_accept_wrap_u16`](./int_sub_accept_wrap_u16.yaml) | accept, returns 65 | [Integer arithmetic](../../../spec/v1.0/language.md#integer-arithmetic): 5 - 9 is 65532 for `u16` |
+| [`int_mul_accept_wrap_i16`](./int_mul_accept_wrap_i16.yaml) | accept, returns 44 | [Integer arithmetic](../../../spec/v1.0/language.md#integer-arithmetic): 300 * 300 is 24464 for `i16` |
+| [`int_mul_accept_wrap_i32`](./int_mul_accept_wrap_i32.yaml) | accept, returns 605 | [Integer arithmetic](../../../spec/v1.0/language.md#integer-arithmetic): 70000 * 70000 is 605032704 for `i32` |
+| [`int_neg_accept_min_i8`](./int_neg_accept_min_i8.yaml) | accept, returns 1 | [Integer arithmetic](../../../spec/v1.0/language.md#integer-arithmetic): row 2 |
+| [`int_width_accept_larger_expression`](./int_width_accept_larger_expression.yaml) | accept, returns 251 | [Integer arithmetic](../../../spec/v1.0/language.md#integer-arithmetic): an operand of a larger expression: 260 is 4 |
+| [`int_width_accept_equal`](./int_width_accept_equal.yaml) | accept, returns 1 | [Integer arithmetic](../../../spec/v1.0/language.md#integer-arithmetic): an operand of `==` |
+| [`int_width_accept_literal_operand`](./int_width_accept_literal_operand.yaml) | accept, returns 14 | [Integer arithmetic](../../../spec/v1.0/language.md#integer-arithmetic): 100 + 200 is 44: one operand is no literal |
+| [`int_width_accept_index`](./int_width_accept_index.yaml) | accept, returns 6 | [Integer arithmetic](../../../spec/v1.0/language.md#integer-arithmetic): an index: 257 is 1 |
+| [`int_width_accept_for_bound`](./int_width_accept_for_bound.yaml) | accept, returns 44 | [Integer arithmetic](../../../spec/v1.0/language.md#integer-arithmetic): a bound of a `for` |
+| [`int_width_accept_const`](./int_width_accept_const.yaml) | accept, returns 3644 | [Integer arithmetic](../../../spec/v1.0/language.md#integer-arithmetic): the name of a `const` is no literal: 400 is 144, and 300 is 44 |
+| [`int_width_accept_cast_of_literals`](./int_width_accept_cast_of_literals.yaml) | accept, returns 44 | [Integer arithmetic](../../../spec/v1.0/language.md#integer-arithmetic): a cast is no literal, and it names the width |
+| [`int_width_accept_compound_assignment`](./int_width_accept_compound_assignment.yaml) | accept, returns 47 | [Integer arithmetic](../../../spec/v1.0/language.md#integer-arithmetic): 44, 132, 238, 47 |
+| [`int_width_accept_return`](./int_width_accept_return.yaml) | accept, returns 2 | [Integer arithmetic](../../../spec/v1.0/language.md#integer-arithmetic): after `return`: 260 is 4 |
+| [`int_width_stop_divisor_wraps_to_zero`](./int_width_stop_divisor_wraps_to_zero.yaml) | stop, exit status 79 | [Integer arithmetic](../../../spec/v1.0/language.md#integer-arithmetic): 200 + 56 is 0 for `u8` |
+| [`int_width_accept_cast_before_and_after`](./int_width_accept_cast_before_and_after.yaml) | accept, returns 300044 | [Integer arithmetic](../../../spec/v1.0/language.md#integer-arithmetic): 300 and 44 |
+| [`int_width_accept_shift_u8`](./int_width_accept_shift_u8.yaml) | accept, returns 7344 | [Bitwise and shift operators](../../../spec/v1.0/language.md#bitwise-and-shift-operators): 400 is 144 for `u8`, and the count 9 is 1 |
+| [`cast_accept_i8_to_u16`](./cast_accept_i8_to_u16.yaml) | accept, returns 65 | [Casts](../../../spec/v1.0/language.md#casts): row 1: 65535 |
+| [`int_compound_reject_two_types`](./int_compound_reject_two_types.yaml) | reject, `E2004` | [Integer arithmetic](../../../spec/v1.0/language.md#integer-arithmetic): `c += n` is `c = c + n`, an operator on two types |
+| [`int_widen_reject_sum`](./int_widen_reject_sum.yaml) | reject, `E2001` | [Implicit change of a number type](../../../spec/v1.0/types.md#implicit-change-of-a-number-type): the place does not narrow the operator |
+| [`int_widen_reject_element_store`](./int_widen_reject_element_store.yaml) | reject, `E2001` | [Implicit change of a number type](../../../spec/v1.0/types.md#implicit-change-of-a-number-type): a store into an element; no case of `E2036` |
+| [`literal_step_reject_minus_of_minimum`](./literal_step_reject_minus_of_minimum.yaml) | reject, `E2408` | [Type of a literal](../../../spec/v1.0/types.md#type-of-a-literal): the step `0 - e` gives 128, outside `i8` |
+| [`reduction_accept_sum_mean_wrap_i32`](./reduction_accept_sum_mean_wrap_i32.yaml) | accept, returns 29 | [Reductions](../../../spec/v1.0/ir.md#reductions): the sum is -2147483648, and the mean is half of it |
 
 ## Rows of the grammar decisions
 

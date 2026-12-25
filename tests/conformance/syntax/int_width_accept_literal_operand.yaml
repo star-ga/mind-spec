@@ -1,0 +1,26 @@
+# MIND Conformance Test: a literal beside a u8 value is a u8, and the sum wraps
+# Specification reference: spec/v1.0/language.md#integer-arithmetic
+# Category: syntax
+# Profile: cpu
+
+description: "a literal beside a u8 value is a u8, and the sum wraps"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(a: u8) -> i64 {
+        return ((a + 200) / 3) as i64;
+    }
+
+    fn main() -> i64 {
+        return f(100);
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 14

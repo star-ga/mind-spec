@@ -1,0 +1,26 @@
+# MIND Conformance Test: a compound assignment on two integer types is refused with E2004
+# Specification reference: spec/v1.0/language.md#integer-arithmetic
+# Category: syntax
+# Profile: cpu
+
+description: "a compound assignment on two integer types is refused with E2004"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(n: i64) -> i64 {
+        let mut c: u8 = 200;
+        c += n;
+        return 1;
+    }
+
+    fn main() -> i64 {
+        return f(1);
+    }
+
+expected:
+  status: error
+  error:
+    code: E2004
+    location: "not fixed by the text"

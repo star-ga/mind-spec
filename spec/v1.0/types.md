@@ -345,8 +345,10 @@ literal to which no other place gives a type has its default type: `1 == 1.0`, a
 `x`, MUST be refused at check time with [`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation). An integer
 step `+`, `-`, `*` or `/` of an expression made of literals only whose value is outside the range of its type MUST be
 refused at check time with [`E2408`](./errors.md#e2408-literal-out-of-range): `let x: u8 = 200 + 100;` and
-`let x: u8 = 200 + 100 - 100;` are refused, and `let m: u8 = ~0;` is 255. A division by a literal zero is not refused
-where the source needs no [constant expression](./language.md#module-level): `let x = 7 / 0;` makes the [defined
+`let x: u8 = 200 + 100 - 100;` are refused, and `let m: u8 = ~0;` is 255. A unary `-` on an operand of a signed
+type that is not one literal (rule 3) is the step `0 - e`, so `let m: i8 = -(-128);` is refused too; on an operand of an
+unsigned type it is [`E2005`](./errors.md#e2005-invalid-dtype-for-operation). A division by a literal zero is not
+refused where the source needs no [constant expression](./language.md#module-level): `let x = 7 / 0;` makes the [defined
 stop](./memory.md#the-defined-stop). The two operands of a shift give each other no type. A left operand that is a
 literal or is made of literals only expects the type that the place of the shift expects; every other left operand
 keeps its type. The count expects no type, so a literal count is an `i64`. With a `u8` `c` of the value 9, `1 << c`
@@ -404,8 +406,9 @@ At these places every other change between two number types needs `as` and MUST 
 sign at one width, `u64` to `i64`, a signed type to an unsigned one, an integer to a floating-point type (also `i32`
 to `f64`, which holds every value), a floating-point type to an integer, and `f64` to `f32`: for an `x` of the type
 `i64`, `let y: i32 = x;` is refused and `let y: i32 = x as i32;` is valid. An operator is not one of these places
-([Operand and condition types](./language.md#operand-and-condition-types)), and a type that contains a number type does
-not change with it: a `Vec<i32>` is not a `Vec<i64>`.
+([Operand and condition types](./language.md#operand-and-condition-types)) and works at the width of its operands, a
+shift at that of its left operand ([Integer arithmetic](./language.md#integer-arithmetic)), and a type that contains a
+number type does not change with it: a `Vec<i32>` is not a `Vec<i64>`.
 
 At every other place, such as a `let` with no type, two number types among the values that an `if` or a `match` can
 give, or among the elements of an array literal, also at one place inside them, MUST be refused at check time with

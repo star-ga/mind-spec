@@ -46,7 +46,7 @@ build-host-independent and adds no wire-format surface. ✅
 
 ---
 
-## 1. Integer semantics — ✅ shipped (v0.10.0)
+## 1. Integer semantics — ✅ shipped (v0.10.0), 📋 where a row says so
 
 Integer arithmetic is fully deterministic and byte-identical across substrates.
 
@@ -56,9 +56,9 @@ Integer arithmetic is fully deterministic and byte-identical across substrates.
 | `x % 0` | `= 0` (defined) |
 | `INT_MIN / -1` | `= INT_MIN` (defined; no overflow trap) |
 | Integer overflow | wraps two's-complement (defined; CPU measured: identical on x86 and ARM; GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026)) |
-| Declared narrow width (`i8`, `u8`, `i16`, `u16`, `i32`, `u32`) | a value wraps at the declared width where it is materialised (binding, assignment, argument, return, struct field): two's-complement for signed widths, modulo 2 to the power N for unsigned widths. An 8- or 16-bit arithmetic intermediate (`+ - * / %` and shifts) is re-wrapped to the widest 8- or 16-bit operand width; an operand that is a wider variable, or a cast to a wider type, leaves it unwrapped. ✅ on the MLIR build path for the 8- and 16-bit widths since v0.10.2 (not v0.10.0); the wider-operand rule holds since `732edb0f` (v0.10.3), and v0.10.2 re-wrapped such an intermediate to the narrow width (`i64` 1000 + `u8` 1 gave 233). The native backend is not covered by this evidence. |
+| Declared narrow width (`i8`, `u8`, `i16`, `u16`, `i32`, `u32`) | every integer operator gives a value of its type at the width of that type, stored or not ([Integer arithmetic](spec/v1.0/language.md#integer-arithmetic)). A store changes no value: a value of a wider type in a narrower place without a cast, and two integer types in one operator other than a shift, are refused at check time ([types.md](spec/v1.0/types.md#implicit-change-of-a-number-type)), and a cast names the width. ✅ on the MLIR build path for the 8- and 16-bit widths, for stored values and for the intermediates of `+ - * / %` and shifts, since v0.10.2 (not v0.10.0). 📋 this evidence names no 32-bit intermediate and no intermediate of another operator. 📋 the reference gives a value where the rule refuses: it wraps a wider value at the declared width where it is stored (binding, assignment, argument, return, struct field), and an operand that is a wider variable leaves an 8- or 16-bit intermediate unwrapped since `732edb0f` (v0.10.3), where v0.10.2 re-wrapped it to the narrow width (`i64` 1000 + `u8` 1 gave 233). The native backend is not covered by this evidence. |
 | Integer type the implementation does not compute at its written width (e.g. `i128`, `u128`, `i256`) | never computed at a narrower width: it is either computed at its written width as a documented extension, or refused at check time. 📋 The reference compiler refuses `iN`/`uN` with N > 64 at check time since `4fd65cfb` (v0.10.3); v0.10.2 accepted them outside extern function signatures, and a `let` binding of one was computed in 64 bits. Widths of 64 or less that it does not recognise (e.g. `i24`) are not covered by this check (see [types.md](spec/v1.0/types.md#type-formation)). |
-| Oversized shift (count ≥ bit-width) | given a defined result (never UB) |
+| Oversized shift (count ≥ bit-width) | the count is taken modulo the width of the left operand ([Bitwise and shift operators](spec/v1.0/language.md#bitwise-and-shift-operators)); never UB |
 | Condition truthiness (`if c`) | tests `c != 0` — the whole value, not the low bit |
 
 The narrow-integer call ABI (`i32`/`u32` across call boundaries) and struct

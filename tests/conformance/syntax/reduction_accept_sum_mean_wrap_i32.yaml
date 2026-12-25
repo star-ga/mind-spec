@@ -1,0 +1,25 @@
+# MIND Conformance Test: the sum and the mean of an i32 tensor wrap at 32 bits
+# Specification reference: spec/v1.0/ir.md#reductions
+# Category: syntax
+# Profile: cpu
+
+description: "the sum and the mean of an i32 tensor wrap at 32 bits"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let t: Tensor<i32, [2]> = [2147483647, 1];
+        let s = sum(t, [0], true);
+        let m = mean(t, [0], true);
+        return s[0] as i64 / 1000000000 * 10 + m[0] as i64 / 1000000000 + 50;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 29

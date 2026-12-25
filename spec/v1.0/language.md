@@ -271,6 +271,38 @@ adds no operator.
   independence audit, finding 15, `docs/independence-audit-plan-20260925.md` in `star-ga/mind`). Its
   verdicts are therefore not evidence for this rule.
 
+### Integer arithmetic
+
+The two operands of `+`, `-`, `*`, `/` and `%` on integers have one integer type `T` ([Operand and condition
+types](#operand-and-condition-types)), and the result has the type `T` too. `N` is the width of `T` in bits: 8, 16, 32
+or 64.
+
+| Row | Expression | Value |
+|-----|------------|-------|
+| 1 | `a + b`, `a - b`, `a * b` | The low `N` bits of the exact result, in two's complement for a signed `T`. For the `u8` values 200 and 100, `a + b` is 44. |
+| 2 | `-a`, `T` signed | The value of `0 - a` by row 1. For the `i8` value -128 it is -128. |
+| 3 | `a / b`, `a % b` | The value of [Integer division and remainder](#integer-division-and-remainder). |
+
+These values, and those of [Bitwise and shift operators](#bitwise-and-shift-operators), hold in every place: as an
+operand of a larger expression, as an argument, a condition, an index or a bound of a `for`, after `return`, before
+`as`, in the initializer of a `const`, and also when an implementation computes the value at check time. So a value is
+in the range of its type before it is stored, and a store changes no value. With `a` and `b` as in row 1, `(a + b) / 2`
+is 22, `a + b == 44` is true, and `a + 100` is 44.
+
+The type that a place expects does not change the width of an operator whose operand, for a shift the left operand,
+has a type of its own: `let x: i64 = a + b;` is 44, because the sum is a `u8` that changes to `i64` afterwards
+([Implicit change of a number type](./types.md#implicit-change-of-a-number-type)). A cast names another width: `a as i64 + b as i64` is 300, and
+`(a + b) as i64` is 44. A compound assignment follows the same rules: after `let mut c = a;`, `c += b;` gives 44, and
+`c += n;` with an `i64` `n` is refused with `E2004`.
+
+An integer step `+`, `-`, `*`, `/` or unary `-` of an expression made of literals only whose value is outside the range
+of its type does not wrap: `let x: u8 = 200 + 100;` is refused at check time
+([Type of a literal](./types.md#type-of-a-literal)). The name of a `const` and a cast are no literals: with
+`const K: u8 = 200;`, `K + K` is 144, and `200 as u8 + 100 as u8` is 44.
+
+An operator on tensors of an integer dtype gives these values for each element, and the integer reductions wrap at the
+width of the dtype ([Reductions](./ir.md#reductions)).
+
 ### Integer division and remainder
 
 For two operands of one integer type and a `b` that is not zero, `a / b` is the quotient truncated toward zero, and
@@ -675,14 +707,14 @@ the type `unit`: a body that ends in a value of another type, as in `while n < 3
 check time with [`E2001`](./errors.md#e2001-type-mismatch).
 
 **Counting loops.** `for p in a..b B` counts from `a` up to `b`, `b` not included, and `for p in a..=b B` counts from
-`a` up to `b`, `b` included. `a` and `b` MUST have one integer type: two integer types are refused with `E2004`, and a
-bound of any other type with `E2005`. A literal bound takes the type of the other bound
-([Type of a literal](./types.md#type-of-a-literal)). They are evaluated once, `a` first, before the first iteration.
-The loop `a..b` is empty when `b <= a`, and the loop `a..=b` is empty when `b < a`. The counter never overflows: a loop
-`a..=b` whose `b` is the largest value of the type runs its last iteration with `b` and ends. `..` and `..=` stand only
-in the header of a `for` loop and, for `..=`, in a [range pattern](#patterns-and-match): a range is not a value, so
-`let r = 0..4;` and `a[1..3]` have no derivation and MUST be refused with `E1101`; the message for an index names the
-slice form `a[1:3]`. Without `..` or `..=`, the expression after `in` is an ordinary expression. A value
+`a` up to `b`, `b` included. `a` and `b` MUST have one integer type, and `p` binds a value of that type: two integer
+types are refused with `E2004`, and a bound of any other type with `E2005`. A literal bound takes the type of the other
+bound ([Type of a literal](./types.md#type-of-a-literal)). They are evaluated once, `a` first, before the first
+iteration. The loop `a..b` is empty when `b <= a`, and the loop `a..=b` is empty when `b < a`. The counter never
+overflows: a loop `a..=b` whose `b` is the largest value of the type runs its last iteration with `b` and ends. `..` and
+`..=` stand only in the header of a `for` loop and, for `..=`, in a [range pattern](#patterns-and-match): a range is not
+a value, so `let r = 0..4;` and `a[1..3]` have no derivation and MUST be refused with `E1101`; the message for an index
+names the slice form `a[1:3]`. Without `..` or `..=`, the expression after `in` is an ordinary expression. A value
 there that is no fixed array, no container and no slice, such as a number, a struct, a tuple or an `Option`, MUST be
 refused at check time with `E2001`: `for x in 5 { }`.
 

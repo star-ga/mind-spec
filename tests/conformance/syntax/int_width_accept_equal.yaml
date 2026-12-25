@@ -1,0 +1,26 @@
+# MIND Conformance Test: a u8 sum compares with the value that it has after the wrap
+# Specification reference: spec/v1.0/language.md#integer-arithmetic
+# Category: syntax
+# Profile: cpu
+
+description: "a u8 sum compares with the value that it has after the wrap"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(a: u8, b: u8) -> i64 {
+        return if a + b == 44 { 1 } else { 2 };
+    }
+
+    fn main() -> i64 {
+        return f(200, 100);
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 1

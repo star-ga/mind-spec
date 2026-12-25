@@ -1,0 +1,27 @@
+# MIND Conformance Test: a compound assignment to a u8 wraps at 8 bits at each step
+# Specification reference: spec/v1.0/language.md#integer-arithmetic
+# Category: syntax
+# Profile: cpu
+
+description: "a compound assignment to a u8 wraps at 8 bits at each step"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        let mut a: u8 = 200;
+        a += 100;
+        a *= 3;
+        a -= 150;
+        a /= 5;
+        return a as i64;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 47

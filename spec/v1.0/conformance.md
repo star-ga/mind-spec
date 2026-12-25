@@ -126,10 +126,12 @@ standard-library digest test compares all expected digest bytes through a
 project dependency; a passing digest calculation does not establish signing,
 authorization, native artifact execution or cross-host byte identity.
 
-A source test runner MUST give a value of a declared integer type the same
-width and overflow behaviour that the implementation's compiled artifacts give
-it, and MUST refuse a value it cannot materialise at a declared narrow width
-rather than report it at a wider width. A narrow width here is any declared
+A source test runner MUST give every integer operator and every value of a
+declared integer type the width of its type, as
+[Integer arithmetic](./language.md#integer-arithmetic) defines it for compiled
+artifacts too, also inside a larger expression, and MUST refuse a value it
+cannot materialise at a declared narrow width rather than report it at a wider
+width. A narrow width here is any declared
 integer width below 64 bits. This requirement is additive and targeted for
 specification 1.7.0; this does not declare that release.
 
@@ -165,8 +167,11 @@ operand that is a variable not declared with an 8- or 16-bit type (an `i32`,
 example `as i64` or `as i32`), leaves unmasked each operation that has it as an
 operand, directly or through nested arithmetic; a narrow sub-expression that
 does not contain it, such as `a + 10` in `(a + 10) / b` with `b: i64`, is still
-re-wrapped. A shift whose left operand is 8- or 16-bit also masks the shift
-count with the width minus one, so with `a: u8 = 1`, `a << 8` is 1. Known gaps,
+re-wrapped. By this specification an operator other than a shift on two integer
+types, such as the `/` there, is refused with
+[`E2004`](./errors.md#e2004-dtype-mismatch-in-binary-operation). A shift whose
+left operand is 8- or 16-bit also masks the shift count with the width minus
+one, so with `a: u8 = 1`, `a << 8` is 1. Known gaps,
 where agreement with compiled artifacts is not claimed, include: 32-bit
 intermediates are not re-masked by the evaluator; a field read through a
 non-identifier receiver and an array element read by index are width-neutral in

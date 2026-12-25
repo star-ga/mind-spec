@@ -1,0 +1,30 @@
+# MIND Conformance Test: a u8 sum used as a bound of a for has the width of u8
+# Specification reference: spec/v1.0/language.md#integer-arithmetic
+# Category: syntax
+# Profile: cpu
+
+description: "a u8 sum used as a bound of a for has the width of u8"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(a: u8, b: u8) -> i64 {
+        let mut n = 0;
+        for i in 0..a + b {
+            n += 1;
+        }
+        return n;
+    }
+
+    fn main() -> i64 {
+        return f(200, 100);
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 44

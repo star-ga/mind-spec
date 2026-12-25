@@ -1,0 +1,26 @@
+# MIND Conformance Test: a shift of a u8 takes the count modulo 8 and keeps 8 bits
+# Specification reference: spec/v1.0/language.md#bitwise-and-shift-operators
+# Category: syntax
+# Profile: cpu
+
+description: "a shift of a u8 takes the count modulo 8 and keeps 8 bits"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(a: u8, b: i64) -> i64 {
+        return ((a << b) / 2) as i64 * 100 + (a << (b + 8)) as i64;
+    }
+
+    fn main() -> i64 {
+        return f(200, 1);
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 7344

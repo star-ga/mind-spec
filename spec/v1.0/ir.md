@@ -157,6 +157,8 @@ steps, whose length is not the rank, and a list of strides whose length is not 2
     ordered by ascending `ValueId`. Only `Add` (and other truly commutative operations) are treated
     as commutative; `Sub` and `Div` are **not** commutative, and their operand order MUST be
     preserved.
+  - An integer `Add`, `Sub`, `Mul` or `Div` has the width of the dtype, and an overflow wraps ([Integer
+    arithmetic](./language.md#integer-arithmetic)).
   - An integer `Div` rounds toward zero: -7 divided by 2 is -3. By zero it makes the
     [defined stop](./memory.md#the-defined-stop).
   - `Div` is supported in IR and MLIR lowering but **autodiff is NOT supported** for division;
@@ -173,7 +175,7 @@ steps, whose length is not the rank, and a list of strides whose length is not 2
     - Empty `axes` denotes full reduction to scalar `[]` (regardless of keepdims)
     - Example: `Sum([3, 4, 5], axes=[1], keepdims=false) → [3, 5]`
     - Example: `Sum([3, 4, 5], axes=[1], keepdims=true) → [3, 1, 5]`
-  - **Dtype rules**: output dtype equals input dtype; sum preserves dtype (may overflow for integers)
+  - **Dtype rules**: output dtype equals input dtype; an integer sum wraps at the width of the dtype
   - **Verification**:
     - All axis indices MUST be in range `[-rank, rank)`
     - Duplicate axes are verification failures
@@ -189,9 +191,9 @@ steps, whose length is not the rank, and a list of strides whose length is not 2
     - Divides by the number of elements reduced (product of reduced dimension extents)
     - NOT by the count of axes
     - Example: `Mean([2, 3, 4], axes=[1,2]) divides by 3*4=12`
-    - An integer `Mean` divides the sum by the exact count of the elements, toward zero as an integer `Div` does, also
-      where the dtype cannot hold the count: over 4294967296 elements of the dtype `i32` it divides by 4294967296 and
-      makes no defined stop
+    - An integer `Mean` divides the sum, which wraps as that of `Sum` does, by the exact count of the elements, toward
+      zero as an integer `Div` does, also where the dtype cannot hold the count: over 4294967296 elements of the dtype
+      `i32` it divides by 4294967296 and makes no defined stop
   - **Order**: same as `Sum`, then one division ([Order of a sum](#order-of-a-sum))
   - **Verification**: same as `Sum`
   - **Empty axis**: no value ([Empty axes](#empty-axes))
@@ -236,7 +238,7 @@ by the count of the elements, converted to the dtype as `as` converts it ([Casts
 
 A sum is never -0.0: the sum of elements that are all -0.0 is +0.0. Up to 15 elements the sum is that of a loop that
 starts with 0.0 and adds the elements from left to right, and a `prod` that of a loop that starts with 1.0. An integer
-sum or product wraps, so every order gives the same value.
+sum or product wraps at the width of the dtype, so every order gives the same value.
 
 Three examples on `f32`:
 
@@ -455,8 +457,8 @@ Before optimisation, autodiff, or lowering, modules MUST be **canonicalised**:
   ascending `ValueId`. Non-commutative operations such as `Sub` and `Div` MUST NOT have their
   operands reordered.
 - **Constant folding**: evaluable `ConstI64`, `ConstTensor`, and `BinOp` expressions MAY be folded
-  when safe. Implementations MUST NOT fold operations that would result in unsafe or undefined
-  behaviour; those remain unfused.
+  when safe. A folded value is the value of the operation at the width of its dtype. Implementations MUST NOT fold
+  operations that would result in unsafe or undefined behaviour; those remain unfused.
 - **Dead instruction pruning**: instructions whose outputs are unused and are not declared module
   outputs or referenced by gradient outputs MAY be removed. An instruction that can make the
   [defined stop](./memory.md#the-defined-stop) is never unused and MUST NOT be removed.

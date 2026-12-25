@@ -1,0 +1,22 @@
+# MIND Conformance Test: the sum of two literals that are cast to u8 wraps at 8 bits
+# Specification reference: spec/v1.0/language.md#integer-arithmetic
+# Category: syntax
+# Profile: cpu
+
+description: "the sum of two literals that are cast to u8 wraps at 8 bits"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn main() -> i64 {
+        return (200 as u8 + 100 as u8) as i64;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 44

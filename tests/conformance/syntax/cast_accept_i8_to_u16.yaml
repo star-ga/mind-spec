@@ -1,0 +1,26 @@
+# MIND Conformance Test: a cast from i8 to u16 extends the sign
+# Specification reference: spec/v1.0/language.md#casts
+# Category: syntax
+# Profile: cpu
+
+description: "a cast from i8 to u16 extends the sign"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(a: i8) -> i64 {
+        return (a as u16) as i64 / 1000;
+    }
+
+    fn main() -> i64 {
+        return f(-1);
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 65

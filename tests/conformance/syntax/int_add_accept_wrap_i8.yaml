@@ -1,0 +1,26 @@
+# MIND Conformance Test: the sum of two i8 values wraps at 8 bits inside a condition
+# Specification reference: spec/v1.0/language.md#integer-arithmetic
+# Category: syntax
+# Profile: cpu
+
+description: "the sum of two i8 values wraps at 8 bits inside a condition"
+category: syntax
+profile: cpu
+
+input:
+  source: |
+    fn f(a: i8, b: i8) -> i64 {
+        return if a + b < 0 { 1 } else { 2 };
+    }
+
+    fn main() -> i64 {
+        return f(100, 100);
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 1
