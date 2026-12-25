@@ -14,7 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -->
 
-# RFC-0002: Mind AI Protocol (MAP)
+# RFC-0002: Mind Agent Protocol (MAP)
 
 | Status | Accepted |
 |--------|----------|
@@ -26,7 +26,7 @@ limitations under the License.
 
 ## Summary
 
-This RFC defines the **Mind AI Protocol (MAP)**, a request-response protocol enabling AI agents to
+This RFC defines the **Mind Agent Protocol (MAP)**, a request-response protocol enabling AI agents to
 interact with the MIND compiler in a structured, safe, and verifiable manner. MAP provides a
 compiler-in-the-loop experience where AI can propose changes, receive type-checked feedback, and
 iterate until correctness is achieved.

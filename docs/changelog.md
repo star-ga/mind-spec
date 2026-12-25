@@ -1008,7 +1008,7 @@ integration with modern AI development workflows.
   - Security limits (input size, node count, shape dims, interner capacity)
   - Thread-safe string interning with bounded memory
 
-- **Mind AI Protocol (MAP)** - RFC-0002:
+- **Mind Agent Protocol (MAP)** - RFC-0002:
   - Compiler-in-the-loop protocol for AI agents
   - Structured diagnostics with fix suggestions
   - Incremental patching (insert, delete, replace, batch)

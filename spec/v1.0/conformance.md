@@ -178,14 +178,11 @@ at 32 bits, as the compiled build does); a field read through a
 non-identifier receiver and an array element read by index are width-neutral in
 intermediate arithmetic; a binding, parameter or return value of narrow-element
 array or slice type is not narrowed by the evaluator (only struct fields are
-narrowed element by element); fields of structs that are not registered in the
-evaluated module are not narrowed at construction; signed 64-bit
-`INT_MIN / -1` makes the evaluator panic (`mindc test` reports the test as
-failed) where the value is `INT_MIN` and nothing stops
-([Numeric precision](./stdlib.md#numeric-precision)); and `x / 0` and `x % 0` are
-evaluation errors and not the [defined stop](./memory.md#the-defined-stop), except where the evaluator
-treats an operand as `u64` (see section 1 of
-[`determinism.md`](../../determinism.md)). Agreement is claimed only for the
+narrowed element by element); and fields of structs that are not registered in the
+evaluated module are not narrowed at construction. Since release 0.10.7 an integer
+division and remainder agree with compiled output: signed 64-bit `INT_MIN / -1` is
+`INT_MIN` ([Numeric precision](./stdlib.md#numeric-precision)), and a zero divisor
+fails the test where a program makes the [defined stop](./memory.md#the-defined-stop). Agreement is claimed only for the
 covered cases. Commits `97c0d273`, `74004786`, `2575c1e9` and `a7f9520a` change
 the evaluator only, and compiled artifacts are unchanged.
 

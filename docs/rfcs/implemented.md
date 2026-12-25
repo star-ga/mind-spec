@@ -161,7 +161,7 @@ Defines token-efficient IR serialization for AI agents:
 
 ---
 
-### RFC-0002: Mind AI Protocol (MAP)
+### RFC-0002: Mind Agent Protocol (MAP)
 
 **Specification:** [0002-ai-protocol.md](../../design/rfcs/0002-ai-protocol.md)
 
@@ -187,7 +187,7 @@ Defines compiler-in-the-loop protocol for AI agents:
 | 0007 | FFI | ffi.md | C/Python/Rust bindings |
 | 0008 | Versioning | versioning.md | SemVer, deprecation |
 | **MIC** | MindIR Compact | design/rfcs/0001 | Token-efficient IR format |
-| **MAP** | Mind AI Protocol | design/rfcs/0002 | Compiler-in-the-loop |
+| **MAP** | Mind Agent Protocol | design/rfcs/0002 | Compiler-in-the-loop |
 
 ---
 
