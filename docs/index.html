@@ -37,6 +37,9 @@
     <div id="app">Loading MIND Spec…</div>
 
     <script>
+      // The theme script resolves no path of its own: give it the full address of a file of this site.
+      const localImage = (path) => `url(${new URL(path, document.baseURI).href})`;
+
       window.$docsify = {
         name: 'MIND Specification',
         repo: 'star-ga/mind-spec',
@@ -61,10 +64,12 @@
           bodyFontSize: '16px',
           dark: {
             accent: '#5ec2ff',
-            textColor: '#e7e7e7'
+            textColor: '#e7e7e7',
+            toogleImage: localImage('_assets/icons/sun.svg')
           },
           light: {
-            accent: '#0ea5e9'
+            accent: '#0ea5e9',
+            toogleImage: localImage('_assets/icons/moon.svg')
           }
         },
 

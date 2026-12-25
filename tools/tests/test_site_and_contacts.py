@@ -47,3 +47,25 @@ def test_workflows_name_actions_by_commit_and_the_page_build_holds_no_publish_ri
         head = text.split("\njobs:", 1)[0]
         assert "\npermissions:" in head, workflow.name
         assert ": write" not in head, f"{workflow.name}: a write right for every job"
+
+
+def test_the_theme_toggle_pictures_are_files_of_this_repository():
+    # The pinned theme script names both pictures on a floating version unless the page names them.
+    page = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    settings = page[page.index("darklightTheme:"):]
+    for mode in ("dark", "light"):
+        block = re.search(rf"\b{mode}:\s*\{{(.*?)\}}", settings, re.S)[1]
+        name = re.search(r"toogleImage:\s*localImage\('(_assets/icons/[a-z]+\.svg)'\)", block)
+        assert name, f"{mode}: the picture is not named"
+        svg = (ROOT / "docs" / name[1]).read_text(encoding="utf-8")
+        assert svg.startswith("<svg") and not re.search(r"<script|href=|url\(|\son\w+=", svg), name[1]
+    assert "new URL(path, document.baseURI)" in page
+
+
+def test_every_text_gives_the_same_time_to_acknowledge_a_report():
+    times = {}
+    for name in ("SECURITY.md", "spec/v1.0/security.md"):
+        text = (ROOT / name).read_text(encoding="utf-8").replace("*", "")
+        times[name] = re.findall(r"acknowledged?\b[^.\n]*?within (\d+ (?:business )?(?:hours|days))", text)
+    assert all(times.values()), times
+    assert {t for found in times.values() for t in found} == {"48 hours"}, times
