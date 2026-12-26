@@ -19,6 +19,7 @@ to be different from the reference. A row without a red control would prove noth
 |---|---|---|---|---|
 | CPU, x86-64 | real | the MIND program itself, native and MLIR back end | mindc 0.10.8 | 26 December 2026 |
 | AMD Instinct MI350 series GPU (gfx950), offered as MI350X by the rental service | real | hand-written OpenCL kernel | ROCm 7.2.4, driver 3581.0 | 26 December 2026 |
+| NVIDIA H100 GPU (80 GB HBM3) | real, rented machine | hand-written OpenCL kernel | driver 595.112.07, OpenCL 3.0 CUDA | 26 December 2026 |
 | Intel UHD Graphics GPU (0x46d1, N100) | real | hand-written OpenCL kernel | Intel OpenCL driver 23.43.027642, in WSL 2 | 26 December 2026 |
 | IBM Z (s390x), big-endian CPU | emulated | the MIND program itself, through LLVM | mindc 0.10.8, LLVM 20.1.8, QEMU 8.2.2 | 26 December 2026 |
 | RISC-V 64 CPU | emulated | the MIND program itself, through LLVM | mindc 0.10.8, LLVM 20.1.8, QEMU 8.2.2 | 26 December 2026 |
@@ -28,7 +29,7 @@ to be different from the reference. A row without a red control would prove noth
 | FPGA module in Verilog | simulated | hand-written Verilog | Verilator 5.020 | 26 December 2026 |
 
 The published result with one SHA-256 on CPU, GPU, TPU and NPU is [another program and another record](https://star.ga/research/naes-t1):
-one MIND program that plays 25 games. So NVIDIA GPUs, TPUs and NPUs are not in this table.
+one MIND program that plays 25 games. So TPUs and NPUs are not in this table.
 
 ## What the table does not say
 
@@ -51,3 +52,6 @@ one MIND program that plays 25 games. So NVIDIA GPUs, TPUs and NPUs are not in t
 
 Each script runs both tests two times, runs the control, and ends with one line that starts with `VERDICT`. It ends with status 0 only when all results
 are equal and each control is red. With no device the OpenCL script says `NO GPU` and measures nothing.
+
+In a container the OpenCL loader can miss the NVIDIA driver. On the H100 machine of the table this line was needed before the test:
+`mkdir -p /etc/OpenCL/vendors && echo libnvidia-opencl.so.1 > /etc/OpenCL/vendors/nvidia.icd`.
