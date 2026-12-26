@@ -601,6 +601,11 @@ planned and is not done.
 | Intel Gaudi | none | Planned | Needs rented hardware. |
 | Quantum | none | Proposal | A separate target with no determinism claim, because a measurement is random. |
 
+**Tenstorrent.** Status: planned. Owned work: integer kernels from `mindc` for Wormhole and Blackhole, each with a
+compute kernel, two data movement kernels and the host part; first the element-wise add and multiply of `i32` and the dot
+product, then a matrix with `i16` weights times a vector. Acceptance: the program that `mindc` writes gives the SHA-256
+of the CPU for 1,024 products, first in the simulator of the vendor, then on a card.
+
 Measurement: GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result,
 https://star.ga/research/naes-t1, as read on 1 December 2026). That result is for one program.
 
