@@ -1,5 +1,5 @@
 # MIND Conformance Test: Sum Gradient
-# Specification reference: spec/v1.0/autodiff.md#reduction-gradients
+# Specification reference: spec/v1.0/autodiff.md#reductions
 # Specification reference: spec/v1.0/autodiff.md#source-form-the-gradient-attribute
 # Category: autodiff
 # Profile: cpu

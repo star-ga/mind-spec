@@ -1,0 +1,31 @@
+// MIND Language Example: Dot Product in Fixed Point
+// Specification reference: spec/v1.0/language.md#integer-arithmetic
+//
+// A Q16.16 number is an integer that counts steps of 1/65536. Integer arithmetic is exact, so the
+// result has the same bits on each target.
+//
+//   [1.5, 2.0, -0.5] . [2.0, 0.25, 4.0] = 3.0 + 0.5 - 2.0 = 1.5
+//
+// Expected exit status: 0
+
+fn dot_q16(a: [i64; 3], b: [i64; 3]) -> i64 {
+    let mut acc: i64 = 0;
+    let mut i: i64 = 0;
+    while i < 3 {
+        // The product of two Q16.16 numbers has 32 fraction bits.
+        acc = acc + a[i] * b[i];
+        i = i + 1;
+    }
+    // One shift at the end gives Q16.16 again and rounds once.
+    return acc >> 16;
+}
+
+fn main() -> i64 {
+    let a: [i64; 3] = [98304, 131072, -32768];
+    let b: [i64; 3] = [131072, 16384, 262144];
+    // 1.5 is 98304 steps of 1/65536.
+    if dot_q16(a, b) == 98304 {
+        return 0;
+    }
+    return 1;
+}

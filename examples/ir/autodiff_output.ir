@@ -34,20 +34,20 @@
 %5 = ConstF32(1.0) : Tensor<f32, []>
 
 # Backward through Sum: broadcast gradient to input shape
-# Reference: spec/v1.0/autodiff.md#reduction-gradients
+# Reference: spec/v1.0/autodiff.md#reductions
 # d(Sum)/d(input) = ones(input.shape) * grad_output
 %6 = ConstTensor([[1.0, 1.0, 1.0], [1.0, 1.0, 1.0]]) : Tensor<f32, [2, 3]>
 %7 = BinOp(Mul, %5, %6) : Tensor<f32, [2, 3]>
 
 # Backward through Add: gradient flows to both operands
-# Reference: spec/v1.0/autodiff.md#binary-operation-gradients
+# Reference: spec/v1.0/autodiff.md#binary-operations
 # d(a + b)/da = grad_output
 # d(a + b)/db = grad_output
 %8 = %7  # grad for left operand (x) from add
 %9 = %7  # grad for right operand (x*y) from add
 
 # Backward through Mul: product rule
-# Reference: spec/v1.0/autodiff.md#binary-operation-gradients
+# Reference: spec/v1.0/autodiff.md#binary-operations
 # d(x * y)/dx = y * grad_output
 # d(x * y)/dy = x * grad_output
 %10 = BinOp(Mul, %1, %9) : Tensor<f32, [2, 3]>  # dx from mul

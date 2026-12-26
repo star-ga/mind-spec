@@ -1,135 +1,51 @@
-// MIND Language Example: MLP Backpropagation
-// Specification reference: spec/v1.0/autodiff.md
+// MIND Language Example: One Training Step of a Small Network
+// Specification reference: spec/v1.0/autodiff.md#source-form-the-gradient-attribute
 //
-// This example demonstrates automatic differentiation through
-// a simple multi-layer perceptron (MLP) for training.
+// A network with one hidden layer, its loss, the gradient of the loss for the four parameter tensors,
+// and one step of gradient descent.
 
-import diff::grad;
-import tensor::zeros;
-import tensor::randn;
-
-// MLP structure: input -> hidden -> output
-// Reference: spec/v1.0/autodiff.md (composition of differentiable ops)
-
-// A dimension name in a tensor type names a const (shapes.md#the-tensor-type)
+// A dimension of a tensor type can name a const.
+// Reference: spec/v1.0/shapes.md#the-tensor-type
 const BATCH: i64 = 16;
-const INPUT_DIM: i64 = 4;
-const HIDDEN_DIM: i64 = 8;
-const OUTPUT_DIM: i64 = 2;
+const INPUT: i64 = 4;
+const HIDDEN: i64 = 8;
+const OUTPUT: i64 = 2;
 
-// Layer weights (would be parameters in real training)
-struct MLPParams {
-    w1: Tensor<f32, [INPUT_DIM, HIDDEN_DIM]>,
-    b1: Tensor<f32, [HIDDEN_DIM]>,
-    w2: Tensor<f32, [HIDDEN_DIM, OUTPUT_DIM]>,
-    b2: Tensor<f32, [OUTPUT_DIM]>,
+struct Params {
+    w1: Tensor<f32, [INPUT, HIDDEN]>,
+    b1: Tensor<f32, [HIDDEN]>,
+    w2: Tensor<f32, [HIDDEN, OUTPUT]>,
+    b2: Tensor<f32, [OUTPUT]>,
 }
 
-// Forward pass through MLP
-// Reference: spec/v1.0/ir.md#linear-and-tensor-algebra (MatMul)
-// Reference: spec/v1.0/ir.md#activation-and-elementwise-unary-operations (Relu)
-fn mlp_forward(
-    x: Tensor<f32, [BATCH, INPUT_DIM]>,
-    params: MLPParams
-) -> Tensor<f32, [BATCH, OUTPUT_DIM]> {
-    // Layer 1: linear + ReLU
-    // z1 = x @ W1 + b1
-    let z1 = matmul(x, params.w1) .+ params.b1;  // Broadcasting b1
-
-    // Activation: ReLU(z1)
-    // Reference: spec/v1.0/ir.md#activation-and-elementwise-unary-operations
-    let h = relu(z1);
-
-    // Layer 2: linear (no activation for output)
-    // z2 = h @ W2 + b2
-    let output = matmul(h, params.w2) .+ params.b2;
-
-    output
-}
-
-// Mean squared error loss
-// Reference: spec/v1.0/ir.md#reductions (Mean)
-fn mse_loss(
-    predictions: Tensor<f32, [BATCH, OUTPUT_DIM]>,
-    targets: Tensor<f32, [BATCH, OUTPUT_DIM]>
+// The mean squared error of the network. The bias of a layer broadcasts over the batch, so the
+// operator is `.+`.
+#[grad(dloss, w1, b1, w2, b2)]
+fn loss(
+    x: Tensor<f32, [BATCH, INPUT]>,
+    y: Tensor<f32, [BATCH, OUTPUT]>,
+    w1: Tensor<f32, [INPUT, HIDDEN]>,
+    b1: Tensor<f32, [HIDDEN]>,
+    w2: Tensor<f32, [HIDDEN, OUTPUT]>,
+    b2: Tensor<f32, [OUTPUT]>
 ) -> f32 {
-    let diff = predictions - targets;
-    let squared = diff * diff;
-    mean(squared, axes=[], keepdims=false)
+    let hidden = relu(matmul(x, w1) .+ b1);
+    let error = (matmul(hidden, w2) .+ b2) - y;
+    return mean(error * error);
 }
 
-// Combined forward + loss for gradient computation
-fn loss_fn(
-    x: Tensor<f32, [BATCH, INPUT_DIM]>,
-    targets: Tensor<f32, [BATCH, OUTPUT_DIM]>,
-    params: MLPParams
-) -> f32 {
-    let predictions = mlp_forward(x, params);
-    mse_loss(predictions, targets)
-}
-
-// Compute gradients for all parameters
-// Reference: spec/v1.0/autodiff.md
-// Returns gradients with same shapes as parameters
-fn compute_gradients(
-    x: Tensor<f32, [BATCH, INPUT_DIM]>,
-    targets: Tensor<f32, [BATCH, OUTPUT_DIM]>,
-    params: MLPParams
-) -> MLPParams {
-    // Gradient of loss with respect to parameters
-    // The autodiff system traces through:
-    //   1. Forward pass (matmul, add, relu, matmul, add)
-    //   2. Loss computation (sub, mul, mean)
-    // Then applies chain rule backward
-
-    let grad_params = grad(|p| loss_fn(x, targets, p))(params);
-
-    grad_params
-}
-
-// Single training step with gradient descent
+// The new value of a parameter is the old value minus the rate times its gradient.
 fn train_step(
-    x: Tensor<f32, [BATCH, INPUT_DIM]>,
-    targets: Tensor<f32, [BATCH, OUTPUT_DIM]>,
-    params: MLPParams,
-    learning_rate: f32
-) -> MLPParams {
-    // Compute gradients
-    let grads = compute_gradients(x, targets, params);
-
-    // Update parameters: param = param - lr * grad
-    // Reference: spec/v1.0/shapes.md#broadcasting (scalar broadcast)
-    let new_params = MLPParams {
-        w1: params.w1 - learning_rate * grads.w1,
-        b1: params.b1 - learning_rate * grads.b1,
-        w2: params.w2 - learning_rate * grads.w2,
-        b2: params.b2 - learning_rate * grads.b2,
+    x: Tensor<f32, [BATCH, INPUT]>,
+    y: Tensor<f32, [BATCH, OUTPUT]>,
+    p: Params,
+    rate: f32
+) -> Params {
+    let (g_w1, g_b1, g_w2, g_b2) = dloss(x, y, p.w1, p.b1, p.w2, p.b2);
+    return Params {
+        w1: p.w1 - g_w1 * rate,
+        b1: p.b1 - g_b1 * rate,
+        w2: p.w2 - g_w2 * rate,
+        b2: p.b2 - g_b2 * rate,
     };
-
-    new_params
-}
-
-// Example usage
-fn main() {
-    // Initialize parameters
-    let params = MLPParams {
-        w1: randn([4, 8]),   // 4 inputs, 8 hidden
-        b1: zeros([8]),
-        w2: randn([8, 2]),   // 8 hidden, 2 outputs
-        b2: zeros([2]),
-    };
-
-    // Example batch
-    let x: Tensor<f32, [16, 4]> = randn([16, 4]);
-    let targets: Tensor<f32, [16, 2]> = randn([16, 2]);
-
-    // Training loop
-    let lr: f32 = 0.01;
-    let mut current_params = params;
-
-    // Would typically loop here
-    current_params = train_step(x, targets, current_params, lr);
-
-    // Compute final loss
-    let final_loss = loss_fn(x, targets, current_params);
 }

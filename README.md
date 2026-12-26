@@ -26,29 +26,30 @@ the public reference implementation at [star-ga/mind](https://github.com/star-ga
 
 ## Table of contents
 
-- [Language specification](./spec/)
-  - [Core v1 overview](./spec/v1.0/overview.md)
-  - [Surface language](./spec/v1.0/language.md)
+- [Core v1 specification](./spec/v1.0/overview.md)
+  - Language: [surface language](./spec/v1.0/language.md), [lexical structure](./spec/v1.0/lexical.md), [types](./spec/v1.0/types.md), [shapes and tensors](./spec/v1.0/shapes.md), [static autodiff](./spec/v1.0/autodiff.md), [forms with their status](./spec/v1.0/core-v1-forms.md)
+  - Grammars: [syntax](./spec/v1.0/grammar-syntax.ebnf), [lexical](./spec/v1.0/grammar-lexical.ebnf), [Core IR](./spec/v1.0/grammar-ir.ebnf)
   - [Core IR](./spec/v1.0/ir.md)
-  - [Static autodiff](./spec/v1.0/autodiff.md)
-  - [Shapes & tensor semantics](./spec/v1.0/shapes.md)
+  - [IR stability + evidence chains](./spec/v1.0/ir-stability.md) — `mic@1` text + `mic@3` binary (RFC 0021), MAP epilogue (RFC 0014), and the load-bearing `trace_hash = SHA-256(canonical mic@3 bytes)` rule (RFC 0016 GAP-1; re-anchored 2026-05-31, supersedes the original `mic@1`-text rule).
   - [Standard library](./spec/v1.0/stdlib.md) — core/math/tensor/diff/io, the pure-MIND surface (RFC 0005), the RFC/NIST-KAT-verified crypto & protocol primitive modules, and the `std.https` client (not a KAT-verified primitive; RSA-2048 leaf profile, no revocation check)
   - [Memory model](./spec/v1.0/memory.md) — container records, raw memory, address validity and the defined stop
   - [MLIR lowering](./spec/v1.0/mlir-lowering.md) — downstream-interchange and exotic-chip-reach backend (non-normative self-host path; the native-ELF backend is the normative self-host target)
-  - [Runtime interface](./spec/v1.0/runtime.md)
-  - [IR stability + evidence chains](./spec/v1.0/ir-stability.md) — `mic@1` text + `mic@3` binary (RFC 0021), MAP epilogue (RFC 0014), and the load-bearing `trace_hash = SHA-256(canonical mic@3 bytes)` rule (RFC 0016 GAP-1; re-anchored 2026-05-31, supersedes the original `mic@1`-text rule).
+  - [Runtime interface](./spec/v1.0/runtime.md) and [foreign function interface](./spec/v1.0/ffi.md)
+  - [Error catalog](./spec/v1.0/errors.md) — each code with its trigger and its fix
+  - [Packages](./spec/v1.0/package.md), [model artifacts](./spec/v1.0/model-artifact.md) and the [tokenizer format](./spec/v1.0/tokenizer-format.md)
+  - [Security and safety](./spec/v1.0/security.md) and [performance](./spec/v1.0/performance.md)
+  - [Conformance](./spec/v1.0/conformance.md), [versioning](./spec/v1.0/versioning.md) and the [architecture registry](./spec/v1.0/registry.md)
   - [Future extensions](./spec/v1.0/future-extensions.md) — Language Profiles, broader accelerator-class coverage (TPU, NPU, LPU, DPU, FPGA, ASIC, Cerebras, Taalas, Tenstorrent, SambaNova, Graphcore IPU, Gaudi — available in the commercial `mind-runtime` under license; **bit-identical determinism** across them is the roadmap), Verification-as-a-Service
-- [Examples](./examples/)
-  - [Basic tensor operations](./examples/basics/)
-  - [Autodiff](./examples/autodiff/)
-  - [Linear algebra](./examples/linear_algebra/)
-  - [Core IR](./examples/ir/)
-  - [FFI bindings](./examples/ffi/)
-- [Conformance tests](./tests/)
-  - [Test corpus samples](./tests/conformance/)
-- [Design documents](./design/)
-  - [Design principles](./design/principles.md)
-  - [RFC process](./design/rfc-process.md)
+  - [Governed device I/O, a profile for a later edition](./spec/v1.0/mhs-future-profile.md)
+- Wire formats: [`mic@2`](./spec/mic/mic2-spec.md), [`mic@2.1`](./spec/mic/mic2.1-spec.md), [MIC-B](./spec/mic/micb-spec.md)
+- [Examples](./examples/README.md) — programs that build and run, tensor examples and Core IR files, each with its measured state
+- [Conformance tests](./tests/README.md) — [649 cases](./tests/conformance/) in seven categories
+- Design
+  - [Design principles](./design/principles.md) and the [RFC process](./design/rfc-process.md)
+  - Language RFCs: [0001 compact IR](./design/rfcs/0001-mindir-compact.md), [0002 Mind Agent Protocol](./design/rfcs/0002-ai-protocol.md), [0022 float determinism](./design/rfcs/0022-float-determinism-enforcement.md), [0023 type parameters](./design/rfcs/0023-type-parameters-on-user-types.md), [0024 `impl` forms](./design/rfcs/0024-impl-forms.md), [0025 patterns](./design/rfcs/0025-patterns.md), [0026 module items](./design/rfcs/0026-module-items.md), [0027 function generics](./design/rfcs/0027-function-generics.md)
+  - Decision notes: [part 1](./design/rfcs/decision-notes.md), [part 2](./design/rfcs/decision-notes-2.md), [part 3](./design/rfcs/decision-notes-3.md)
+  - [Status of the compiler RFCs](./docs/rfcs/index.md)
+- [Status](./STATUS.md), [roadmap](./ROADMAP.md) and [change log](./docs/changelog.md)
 
 ## Reading the spec
 

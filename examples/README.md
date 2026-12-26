@@ -16,91 +16,73 @@ limitations under the License.
 
 # MIND Language Examples
 
-This directory contains standalone example programs demonstrating MIND language features
-as specified in the [Core v1 specification](../spec/v1.0/overview.md).
+Small programs for the [Core v1 specification](../spec/v1.0/overview.md). Each file names the chapter
+that it shows and the result that it gives.
 
-## Directory Structure
+There are two groups. The programs of the first group build and run with the released compiler. The
+examples of the second group show tensor forms of Core v1; the table says how far mindc 0.10.8 takes
+each of them.
 
-```
-examples/
-├── README.md                 # This file
-├── basics/                   # Basic tensor operations
-│   ├── hello_tensor.mind     # Tensor creation and arithmetic
-│   ├── broadcasting.mind     # Broadcasting semantics
-│   └── reductions.mind       # Sum, mean, and other reductions
-├── autodiff/                 # Automatic differentiation
-│   ├── simple_grad.mind      # Basic gradient computation
-│   └── mlp_backward.mind     # MLP backpropagation
-├── linear_algebra/           # Linear algebra operations
-│   ├── matmul.mind           # Matrix multiplication
-│   └── conv2d.mind           # 2D convolution
-├── ffi/                      # Foreign function interface
-│   ├── c_bindings.mind       # C interop example
-│   └── python_embed.py       # Python embedding example
-└── ir/                       # Core IR examples
-    ├── simple_module.ir      # Basic IR module
-    ├── autodiff_output.ir    # Autodiff-generated IR
-    ├── matmul_module.ir      # Matrix multiplication IR
-    └── reduction_module.ir   # Reduction operations IR
-```
+## Programs that run
 
-## Running Examples
+Measured with the release binary of mindc 0.10.8 on x86-64 Linux:
 
-Examples require a MIND implementation that conforms to Core v1. See the reference
-implementation at [star-ga/mind](https://github.com/star-ga/mind).
+| Program | Shows | Back end | Exit status |
+|---------|-------|----------|-------------|
+| [`basics/first_program.mind`](./basics/first_program.mind) | functions, a loop, integer arithmetic | native and MLIR | 30 |
+| [`basics/integer_tensor.mind`](./basics/integer_tensor.mind) | tensor literals and an elementwise sum | MLIR | 9 |
+| [`linear_algebra/fixed_point_dot.mind`](./linear_algebra/fixed_point_dot.mind) | a dot product in Q16.16 with exact integers | MLIR | 0 |
+| [`ffi/c_bindings.mind`](./ffi/c_bindings.mind) | a call of a C function and a struct with the C layout | MLIR | 0 |
 
 ```bash
-# Run a MIND source file
-mind run examples/basics/hello_tensor.mind
+# The native back end is the default on x86-64 Linux and needs no other tool.
+mindc build examples/basics/first_program.mind --out first
+./first; echo $?     # 30
 
-# Compile to IR
-mind compile --emit-ir examples/basics/hello_tensor.mind
-
-# Execute IR directly
-mind-runtime examples/ir/simple_module.ir
+# The MLIR back end needs the LLVM tools (mlir-opt, mlir-translate and clang).
+mindc build examples/linear_algebra/fixed_point_dot.mind --backend mlir --out dot
+./dot; echo $?       # 0
 ```
 
-## Example Categories
+[Install mindc](https://mindlang.dev/docs/install) gives the compiler and the versions of the LLVM tools.
 
-### Basics
+## Tensor examples
 
-Fundamental tensor operations including creation, arithmetic, and shape manipulation.
-These examples demonstrate the surface language syntax from
-[`language.md`](../spec/v1.0/language.md).
+`mindc FILE` runs the type check. A build of a function with a tensor in its result type is not in
+mindc 0.10.8: it stops with `lower::non_i64_return`.
 
-### Autodiff
+| Example | Shows | Type check of mindc 0.10.8 |
+|---------|-------|----------------------------|
+| [`basics/hello_tensor.mind`](./basics/hello_tensor.mind) | tensor literals, elementwise operators, precedence | passes |
+| [`basics/reductions.mind`](./basics/reductions.mind) | `sum` and `mean` over all axes, over named axes, with `keepdims` | passes |
+| [`basics/broadcasting.mind`](./basics/broadcasting.mind) | scalars, the dotted operators, `expand_dims` | not yet: `expand_dims` |
+| [`linear_algebra/matmul.mind`](./linear_algebra/matmul.mind) | matrix products, batches, the identity matrix | not yet: `eye` |
+| [`linear_algebra/conv2d.mind`](./linear_algebra/conv2d.mind) | convolution with `Valid` and `Same` padding and strides | not yet: the names `Valid` and `Same` |
+| [`autodiff/simple_grad.mind`](./autodiff/simple_grad.mind) | the gradient attribute on scalars and tensors | not yet: a call of the derived function |
+| [`autodiff/mlp_backward.mind`](./autodiff/mlp_backward.mind) | a loss, its gradient for four tensors, one training step | not yet: a call of the derived function |
 
-Automatic differentiation examples showing gradient computation as specified in
-[`autodiff.md`](../spec/v1.0/autodiff.md). Includes forward and backward pass
-demonstrations.
+## Core IR examples
 
-### Linear Algebra
+These files show the text form of [`grammar-ir.ebnf`](../spec/v1.0/grammar-ir.ebnf).
 
-Matrix operations and convolutions as specified in
-[`ir.md`](../spec/v1.0/ir.md#linear-and-tensor-algebra). Examples cover `Dot`,
-`MatMul`, and `Conv2d` operations.
+| File | Shows |
+|------|-------|
+| [`ir/simple_module.ir`](./ir/simple_module.ir) | inputs, two elementwise operations, outputs |
+| [`ir/matmul_module.ir`](./ir/matmul_module.ir) | `MatMul`, `Transpose`, `Dot` |
+| [`ir/reduction_module.ir`](./ir/reduction_module.ir) | `Sum` and `Mean` with axes and `keepdims` |
+| [`ir/autodiff_output.ir`](./ir/autodiff_output.ir) | a function and the gradient module of it |
 
-### FFI
+## Python
 
-Foreign function interface examples demonstrating C, C++, Python, and Rust bindings
-as specified in [`ffi.md`](../spec/v1.0/ffi.md).
+[`ffi/python_embed.py`](./ffi/python_embed.py) shows the planned Python bindings
+([FFI chapter](../spec/v1.0/ffi.md#python-bindings)). No Python package is published yet, so this file
+does not run.
 
-### IR
+## Add an example
 
-Raw Core IR examples showing the textual encoding format from
-[`grammar-ir.ebnf`](../spec/v1.0/grammar-ir.ebnf).
-
-## Relationship to Specification
-
-Each example includes comments referencing the relevant specification sections.
-Examples are validated against the [conformance test corpus](../spec/v1.0/conformance.md)
-and should produce identical results on any conforming implementation.
-
-## Contributing
-
-New examples are welcome! Please ensure:
-
-1. Examples are self-contained and runnable
-2. Comments reference relevant spec sections
-3. Expected output is documented
-4. Examples pass on the reference implementation
+1. Use only forms of [`language.md`](../spec/v1.0/language.md) and
+   [`grammar-syntax.ebnf`](../spec/v1.0/grammar-syntax.ebnf).
+2. Name the chapter in a line `Specification reference:`, and write the expected result.
+3. Add the file to a table of this page. `python3 -m pytest tools/tests/test_examples.py` checks the
+   links, the tables and the old forms that Core v1 refuses.
+4. Run the file with the released compiler, and write the result that you measured.
