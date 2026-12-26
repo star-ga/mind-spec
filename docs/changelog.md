@@ -19,9 +19,16 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   [Performance](../spec/v1.0/performance.md): plain words for a process of a run and for the example models. No rule
   changes.
 
+### Added: integer tests on other chips
+
+- [`conformance/chips`](../conformance/chips/README.md) holds two integer tests with their programs, a reference in
+  Python and a table of results: x86-64, an AMD and an Intel GPU (real), s390x, RISC-V 64 and POWER (emulated),
+  Tenstorrent Wormhole and Blackhole and a Verilog module (simulated). Each result has two runs and a red control.
+
 ### Changed: site
 
 - The Pages workflow names its environment, so that GitHub lists each publication on the Deployments page.
+- A link of the change log to a file that the reading site does not hold leads to GitHub.
 
 ## [1.7.1] - 2026-12-26
 

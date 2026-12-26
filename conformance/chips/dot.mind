@@ -1,0 +1,27 @@
+// The products of 1,024 pairs of 32-bit integers and their sum, all modulo 2^32. Prints the products, then the sum.
+fn a_word(i: i64) -> i64 {
+    return (2147483648 + i * 2654435761) & 4294967295;
+}
+
+fn b_word(i: i64) -> i64 {
+    return (4294967295 - i * 2246822519) & 4294967295;
+}
+
+fn mul32(x: i64, y: i64) -> i64 {
+    let low = x * (y & 65535);
+    let high = (x * (y >> 16)) & 65535;
+    return (low + (high << 16)) & 4294967295;
+}
+
+fn main() -> i64 {
+    let mut i = 0;
+    let mut acc = 0;
+    while i < 1024 {
+        let p = mul32(a_word(i), b_word(i));
+        print(p);
+        acc = (acc + p) & 4294967295;
+        i = i + 1;
+    }
+    print(acc);
+    return 0;
+}

@@ -609,6 +609,10 @@ of the CPU for 1,024 products, first in the simulator of the vendor, then on a c
 Measurement: GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result,
 https://star.ga/research/naes-t1, as read on 1 December 2026). That result is for one program.
 
+Two small integer tests give the bits of the CPU on more chips, real, emulated and simulated:
+[One result on many chips](../../conformance/chips/README.md) has the table, the programs and the limits of that result.
+On most of those chips the code is written by hand and not by `mindc`.
+
 For a target name other than `cpu`, `mindc FILE --target NAME` stops with `E6002`, because the open compiler holds no
 backend for it. `mindc build` refuses these names too.
 
