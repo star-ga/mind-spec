@@ -582,7 +582,9 @@ form: `#[fast] struct S { a: i64, }`, `#[repr(packed)] struct S { a: i64, }`, `#
 the module line is not derived by the Core v1 grammar. A `requires` whose
 version is newer than the version that the implementation supports MUST be refused at check time with `E2502`.
 
-**Two-way tables.** The attribute `bimap` reads a declaration as a table of pairs of a key and a string, and derives
+### Two-way tables
+
+The attribute `bimap` reads a declaration as a table of pairs of a key and a string, and derives
 three `pub` functions from it:
 
 | Declaration | Key and string of a pair | Functions |
@@ -611,7 +613,9 @@ an attribute `grad` or another derived function has ([`E2021`](./errors.md#e2021
 `E2720`), and the attribute `__bimap_generated` before a function of a module with a table
 ([`E2022`](./errors.md#e2022-reserved-marker-attribute), not `E2502`).
 
-**Tool attributes.** An attribute whose name has two segments, `#[tool.name]` or `#[tool.name(arg, ...)]`, is a tool
+### Tool attributes
+
+An attribute whose name has two segments, `#[tool.name]` or `#[tool.name(arg, ...)]`, is a tool
 attribute. Its first segment MUST be listed in the project file `Mind.toml`
 ([Project layout](./package.md#project-layout)); otherwise the attribute MUST be refused at check time with `E2502`.
 The compiler checks its form and gives it no meaning. A tool attribute MUST NOT change a byte of the artifact: the IR
@@ -646,10 +650,14 @@ nested, such as `let ((a, b), c) = ((1, 2), 3);`. `let mut p = e;` binds every n
 `mut`, a parameter of a function, the pattern of a `for` or the pattern of a `match` arm binds is not mutable. A later
 `let` of the same name is a new binding and not an assignment, so `let x = 1; let x = 2;` is valid.
 
-**Scope.** A binding of a `let` holds from the end of the statement to the end of its block, a binding of a `match` arm
+### Scope
+
+A binding of a `let` holds from the end of the statement to the end of its block, a binding of a `match` arm
 in the guard and the body of the arm, and a binding of a `for` in one pass of the loop. After that the outer name is
 seen again: `let x = 4; if c { let x = 90; } return x;` returns 4. Of the bindings around it, the body of a closure sees
 only its capture.
+
+### Assignment
 
 Assignment is a statement and has no value: `p = e;` and `p op= e;` (`ExpressionStatement` with an
 `AssignmentOperator`). A chain `a = b = c;` and an assignment inside an expression, such as `if x = 1 { }` or
@@ -680,7 +688,9 @@ before the `=`, and the place
 `x` is evaluated once: in `a[f()] += 1` the call `f()` runs once. The order is that of
 [Evaluation order](#evaluation-order). The rules of `op` for the types of its operands apply.
 
-**Closure binding.** `let f = |n; x: i64| -> i64 { x + n };` (`ClosureExpression`) binds a closure with one capture,
+### Closure binding
+
+`let f = |n; x: i64| -> i64 { x + n };` (`ClosureExpression`) binds a closure with one capture,
 `n`, and one parameter, `x`, and `f(3)` calls it. The `let` is a statement of the body of a function, not of a block
 inside it, its pattern is a name with no `mut` and no type, and the parameter has another name than the capture; every
 other closure bar, also in an inner block, as an argument, as a result or in an expression, MUST be refused with
@@ -696,7 +706,9 @@ that the name has when the `let` runs, and a later change of the name is not see
 and the names of the module; another local name of the function MUST be refused at check time with
 [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner).
 
-**Statement types.** `e;` evaluates `e` and discards its value; only the tail expression of a block gives the block its
+### Statement types
+
+`e;` evaluates `e` and discards its value; only the tail expression of a block gives the block its
 value. A `push` as the tail of a block of the type `unit` is a statement
 ([Changing a container](./memory.md#changing-a-container)). The body of a function has the result type of the function:
 `fn f() -> i64 { 2; }` and `fn f() -> i64 { let x = 1; }` MUST be refused at check time with
@@ -728,7 +740,9 @@ statement is a [block-like statement](#block-like-statements) and takes no `;`. 
 the type `unit`: a body that ends in a value of another type, as in `while n < 3 { n += 1; n }`, MUST be refused at
 check time with [`E2001`](./errors.md#e2001-type-mismatch).
 
-**Counting loops.** `for p in a..b B` counts from `a` up to `b`, `b` not included, and `for p in a..=b B` counts from
+### Counting loops
+
+`for p in a..b B` counts from `a` up to `b`, `b` not included, and `for p in a..=b B` counts from
 `a` up to `b`, `b` included. `a` and `b` MUST have one integer type, and `p` binds a value of that type: two integer
 types are refused with `E2004`, and a bound of any other type with `E2005`. A literal bound takes the type of the other
 bound ([Type of a literal](./types.md#type-of-a-literal)). They are evaluated once, `a` first, before the first
@@ -743,6 +757,8 @@ refused at check time with `E2001`: `for x in 5 { }`.
 > **Reference compiler 0.10.8.** The reference does not yet give `p` the type of the bounds: the counter of
 > `for i in 0..n` is an `i64`, also with an `i32` or a `u8` bound, so `i * i` is not cut. A range that starts at a
 > `u64` value has a `u64` counter.
+
+### Loops over containers
 
 A `for` loop over a fixed array, a container ([Records and containers](./memory.md#records-and-containers)) or a slice
 reads its length one time, at the start of the loop. For each index from 0 to that length minus 1, in order, one
@@ -948,7 +964,9 @@ fit or has an empty list, as in `let Some(a, b) = o;` and `let None() = o;`; a b
 with [`E2002`](./errors.md#e2002-unresolved-name-or-qualified-owner), and a binding or a declaration that takes one of
 these names, such as `let None = 1;`, MUST be refused with `E2042`.
 
-**Match.** `match e { arms }` (`MatchExpression`) tries its arms in order. Every arm ends with `,`, the last one too
+### Match
+
+`match e { arms }` (`MatchExpression`) tries its arms in order. Every arm ends with `,`, the last one too
 (`MatchArm`): `0 => { 1 } _ => 2,` MUST be refused with `E1103`, at the point where the `,` belongs. An arm is a
 pattern, an optional guard `if c`, `=>` and a body (`ArmBody`). The body is `return` with an optional expression,
 `break`, `continue`, or an expression optionally followed by an assignment operator and an expression; an arm with an

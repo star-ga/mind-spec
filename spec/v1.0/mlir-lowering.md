@@ -120,13 +120,17 @@ that ships with the public compiler. The rules cover only the stable, publicly i
 This section records the reference implementation `mindc` v0.10.8. It is informative: it is not part of
 Core v1, and another implementation MAY use other keys.
 
-**Compiler mark.** The host runs a native compiler only when that compiler carries the lane mark
+### Compiler mark
+
+The host runs a native compiler only when that compiler carries the lane mark
 `nblane02`. A compiler with another mark, or with none (for example `nblane01`), is refused with one
 message that names `nblane02` (`native.compiler_mark`). No image is written. The host does not judge the
 program of such a compiler with a historical profile. The compiler that is embedded in `mindc` v0.10.8
 carries `nblane02`.
 
-**Refusal line.** The native compiler names each refusal in one line and exits with status 3 and no
+### Refusal line
+
+The native compiler names each refusal in one line and exits with status 3 and no
 artifact:
 
 ```
@@ -135,7 +139,9 @@ error[native-lane]: the program is outside candidate native-lane-v1 (<key>) at l
 
 A site in the std region says `in the std region.`
 
-**Extern keys.** The native compiler alone judges an `extern "C"` declaration. The host types each
+### Extern keys
+
+The native compiler alone judges an `extern "C"` declaration. The host types each
 declaration and admits it whatever its name. The compiler refuses a declaration in this order:
 
 | Order | Key | Name | Meaning |
@@ -161,11 +167,15 @@ The extern table of the native compiler has the rows 89 to 98: `readlink`, `bind
 `GLIBC_2.2.5`. A declaration must spell the signature of its row exactly. The capability mark of these rows is
 `nblibc03`.
 
-**Loops and free.** The host does not refuse a `__mind_free` in a loop: the rule `lane.alloc.free_in_loop`
+### Loops and free
+
+The host does not refuse a `__mind_free` in a loop: the rule `lane.alloc.free_in_loop`
 is removed. A bare `break` or `continue` in a seed body that a loop calls is refused with
 `lane.source.loop_exit_scope`.
 
-**Strings.** The host types `String`, a string literal and a field read as the i64 word. The keys
+### Strings
+
+The host types `String`, a string literal and a field read as the i64 word. The keys
 `lane.source.string` and (for a field read) `lane.source.struct` are no longer raised by the host. A
 field write and every other type name (`u8`, `i16`, `usize` and the rest) are still refused. A `let` of any
 type, or a loop binder, with the name of a `String` parameter makes that name a non-`String` in its scope: a
@@ -175,18 +185,24 @@ literal with a raw line feed or an escape that the lexer does not know is refuse
 `lane.string.raw_newline` or `lane.string.escape` at its own position. The string family is judged
 before the extern family. Of two refused constructs, the smaller position wins.
 
-**String literal handle.** The handle `{addr, len, cap = 0}` of a string literal is written at compile
+### String literal handle
+
+The handle `{addr, len, cap = 0}` of a string literal is written at compile
 time into the read-only literal segment. A store through it faults. A literal that is evaluated in a loop
 allocates nothing. The read-only literal window is 8 MiB. It counts the literal bytes, the alignment gap (0 to 7
 bytes) and the 24 handle bytes of every literal site. The compiler refuses a program that passes it.
 
-**Type declarations (v0.10.8).** A plain `struct` and an `enum` that is not `pub` are admitted as declarations when
+### Type declarations
+
+Since v0.10.8, a plain `struct` and an `enum` that is not `pub` are admitted as declarations when
 each field or payload type is a type of the lane. Their values are refused: a struct literal with
 `lane.source.struct`, a variant with `lane.source.unbound` or `lane.call.unknown`, a type position with
 `lane.type.named`, and a `match` with `lane.source.match`. A `type` alias and a `pub enum` are refused with
 `lane.source.top_level`. A function with the result `unit` is admitted, except `main`.
 
-**Memory profiles.** `mindc build --backend native --native-profile <default|bounded>` (v0.10.3) selects the
+### Memory profiles
+
+`mindc build --backend native --native-profile <default|bounded>` (v0.10.3) selects the
 memory layout of the image. `default` has a 1 GiB arena and a 4 GiB stack. `bounded` has a 768 MiB arena, a 1 MiB
 unmapped guard and a 384 MiB stack, and its images load under `RLIMIT_AS` = 2 GiB. A bounded image maps more
 memory on demand when its arena is full. An allocation that it cannot satisfy ends with
@@ -196,7 +212,9 @@ default-profile image whose source frees at a loop position takes a free-list ru
 bytes, and a full arena stops it with a trap (SIGILL, which a shell shows as exit status 132).
 The line `// mind: native_alloc = bump` in the leading comment block keeps the bump allocator.
 
-**Group intrinsic rows.** The native compiler has three AVX2 group rows. Each returns 0 and writes
+### Group intrinsic rows
+
+The native compiler has three AVX2 group rows. Each returns 0 and writes
 memory. Kind 87 `__mind_group_bank_i64(ptrs, bank, plane, pixels, group)` takes five i64 arguments. Kind 88
 `__mind_group_acc32_i64(out, bank, off, pos, neg, init)` takes six. Kind 89 `__mind_group_accrows_i64(desc)`
 takes one descriptor and walks many accumulator rows in one call: each row adds and subtracts bank rows into
