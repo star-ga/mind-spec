@@ -46,6 +46,8 @@ UNPUBLISHED = [
     ("STATUS.md", "STATUS.md", "[x](examples/b.mind)", f"[x]({HUB}/blob/main/examples/b.mind)"),
     ("STATUS.md", "STATUS.md", "[x](examples/)", f"[x]({HUB}/tree/main/examples)"),
     ("rfcs/a.md", "docs/rfcs/a.md", "[x](../../examples/b.mind#top)", f"[x]({HUB}/blob/main/examples/b.mind#top)"),
+    # a page of docs/ stands at the top of the site: the path leaves the site, and a file check from there finds the repository
+    ("changelog.md", "docs/changelog.md", "[x](../examples/b.mind)", f"[x]({HUB}/blob/main/examples/b.mind)"),
     # in the site, in neither place, an anchor, an address, a fenced block: unchanged
     ("STATUS.md", "STATUS.md", "[x](spec/a.md#y)", "[x](spec/a.md#y)"),
     ("STATUS.md", "STATUS.md", "[x](missing.md)", "[x](missing.md)"),
@@ -55,7 +57,7 @@ UNPUBLISHED = [
 
 UNPUBLISHED_SCRIPT = """
 const { rewriteUnpublished } = require(process.argv[1]);
-const site = new Set(['spec/a.md']);
+const site = new Set(['spec/a.md', '../examples/b.mind']);
 const repo = { 'spec/a.md': 'blob', 'examples': 'tree', 'examples/b.mind': 'blob' };
 const cases = JSON.parse(process.argv[2]);
 process.stdout.write(JSON.stringify(cases.map(([siteRel, repoRel, body]) =>

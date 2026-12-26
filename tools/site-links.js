@@ -59,7 +59,9 @@ function rewriteUnpublished(body, siteRel, repoRel, inSite, kindInRepo) {
   return rewriteLinks(body, (whole, target) => {
     if (EXTERNAL.test(target)) return whole;
     const [file, anchor] = target.split('#');
-    if (inSite(resolve(siteRel, file))) return whole;
+    // A path above the artifact is no file of it, also when the repository has a file there.
+    const place = resolve(siteRel, file);
+    if (!place.startsWith('..') && inSite(place)) return whole;
     const rel = resolve(repoRel, file).replace(/\/$/, '');
     const kind = rel.startsWith('..') ? null : kindInRepo(rel);
     if (!kind) return whole;
