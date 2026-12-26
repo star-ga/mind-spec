@@ -106,7 +106,7 @@ also reads the spellings `array<T>` and `map<K, V>`:
 
 - A sequence grows and shrinks. It holds `i64`, `String`, structs, enums, `Option` or other sequences.
 - A map has `i64` or `String` keys. An insert replaces the value of a key. `for k in m` walks the keys.
-- The insert that replaces a value and the walk over the keys need `--backend mlir`.
+- A program with one of these containers in a function body needs `--backend mlir`.
 
 Not in: a release point for a container, and a hash index in `std.map`
 ([Standard library](./stdlib.md#four-pure-mind-modules)).
@@ -575,25 +575,25 @@ Only the changed parts of a model are verified again:
 #### 4.1 Next-Generation Accelerator Support
 
 The open compiler `mindc` emits code for the CPU. `mindc build --target` takes the names `cpu`, `gpu`, `tpu`, `npu`,
-`lpu`, `dpu`, `fpga` and `cerebras`, and no other name. Backends for GPUs and accelerators belong to the commercial
-`mind-runtime`, under a commercial license. **Bit-identical determinism** of every operation across these targets is
+`lpu`, `dpu`, `fpga` and `cerebras`. Backends for GPUs and accelerators belong to the commercial `mind-runtime`, under
+a commercial license. **Bit-identical determinism** of every operation across these targets is
 planned and is not done.
 
 #### 4.1.1 Full Accelerator Class Coverage
 
 | Target | `--target` name | State | What holds |
 |--------|-----------------|-------|------------|
-| CPU (x86, ARM) | `cpu` | In the language | The open compiler emits it. Bit-identity is measured on x86 and ARM. |
+| CPU (x86, ARM) | `cpu` | Done | The open compiler emits it. Bit-identity is measured on x86 and ARM. |
 | CPU (RISC-V) | `cpu` | Planned | Not measured. |
-| GPU | `gpu` | Partly in the language | Name in the compiler, backend in `mind-runtime`. See the measurement below. |
-| TPU | `tpu` | Partly in the language | Name in the compiler, backend in `mind-runtime`. See the measurement below. |
-| NPU | `npu` | Partly in the language | Name in the compiler, backend in `mind-runtime`. See the measurement below. |
-| LPU | `lpu` | Partly in the language | Name in the compiler, backend in `mind-runtime`. No determinism measurement here. |
-| DPU | `dpu` | Partly in the language | Name in the compiler, backend in `mind-runtime`. No determinism measurement here. |
-| FPGA | `fpga` | Partly in the language | Name in the compiler, backend in `mind-runtime`. No determinism measurement here. |
-| Cerebras (wafer-scale) | `cerebras` | Partly in the language | Name in the compiler, backend in `mind-runtime`. No determinism measurement here. |
+| GPU | `gpu` | Partly done | Name in the compiler. The backend is in `mind-runtime`. See the measurement below. |
+| TPU | `tpu` | Planned | Name in the compiler. A program built by `mindc` for it is planned. See the measurement below. |
+| NPU | `npu` | Planned | Name in the compiler. A program built by `mindc` for it is planned. See the measurement below. |
+| LPU | `lpu` | Planned | Name in the compiler. A program built by `mindc` for it is planned. |
+| DPU | `dpu` | Planned | Name in the compiler. A program built by `mindc` for it is planned. |
+| FPGA | `fpga` | Planned | Name in the compiler. A program built by `mindc` for it is planned. |
+| Cerebras (wafer-scale) | `cerebras` | Planned | Name in the compiler. A program built by `mindc` for it is planned. |
 | Custom ASIC | none | Planned | No target name in the compiler. |
-| Tenstorrent | none | Planned | The first new target. |
+| Tenstorrent | none | Planned | No target name in the compiler. |
 | Graphcore IPU | none | Planned | No present cloud offer found. |
 | SambaNova | none | Planned | Access is to a service with fixed models. No open low-level tools found. |
 | Taalas | none | Planned | Access is to a service with fixed models. No open low-level tools found. |
@@ -604,7 +604,8 @@ planned and is not done.
 Measurement: GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result,
 https://star.ga/research/naes-t1, as read on 1 December 2026). That result is for one program.
 
-For a target name other than `cpu`, the open compiler alone stops with `E6002`, because it holds no backend for it.
+For a target name other than `cpu`, `mindc FILE --target NAME` stops with `E6002`, because the open compiler holds no
+backend for it. `mindc build` refuses these names too.
 
 **Design goals** (not guarantees): the same `.mind` source compiles to each target, governance checks do not depend on
 the backend, and a backend builds on a machine that does not have the vendor software, with a deterministic CPU
