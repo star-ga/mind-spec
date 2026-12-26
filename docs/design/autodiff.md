@@ -17,7 +17,7 @@ limitations under the License.
 # Autodiff Design (Informative)
 
 > **Status:** Stable
-> **Last updated:** 2025-12-19
+> **Last updated:** 2026-12-26
 > **Specification reference:** [autodiff.md](../../spec/v1.0/autodiff.md)
 
 This document explains the design rationale and implementation strategy for
@@ -30,6 +30,16 @@ MIND's automatic differentiation system.
 MIND uses **reverse-mode automatic differentiation** (backpropagation) as its
 primary differentiation strategy. This is implemented as an IR-to-IR transformation
 that produces gradient modules from forward computation modules.
+
+A Core v1 source asks for a gradient with the attribute `#[grad(g, p)]` before a function
+([Source form](../../spec/v1.0/autodiff.md#source-form-the-gradient-attribute)):
+
+```mind
+#[grad(dsq, x)]
+fn sq(x: f64) -> f64 {
+    return x * x;
+}
+```
 
 ## Differentiation Strategy
 
@@ -75,7 +85,7 @@ that produces gradient modules from forward computation modules.
 **Rationale:**
 - Efficient for typical ML workloads (many inputs → scalar loss)
 - O(1) backward pass relative to forward (vs O(n) for forward mode)
-- Standard in ML frameworks (PyTorch, JAX, TensorFlow)
+- Standard in machine-learning frameworks
 
 **Trade-off:**
 - Forward mode would be more efficient for scalar → many outputs
@@ -135,7 +145,8 @@ that produces gradient modules from forward computation modules.
 - Supports compilation to GPU kernels
 
 **Trade-off:**
-- Control flow requires unrolling or structured AD
+- Control flow requires unrolling or structured AD (since v0.10.8 the reference compiler writes out a counted loop
+  and differentiates the copy)
 - Dynamic computation graphs need re-differentiation
 
 ## Gradient Accumulation
@@ -197,14 +208,15 @@ Reverse-mode AD requires saving intermediate values ("tape"):
 
 ## Error Handling
 
-Autodiff can fail for several reasons (E5xxx errors):
+Autodiff can fail for several reasons ([E5xxx errors](../../spec/v1.0/errors.md#e5001-unsupported-operation)):
 
-| Error | Cause | Resolution |
-|-------|-------|------------|
-| E5001 | Non-differentiable operation | Use stop_gradient or custom VJP |
-| E5002 | Integer dtype input | Cast to float or mark as non-differentiable |
-| E5003 | Missing custom gradient | Implement custom VJP |
-| E5004 | Gradient shape mismatch | Fix custom gradient implementation |
+| Error | Meaning |
+|-------|---------|
+| E5001 | Unsupported operation: no derivative rule |
+| E5002 | Gradient module fails verification |
+| E5003 | Invalid axis in a gradient |
+| E5004 | Unsupported shape in a gradient |
+| E5005 | Non-differentiable input |
 
 ## Future Considerations
 
@@ -222,8 +234,8 @@ Differentiating gradient functions:
 
 ### Control Flow
 
-Structured AD for:
-- Loops with fixed bounds
+Structured AD in the IR for:
+- Loops (the reference compiler writes out counted loops since v0.10.8)
 - Conditional branches
 
 ---

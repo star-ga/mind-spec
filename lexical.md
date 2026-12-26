@@ -16,30 +16,44 @@ limitations under the License.
 
 # Lexical Structure
 
-This chapter provides the normative specification for the lexical analysis of the MIND programming language.
+This page is a short summary. The normative rules are in [Lexical Structure](spec/v1.0/lexical.md) and the grammar
+[`grammar-lexical.ebnf`](spec/v1.0/grammar-lexical.ebnf).
 
-## 1. Source Text Representation
-MIND source files must be encoded as **UTF-8**. The compiler performs normalization on line endings prior to tokenization.
+## 1. Source text
 
-## 2. Comments and Whitespace
-- **Line Comments:** Begin with `//`.
-- **Block Comments:** Begin with `/*` and end with `*/`. Block comments **can be nested**.
+Source files are encoded as **UTF-8**. A line end is LF or CRLF. Some code points, such as the bidirectional control
+characters, are forbidden everywhere ([Source text](spec/v1.0/lexical.md#source-text)).
+
+## 2. Comments and whitespace
+
+- Line comments begin with `//`. `///` documents the item or field that follows. `//!` documents the module.
+- There is **no block comment**: `/*` is refused with `E1010`.
 
 ## 3. Identifiers
-MIND follows Unicode Standard Annex #31:
+
+Identifiers are ASCII in Core v1:
+
 ```regex
-Identifier := [\p{XID_Start}_] [\p{XID_Continue}_]*
+[A-Za-z][A-Za-z0-9_]*|_[A-Za-z0-9_]+
 ```
 
+A lone `_` is the wildcard and not a name.
+
 ## 4. Keywords
-The following tokens are reserved:
-| | | | | |
-| :--- | :--- | :--- | :--- | :--- |
-| `fn` | `let` | `type` | `struct` | `trait` |
-| `if` | `else` | `match` | `while` | `for` |
-| `return` | `defer` | `import` | `export` | `where` |
-| `break` | `continue` | | | |
+
+The reserved words are ([Keywords](spec/v1.0/lexical.md#keywords)):
+
+```text
+fn    let    type    struct    trait
+if    else   match   while     for
+return defer import  export    where
+break continue true  false     mut
+loop  assert pub
+```
 
 ## 5. Literals
-- **Integers:** `123`, `0xFF`, `0b101`
+
+- **Integers:** `123`, `0xFF`, `0b101`, `0o17`, `1_000`. A literal has no sign and no type suffix.
 - **Floats:** `3.14`, `1.0e-4`
+- **Strings:** `"text"` on one line, and line strings that start with `\\`.
+- **Booleans:** `true`, `false`

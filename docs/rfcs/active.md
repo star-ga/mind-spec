@@ -17,7 +17,7 @@ limitations under the License.
 # Active Proposals
 
 > **Status:** Stable
-> **Last updated:** 2026-11-25
+> **Last updated:** 2026-12-26
 
 This page tracks RFCs that are currently under active discussion. Once an RFC
 reaches consensus, it moves to [Implemented RFCs](./implemented.md).
@@ -38,7 +38,7 @@ The specification owner decided the questions of these drafts on 2026-11-24; eac
 the points that stay open. RFC 0023, RFC 0024 and RFC 0027 belong to one edition, Core v1.1. The
 [decision notes](../../design/rfcs/decision-notes.md) (with [part 2](../../design/rfcs/decision-notes-2.md)) record the
 decisions on the points that the specification text did not decide. The numbers are provisional.
-[Part 3](../../design/rfcs/decision-notes-3.md) records the decisions DN-22 to DN-88 on the grammar of the language,
+[Part 3](../../design/rfcs/decision-notes-3.md) records the decisions DN-22 to DN-89 on the grammar of the language,
 which the specification owner decided on 2026-11-26. DN-22, DN-36, DN-46 and DN-48 change points of RFC 0025, DN-72,
 DN-83 and DN-84 points of RFC 0026, and DN-68 a point of RFC 0027; each note names what it replaces.
 

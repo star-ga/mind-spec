@@ -21,7 +21,6 @@ The goal of this specification is to provide a stable foundation for:
 | Section | Description |
 |----------|--------------|
 | **Core v1** | Surface language, tensor semantics, Core IR, autodiff, MLIR lowering, runtime interface. |
-| **Legacy language** | Lexical structure and broader type system background. |
 | **Design Docs** | Architecture notes and design principles. |
 | **RFCs** | Proposed or implemented extensions to the language. |
 
@@ -31,7 +30,7 @@ The goal of this specification is to provide a stable foundation for:
 
 **Spec version:** `v1.0` — Core v1 frozen
 **Language tag:** `mind-2025a`
-**Last update:** _Auto-populated from CI build timestamp_
+**Reference compiler:** `v0.10.8` (25 December 2026)
 
 ---
 
@@ -40,7 +39,7 @@ The goal of this specification is to provide a stable foundation for:
 | Repo | Purpose | Status |
 |------|----------|--------|
 | [`star-ga/mind`](https://github.com/star-ga/mind) | Reference compiler, IR, autodiff, and MLIR lowering. | Reference compiler `v0.10.8` (see [STATUS](../STATUS.md)) |
-| `star-ga/mind-runtime` | Reference runtime backend implementing the deterministic executor. | CPU backend shipped; GPU + accelerators under commercial license (open-core); cross-substrate output identity is verified for the covered workloads on x86_64 (AVX2) + ARM64 (NEON) CPUs (CPU measured); GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026); GPU identity of every operation in STARGA's commercial MIND backends is roadmap |
+| `mind-runtime` (repository not public) | Reference runtime backend implementing the deterministic executor. | CPU backend shipped; GPU + accelerators under commercial license (open-core); cross-substrate output identity is verified for the covered workloads on x86_64 (AVX2) + ARM64 (NEON) CPUs (CPU measured); GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026); GPU identity of every operation in STARGA's commercial MIND backends is roadmap |
 | [`star-ga/mind-spec`](https://github.com/star-ga/mind-spec) | This specification and design docs. | Core v1 frozen |
 
 ---

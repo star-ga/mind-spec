@@ -23,13 +23,7 @@ to the MIND language specification. This index tracks all RFCs by status.
 
 See [RFC Process](../../design/rfc-process.md) for the full procedure.
 
-**Lifecycle:**
-1. **Draft** — Initial proposal, open for discussion
-2. **Active** — Under active consideration, gathering feedback
-3. **Accepted** — Approved for implementation
-4. **Implemented** — Merged into specification
-5. **Rejected** — Not accepted (with rationale)
-6. **Withdrawn** — Author withdrew proposal
+**States** ([RFC Process](../../design/rfc-process.md#states)): Draft, Proposed, Accepted, Rejected, Superseded.
 
 ## Active Proposals
 
@@ -43,21 +37,15 @@ RFCs currently under discussion. See [Active Proposals](./active.md) for details
 | [RFC 0026](../../design/rfcs/0026-module-items.md) | Module items: `module`, `export`, import alias, attributes, version attribute | Draft | — |
 | [RFC 0027](../../design/rfcs/0027-function-generics.md) | Function generics: several type parameters, bounds, predeclared numeric bounds, supertraits, `where`, explicit type arguments | Draft | — |
 
-## Implemented RFCs
+## Accepted RFCs
 
-RFCs that have been accepted and merged into the Core v1 specification.
-See [Implemented RFCs](./implemented.md) for details.
+| RFC | Title | Status |
+|-----|-------|--------|
+| [RFC 0001](../../design/rfcs/0001-mindir-compact.md) | MindIR Compact (MIC) | Accepted |
+| [RFC 0002](../../design/rfcs/0002-ai-protocol.md) | Mind Agent Protocol (MAP) | Accepted |
+| [RFC 0022](https://github.com/star-ga/mind-spec/blob/main/design/rfcs/0022-float-determinism-enforcement.md) | Float-determinism enforcement via `fp.tier` | Accepted |
 
-| RFC | Title | Spec Version | Implementation |
-|-----|-------|--------------|----------------|
-| RFC-0001 | Core IR Instruction Set | Core v1.0 | ir.md |
-| RFC-0002 | Broadcasting Semantics | Core v1.0 | shapes.md |
-| RFC-0003 | Reverse-Mode Autodiff | Core v1.0 | autodiff.md |
-| RFC-0004 | Error Code Catalog | Core v1.0 | errors.md |
-| RFC-0005 | Standard Library | Core v1.0 | stdlib.md |
-| RFC-0006 | Conformance Testing | Core v1.0 | conformance.md |
-| RFC-0007 | FFI Specification | Core v1.0 | ffi.md |
-| RFC-0008 | Versioning Policy | Core v1.0 | versioning.md |
+The chapters of Core v1.0 are listed in [Implemented RFCs](./implemented.md).
 
 ## Proposing an RFC
 
@@ -65,7 +53,7 @@ To propose a new RFC:
 
 1. **Check existing proposals** — Ensure your idea isn't already covered
 2. **Open a discussion** — File a GitHub issue to gauge interest
-3. **Write the RFC** — Use the template in `design/rfc-process.md`
+3. **Write the RFC** — Use the template below
 4. **Submit a PR** — Create a pull request with your RFC document
 5. **Gather feedback** — Respond to reviewer comments
 6. **Reach consensus** — RFC is accepted when maintainers approve

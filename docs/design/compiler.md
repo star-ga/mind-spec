@@ -17,7 +17,7 @@ limitations under the License.
 # Compiler Architecture (Informative)
 
 > **Status:** Stable
-> **Last updated:** 2026-10-07
+> **Last updated:** 2026-12-26
 > **Specification reference:** [Core v1 Overview](../../spec/v1.0/overview.md)
 >
 > **Backend note (2026-06-24, updated 2026-10-07):** The pipeline below has two code-generation
@@ -122,10 +122,10 @@ Converts source text to tokens following [`grammar-lexical.ebnf`](../../spec/v1.
 
 **Inputs:** UTF-8 source text
 **Outputs:** Token stream
-**Errors:** E1001-E1006 (lexical errors)
+**Errors:** E1001-E1010 (lexical errors)
 
 Key responsibilities:
-- Unicode handling (XID_Start, XID_Continue for identifiers)
+- UTF-8 input, ASCII identifiers and forbidden code points
 - Numeric literal parsing (decimal, binary, hex, float)
 - String literal and escape sequence processing
 - Comment filtering
@@ -136,7 +136,7 @@ Builds an Abstract Syntax Tree from tokens per [`grammar-syntax.ebnf`](../../spe
 
 **Inputs:** Token stream
 **Outputs:** Untyped AST
-**Errors:** Syntax errors (parse failures)
+**Errors:** E11xx (syntax errors)
 
 Key responsibilities:
 - Operator precedence (see [`language.md`](../../spec/v1.0/language.md))
@@ -149,13 +149,13 @@ Validates and infers types according to the type system rules.
 
 **Inputs:** Untyped AST
 **Outputs:** Typed AST with dtype annotations
-**Errors:** E2001-E2007 (type errors)
+**Errors:** E2xxx (type errors)
 
 Key responsibilities:
 - Dtype inference and validation
 - Binary operation dtype matching
 - Function call arity and type checking
-- Trait bound verification
+- Checks of `trait` and `impl` blocks (trait bounds are not in Core v1)
 
 ### 4. Shape Inference
 
@@ -163,7 +163,7 @@ Computes tensor shapes and validates shape compatibility.
 
 **Inputs:** Typed AST
 **Outputs:** Shape-annotated AST
-**Errors:** E3001-E3008 (shape errors)
+**Errors:** E3xxx (shape errors)
 
 Key responsibilities:
 - Broadcasting rule application
@@ -189,7 +189,7 @@ Validates IR well-formedness per [`ir.md#verification`](../../spec/v1.0/ir.md#ve
 
 **Inputs:** Core IR module
 **Outputs:** Verified IR (unchanged if valid)
-**Errors:** E4001-E4006 (verification errors)
+**Errors:** E4xxx (verification errors, for IR text)
 
 Key responsibilities:
 - Def-use chain validation
@@ -214,7 +214,7 @@ Generates gradient modules per [`autodiff.md`](../../spec/v1.0/autodiff.md).
 
 **Inputs:** Canonical IR
 **Outputs:** Forward + gradient IR modules
-**Errors:** E5001-E5004 (autodiff errors)
+**Errors:** E5001-E5005 (autodiff errors)
 
 Key responsibilities:
 - Reverse-mode differentiation
@@ -247,7 +247,7 @@ Executes IR on CPU or GPU per [`runtime.md`](../../spec/v1.0/runtime.md).
 
 **Inputs:** Canonical IR or lowered representation
 **Outputs:** Tensor results
-**Errors:** E6001-E6008 (runtime errors)
+**Errors:** E6xxx (runtime and backend errors)
 
 ## Data Flow Diagram
 
@@ -283,7 +283,7 @@ Executes IR on CPU or GPU per [`runtime.md`](../../spec/v1.0/runtime.md).
    Compiler Stage                    Error Detection              Error Code
    ─────────────                    ───────────────              ──────────
    Lexer          ───────────────▶  Invalid UTF-8, tokens   ───▶  E1xxx
-   Parser         ───────────────▶  Syntax violations       ───▶  (parse err)
+   Parser         ───────────────▶  Syntax violations       ───▶  E11xx
    Type Checker   ───────────────▶  Type mismatches         ───▶  E2xxx
    Shape Checker  ───────────────▶  Shape incompatibility   ───▶  E3xxx
    IR Verifier    ───────────────▶  IR malformation         ───▶  E4xxx

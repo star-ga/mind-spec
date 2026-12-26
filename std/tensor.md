@@ -18,51 +18,30 @@ limitations under the License.
 
 The `std::tensor` module provides the core primitives for N-dimensional array construction and linear algebra.
 
+This page is informative. The normative tensor functions and their signatures are in
+[Standard Library](../spec/v1.0/stdlib.md#tensor-module).
+
 ## Status
 
 **Shipped in v0.10.0:**
-- Dense tensor literals: `let x: tensor<f32[3]> = [1.0, 2.0, 3.0]`
-- Elementwise operations in functions: `a + b`, `a * b`, `relu(a)`
-- Tensor-returning functions: `fn f() -> tensor<f32[3]> { ... }`
+- Dense tensor literals, elementwise operations in functions (`a + b`, `a * b`, `relu(a)`) and tensor-returning
+  functions.
 - Determinism tier: int/Q16 are byte-identical across the proven CPU substrates
   (x86 == ARM); scalar `f32`/`f64` elementwise ops run on the strict no-FMA path
   bit-exact, run-to-run bit-identical, and verified byte-identical across those
-  substrates (x86_64 + ARM64) on real hardware (CPU measured); GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026);
-  cross-substrate byte-identity for `f32`/`f64` **reductions** (ordered-reduction
-  support) is Phase 13.6 roadmap
+  substrates (x86_64 + ARM64) on real hardware (CPU measured); GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026).
 
-**Planned (Phase 11):**
-- Deterministic intrinsics: `zeros`, `ones`, `matmul`, `softmax`, `transpose`, `randn`
-- Inter-function tensor arguments (cross-function tensor ABI)
-- Full cross-substrate byte-identity for f32 via ordered reductions
+**Reductions:** the specification requires `sum`, `mean`, `prod`, `dot`, `matmul` and `conv2d` to be bit-exact, each in
+its [order of a sum](../spec/v1.0/ir.md#order-of-a-sum) or the order that its entry gives. The change log of release
+0.10.8 records that every float sum of the compiler adds in one order on every target.
 
-## Constructors (Planned)
+**Release 0.10.8:** `mindc check` accepts calls of `ones`, `matmul`, `relu`, `sigmoid`, `exp`, `sum`, `mean` and
+`reshape`.
 
-### `zeros`
-```text
-// Not Core v1 source: a signature with no body, as an API list
-fn zeros(shape: [i64]) -> Tensor
-```
-Allocates a new contiguous tensor of the specified shape, initialized with 0.0.
+**Planned in the reference compiler:** the other functions of the specification, among them `zeros`, `softmax`,
+`transpose` as a call, and `randn`.
 
-### `ones`
-```text
-// Not Core v1 source: a signature with no body, as an API list
-fn ones(shape: [i64]) -> Tensor
-```
-Allocates a new contiguous tensor initialized with 1.0.
-
-## Operations (Planned)
-
-### `matmul`
-```text
-// Not Core v1 source: a signature with no body, as an API list
-fn matmul(a: Tensor, b: Tensor) -> Tensor
-```
-Performs matrix multiplication. Supports broadcasting.
-**Complexity:** O(M * N * K).
-
-## Spectral Operations (Planned Phase 11+)
+## Spectral Operations (Proposed; not in Core v1)
 
 ### `fft`
 ```text
@@ -106,55 +85,25 @@ Guarantees: `ifft(fft(x)) == x` (within floating-point precision).
 
 **Complexity:** O(N log N).
 
-## Activation Functions (Planned Phase 11)
+## Activation functions
 
-### `softmax`
-```text
-// Not Core v1 source: a signature with no body, as an API list
-fn softmax(logits: Tensor, axis: i64) -> Tensor
-```
-Computes softmax normalization over the specified axis.
-- **Input:** tensor of any floating-point dtype
-- **Output:** tensor with same shape, values in [0, 1], sum over axis = 1.0
+`relu`, `sigmoid` and `softmax` are specified in
+[Activation functions](../spec/v1.0/stdlib.md#activation-functions).
 
-**Complexity:** O(N) where N = product of dimensions.
+## Construction, linear algebra and shapes
 
-### `transpose`
-```text
-// Not Core v1 source: a signature with no body, as an API list
-fn transpose(a: Tensor, axes: [i64]) -> Tensor
-```
-Permutes tensor dimensions according to the axis order.
-- **Input:** tensor of shape S = [d₀, d₁, ..., dₙ]
-- **axes:** permutation [i₀, i₁, ..., iₙ] where each iⱼ ∈ [0, n]
-- **Output:** tensor with shape [S[i₀], S[i₁], ..., S[iₙ]]
+See [Construction](../spec/v1.0/stdlib.md#construction), [Linear algebra](../spec/v1.0/stdlib.md#linear-algebra)
+and [Shape operations](../spec/v1.0/stdlib.md#shape-operations). A call has no prefix: write `zeros([2])`, not
+`tensor.zeros([2])`. `matmul` takes operands of rank 2 or more.
 
-**Complexity:** O(N) where N = product of shape.
-
-### `randn`
-```text
-// Not Core v1 source: a signature with no body, as an API list
-fn randn(shape: [i64], seed: i64) -> Tensor
-```
-Allocates a tensor of the specified shape filled with deterministic random values
-from a standard normal distribution N(0, 1). The seed determines the random stream;
+`randn(shape, seed)` is a proposed function that is not in the Core v1 list. It fills a tensor with deterministic
+random values from a standard normal distribution N(0, 1). The seed determines the random stream;
 identical seeds produce identical results (determinism across substrates).
 
-### Example: Frequency-domain filtering
-```mind
-import std.tensor;
+## Example
 
-fn low_pass_filter(signal: Tensor, cutoff: i64) -> Tensor {
-    let spectrum = tensor.fft(signal);
-    let n = spectrum.shape[0];
-    let mut mask = tensor.zeros([n, 2]);
-    // Keep frequencies below cutoff
-    let mut i = 0;
-    while i < cutoff {
-        mask[i] = tensor.ones([2]);
-        mask[n - 1 - i] = tensor.ones([2]);
-        i = i + 1;
-    }
-    return tensor.ifft(spectrum * mask);
+```mind
+fn low_pass(signal: Tensor<f64, [8]>, mask: Tensor<f64, [8]>) -> Tensor<f64, [8]> {
+    return signal * mask;
 }
 ```

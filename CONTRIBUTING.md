@@ -33,29 +33,30 @@ We welcome improvements to the specification, request-for-comments (RFCs), and s
 
 ## Local preview of the Docsify site
 
-The published site is powered by [Docsify](https://docsify.js.org). You can preview changes locally without a build step:
+The published site is powered by [Docsify](https://docsify.js.org). The pages link into `spec/`, so build the site
+first and serve the result:
 
 ```bash
-# Install the CLI once (or use npx in the second command)
-npm install --global docsify-cli
-
-# Serve the docs from the repository root
-docsify serve docs
+node tools/build-site.js
+npx docsify-cli serve dist
 ```
 
-Docsify will host the site at <http://localhost:3000> by default and live-reload when files change. If you prefer not to install the CLI globally, run `npx docsify-cli serve docs` instead.
+Docsify will host the site at <http://localhost:3000> by default.
 
 ## Submitting a pull request
 
 1. Fork the repository and create a feature branch from `main`.
 2. Make your changes and add tests or documentation updates as needed.
-3. Run the automated link checker locally (`npx lychee --no-progress docs`) if possible.
+3. Run the specification checks: `python3 -m pytest tools/tests -q`. If you have the `lychee` link checker, run
+   `lychee --no-progress .`.
 4. Push the branch and open a pull request that describes the motivation and impact of the change.
 
-All pull requests are automatically checked by:
+Pull requests are automatically checked by:
 
-- **Link Check** – verifies outbound links across the repository.
-- **Pages** – publishes the Docsify site to GitHub Pages.
+- **Link Check** – verifies links across the repository.
+- **Specification checks** – runs the tests of `tools/tests`.
+
+After a merge to `main`, **Pages** publishes the Docsify site to GitHub Pages.
 
 Please ensure your contribution passes these checks to keep the documentation healthy.
 

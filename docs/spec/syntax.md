@@ -14,19 +14,16 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -->
 
-﻿# Syntax Overview
+# Syntax Overview
 
-> **Status:** Draft  
-> **Last updated:** 2025-11-07  
-> **MIND Spec Section**
+This page is a short summary. The normative text is linked below.
 
----
+A source file is one module and holds items only: functions, types, structs, enums, constants, traits,
+`impl` blocks, imports and `extern "C"` blocks. Inside a function body stand statements and expressions. See:
 
-### Overview
-Briefly describe what this section covers.
-
-### Details
-Add your technical content here.
+- [Surface Language](../../spec/v1.0/language.md)
+- [Syntax grammar](../../spec/v1.0/grammar-syntax.ebnf) and [lexical grammar](../../spec/v1.0/grammar-lexical.ebnf)
+- [Core v1 forms](../../spec/v1.0/core-v1-forms.md)
 
 ---
 

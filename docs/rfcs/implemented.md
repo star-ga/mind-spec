@@ -17,141 +17,39 @@ limitations under the License.
 # Implemented RFCs
 
 > **Status:** Stable
-> **Last updated:** 2025-12-19
+> **Last updated:** 2026-12-26
 
-This page lists RFCs that have been accepted and merged into the Core v1
-specification. Each entry links to the relevant specification chapter.
-
----
-
-## Core v1.0 RFCs
-
-The following RFCs were implemented as part of the initial Core v1.0 release:
-
-### RFC-0001: Core IR Instruction Set
-
-**Specification:** [ir.md](../../spec/v1.0/ir.md)
-
-Defines the Core IR instruction set including:
-- Constants (ConstI64, ConstF32, ConstF64, ConstTensor)
-- Binary operations (Add, Sub, Mul)
-- Reductions (Sum, Mean)
-- Shape manipulation (Reshape, Transpose, ExpandDims, Squeeze)
-- Indexing (Index, Slice, Gather)
-- Linear algebra (Dot, MatMul, Conv2d)
-- Activations (Relu, Neg, Exp, Log)
+This page lists what has been accepted into the specification.
 
 ---
 
-### RFC-0002: Broadcasting Semantics
+## Core v1.0 chapters
 
-**Specification:** [shapes.md](../../spec/v1.0/shapes.md)
+These areas are part of the Core v1.0 release. They have no separate RFC document. The numbers 0001 to 0008 in this
+table are labels of this page only; they are not the numbers of the documents in `design/rfcs`.
 
-Defines tensor broadcasting rules:
-- Shape alignment from trailing dimensions
-- Dimension extension for size-1 dimensions
-- Broadcasting failure conditions (E3001)
-- Interaction with reductions and MatMul
-
----
-
-### RFC-0003: Reverse-Mode Autodiff
-
-**Specification:** [autodiff.md](../../spec/v1.0/autodiff.md)
-
-Defines automatic differentiation:
-- VJP (Vector-Jacobian Product) as primitive
-- Gradient rules for all Core IR operations
-- Broadcasting gradient handling
-- Error conditions (E5xxx)
+| Label | Area | Spec chapter | Key features |
+|-------|------|--------------|--------------|
+| 0001 | Core IR instruction set | [ir.md](../../spec/v1.0/ir.md) | Constants, binary operations, reductions, shape, indexing, linear algebra, activations |
+| 0002 | Broadcasting | [shapes.md](../../spec/v1.0/shapes.md) | Alignment from trailing dimensions, size-1 extension, E3001 |
+| 0003 | Reverse-mode autodiff | [autodiff.md](../../spec/v1.0/autodiff.md) | VJP rules, gradient attribute, E5xxx |
+| 0004 | Error catalog | [errors.md](../../spec/v1.0/errors.md) | E1xxx to E6xxx, stable codes |
+| 0005 | Standard library | [stdlib.md](../../spec/v1.0/stdlib.md) | `core`, `math`, `tensor`, `diff`, `io` |
+| 0006 | Conformance | [conformance.md](../../spec/v1.0/conformance.md) | Test format, CPU and GPU profiles |
+| 0007 | FFI | [ffi.md](../../spec/v1.0/ffi.md) | C ABI, bindings, memory rules |
+| 0008 | Versioning | [versioning.md](../../spec/v1.0/versioning.md) | SemVer, stability levels, deprecation |
 
 ---
 
-### RFC-0004: Error Code Catalog
+## Accepted RFC documents
 
-**Specification:** [errors.md](../../spec/v1.0/errors.md)
+These documents are Accepted. Their header names the target version.
 
-Defines structured error reporting:
-- Error categories (E1xxx-E6xxx)
-- Required diagnostic context
-- Error message format
-- Stable error codes across versions
+### RFC 0001: MindIR Compact (MIC)
 
----
+**Document:** [0001-mindir-compact.md](../../design/rfcs/0001-mindir-compact.md)
 
-### RFC-0005: Standard Library
-
-**Specification:** [stdlib.md](../../spec/v1.0/stdlib.md)
-
-Defines the standard library modules:
-- `core` — Fundamental types and assertions
-- `math` — Scalar mathematical functions
-- `tensor` — Tensor construction and manipulation
-- `diff` — Autodiff entry points
-- `io` — Console I/O for debugging
-
----
-
-### RFC-0006: Conformance Testing
-
-**Specification:** [conformance.md](../../spec/v1.0/conformance.md)
-
-Defines conformance verification:
-- CPU baseline and GPU profile
-- Test corpus structure (YAML format)
-- Coverage requirements
-- Pass criteria (100% required)
-
----
-
-### RFC-0007: FFI Specification
-
-**Specification:** [ffi.md](../../spec/v1.0/ffi.md)
-
-Defines foreign function interface:
-- C ABI compatibility
-- Python, C++, Rust bindings
-- Memory management across language boundaries
-- Tensor data sharing (zero-copy where possible)
-
----
-
-### RFC-0008: Versioning Policy
-
-**Specification:** [versioning.md](../../spec/v1.0/versioning.md)
-
-Defines versioning and stability:
-- Semantic Versioning 2.0.0
-- Stability levels (Stable, Evolving, Unstable)
-- Deprecation policy
-- Compatibility guarantees
-
----
-
-## Summary
-
-| RFC | Title | Spec Chapter | Key Features |
-|-----|-------|--------------|--------------|
-| 0001 | Core IR | ir.md | 20+ instructions, SSA model |
-| 0002 | Broadcasting | shapes.md | NumPy-compatible rules |
-| 0003 | Autodiff | autodiff.md | Reverse-mode, VJP |
-| 0004 | Errors | errors.md | 40+ error codes |
-| 0005 | Stdlib | stdlib.md | 5 modules, 50+ functions |
-| 0006 | Conformance | conformance.md | Test format, profiles |
-| 0007 | FFI | ffi.md | C/Python/Rust bindings |
-| 0008 | Versioning | versioning.md | SemVer, deprecation |
-
----
-
-## Core v1.1 RFCs
-
-The following RFCs were implemented as part of Core v1.1:
-
-### RFC-0001: MindIR Compact (MIC)
-
-**Specification:** [0001-mindir-compact.md](../../design/rfcs/0001-mindir-compact.md)
-
-Defines token-efficient IR serialization for AI agents:
+Defines token-efficient IR serialization for Super Intelligence (SI) agents:
 - Line-oriented format (one node per line)
 - 4x token reduction vs JSON
 - Deterministic canonicalization
@@ -159,35 +57,23 @@ Defines token-efficient IR serialization for AI agents:
 - Thread-safe string interning with bounded capacity
 - Lossless roundtrip: `parse(emit(ir)) == ir`
 
----
+### RFC 0002: Mind Agent Protocol (MAP)
 
-### RFC-0002: Mind Agent Protocol (MAP)
+**Document:** [0002-ai-protocol.md](../../design/rfcs/0002-ai-protocol.md)
 
-**Specification:** [0002-ai-protocol.md](../../design/rfcs/0002-ai-protocol.md)
-
-Defines compiler-in-the-loop protocol for AI agents:
+Defines a compiler-in-the-loop protocol for SI agents:
 - Request-response protocol over stdin/stdout/TCP
 - Structured diagnostics with fix suggestions
 - Incremental patching (insert, delete, replace)
 - Security modes (no_io, no_unsafe, pure_only)
 - Poison-safe session management
 
----
+### RFC 0022: Float-determinism enforcement
 
-## Summary
+**Document:**
+[0022-float-determinism-enforcement.md](https://github.com/star-ga/mind-spec/blob/main/design/rfcs/0022-float-determinism-enforcement.md)
 
-| RFC | Title | Spec Chapter | Key Features |
-|-----|-------|--------------|--------------|
-| 0001 | Core IR | ir.md | 20+ instructions, SSA model |
-| 0002 | Broadcasting | shapes.md | NumPy-compatible rules |
-| 0003 | Autodiff | autodiff.md | Reverse-mode, VJP |
-| 0004 | Errors | errors.md | 40+ error codes |
-| 0005 | Stdlib | stdlib.md | 5 modules, 50+ functions |
-| 0006 | Conformance | conformance.md | Test format, profiles |
-| 0007 | FFI | ffi.md | C/Python/Rust bindings |
-| 0008 | Versioning | versioning.md | SemVer, deprecation |
-| **MIC** | MindIR Compact | design/rfcs/0001 | Token-efficient IR format |
-| **MAP** | Mind Agent Protocol | design/rfcs/0002 | Compiler-in-the-loop |
+Defines the enforcement of float determinism by the `fp.tier` key.
 
 ---
 

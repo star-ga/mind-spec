@@ -14,19 +14,16 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -->
 
-﻿# Scoping & Binding
+# Scoping & Binding
 
-> **Status:** Draft  
-> **Last updated:** 2025-11-07  
-> **MIND Spec Section**
+This page is a short summary. The normative text is linked below.
 
----
+`let` makes a binding that is not mutable, and `let mut` makes a mutable one. A binding of a `let` holds from the end
+of the statement to the end of its block. A later `let` of the same name is a new binding. A module has one namespace
+for its items, and the order of the items has no meaning for the use of a name. See:
 
-### Overview
-Briefly describe what this section covers.
-
-### Details
-Add your technical content here.
+- [Bindings and assignment](../../spec/v1.0/language.md#bindings-and-assignment)
+- [Items and modules](../../spec/v1.0/language.md#items-and-modules)
 
 ---
 

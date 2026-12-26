@@ -16,24 +16,57 @@ limitations under the License.
 
 # Control Flow
 
-## If Expressions
-In MIND, `if` is an expression that returns a value.
+This page is a short summary. The normative text is in [Surface Language](spec/v1.0/language.md).
+
+## If expressions
+
+`if` is an expression. An `if` without `else` has the type `unit`.
+
 ```mind
-let y = if x > 0 { 1 } else { -1 };
+fn sign(x: i64) -> i64 {
+    let y = if x > 0 { 1 } else { -1 };
+    return y;
+}
 ```
 
 ## Loops
-- **while**: Condition-based loop.
-- **for**: Iterator-based loop.
 
-Core v1 has no `loop` statement: write `while true { ... }`. Where a statement can start, the name `loop` directly
-followed by `{` is refused with `E2405` ([Loop exits](spec/v1.0/language.md#loop-exits)). In every other place `loop`
-is a valid name: in `while loop { }` it is the condition of the `while`.
+Core v1 has three loop forms ([Loops](spec/v1.0/language.md#loops)):
+
+- `while c { ... }` runs while the condition holds.
+- `for p in a..b { ... }` counts from `a` up to `b`, without `b`. `a..=b` includes `b`. `for p in e { ... }` reads the
+  elements of an array, a container or a slice.
+- `loop { ... }` runs until a `break`.
+
+`break;` and `continue;` act on the innermost loop ([Loop exits](spec/v1.0/language.md#loop-exits)). `loop`, `break`
+and `continue` are keywords.
+
+```mind
+fn count(n: i64) -> i64 {
+    let mut total = 0;
+    for i in 0..n {
+        total += i;
+    }
+    while total > 100 {
+        total -= 100;
+    }
+    loop {
+        break;
+    }
+    return total;
+}
+```
 
 ## Match
-Pattern matching is exhaustive.
+
+`match` must cover every value of its operand. Every arm ends with `,`, the last one too
+([Patterns and match](spec/v1.0/language.md#patterns-and-match)).
+
 ```mind
-let first = match pair {
-    (a, _) => a,
-};
+fn first(pair: (i64, i64)) -> i64 {
+    let x = match pair {
+        (a, _) => a,
+    };
+    return x;
+}
 ```

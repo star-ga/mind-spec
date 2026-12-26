@@ -16,23 +16,21 @@ limitations under the License.
 
 # Core Library
 
-Essential utilities included in every MIND program.
+The `core` functions and types are available without an import. The normative list is in
+[Standard Library](../spec/v1.0/stdlib.md#core-module). This page is a short summary.
 
-> **Status: design sketch (informative).** The macro forms below (`print!`/`panic!` with `&[u8]`
-> slice parameters and variadic arguments) are a target design — macros, slices, and variadics are
-> not in the shipped executable subset (v0.10.x). The shipped I/O and abort surface is the
-> function-based one in [`spec/v1.0/stdlib.md`](../spec/v1.0/stdlib.md) (`io` module + `std.io`).
+- Types: `unit`, `bool`, the integer and floating-point types, `Option<T>` (`Some`, `None`) and `Result<T, E>`
+  (`Ok`, `Err`).
+- Assertions: `assert c;` and `assert c, "message";`. A false condition makes the
+  [defined stop](../spec/v1.0/memory.md#the-defined-stop).
+- `panic(message)` and `unreachable()` make the defined stop and do not return.
+- Methods of `Option` and `Result`: `is_some`, `is_none`, `is_ok`, `is_err`, `unwrap`, `expect`, `unwrap_or`.
 
 ## IO
-```text
-// Not Core v1: a proposed macro form; the language has no macros
-macro print!(fmt: &[u8], args...)
-```
-Prints to stdout.
 
-## Panic
-```text
-// Not Core v1: a proposed macro form; the language has no macros
-macro panic!(msg: &[u8]) -> !
-```
-Terminates the program immediately.
+`print`, `println`, `eprint`, `eprintln` and `debug` are functions of the
+[`io` module](../spec/v1.0/stdlib.md#io-module). Since v0.10.8 the reference compiler needs no import for `print`,
+`println`, `eprint` and `eprintln`.
+
+MIND has no macros. A form such as `println!("x")` or `panic!("x")` is not part of the language
+([Macros](../spec/v1.0/language.md#macros-are-not-part-of-the-language-informative)).

@@ -18,16 +18,22 @@ limitations under the License.
 
 MIND is a statically typed language with a focus on tensor operations and safety.
 
+This page is a short summary. The normative text is in [Type System](spec/v1.0/types.md).
+
 ## Primitive Types
 - **i8 / i16 / i32 / i64**: Signed integers.
 - **u8 / u16 / u32 / u64**: Unsigned integers.
 - **f32 / f64**: IEEE 754 floating point numbers.
 - **bool**: Boolean (`true` / `false`).
+- **unit**: The type with one value, `()`.
 
 ## Tensor Type
-Tensors are the core primitive, defined by a data type and a shape.
+Tensors are the core primitive. A tensor type writes both a dtype (`i32`, `i64`, `f32` or `f64`) and a shape
+([Shapes](spec/v1.0/shapes.md)).
 ```mind
-let image: Tensor<f32, [3, 224, 224]> = zeros([3, 224, 224]);
+fn scale(image: Tensor<f32, [3, 224, 224]>, gain: Tensor<f32, [3, 224, 224]>) -> Tensor<f32, [3, 224, 224]> {
+    return image * gain;
+}
 ```
 
 ## Fixed-size arrays
@@ -35,7 +41,10 @@ let image: Tensor<f32, [3, 224, 224]> = zeros([3, 224, 224]);
 `[T; n]` declares an array with exactly `n` elements of type `T`:
 
 ```mind
-let samples: [i64; 4] = [1, 2, 3, 4];
+fn first_sample() -> i64 {
+    let samples: [i64; 4] = [1, 2, 3, 4];
+    return samples[0];
+}
 ```
 
 An explicit `let` or `const` annotation requires a literal with the same

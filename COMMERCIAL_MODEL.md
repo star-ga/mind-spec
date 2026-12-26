@@ -27,12 +27,12 @@ publish those documents while keeping its website source repository private.
 | Repo | Role | Why open | Canonical location |
 |---|---|---|---|
 | `mind-spec` | Language specification and RFC track | Spec must be auditable; wedge claim starts here | `star-ga/mind-spec` |
-| `mind` (compiler + std) | `mindc` compiler; `mind/std/` stdlib including `mind/std/blas.mind`, AVX2 register-tiled Q16.16 GEMM, NEON dots, reference CUDA | Commodity-substrate impls prove the wedge; reproducibility is the proof | `star-ga/mind` |
+| `mind` (compiler + std) | `mindc` compiler; `std/` stdlib including `std/blas.mind`, AVX2 register-tiled Q16.16 GEMM, NEON dots, reference CUDA | Commodity-substrate impls prove the wedge; reproducibility is the proof | `star-ga/mind` |
 | `mind-nerve` | Python binding + MCP wire layer | Commodity integration surface; drives adoption | `star-ga/mind-nerve` |
-| `rfn-mind` | Recursive-function-network runtime | Wedge property: Q16.16 bit-identity gate across microarch | `star-ga/rfn-mind` |
-| `mind-inference` | MIND-native LLM inference pipeline | Wedge property: deterministic inference on open substrates | `star-ga/mind-inference` |
+| `rfn-mind` | Recursive-function-network runtime | Wedge property: Q16.16 bit-identity gate across microarch | repository not public |
+| `mind-inference` | MIND-native LLM inference pipeline | Wedge property: deterministic inference on open substrates | repository not public |
 | `mind-mem` Python API | 107 registered MCP tools in release 5.0.3 + `.mind` config-dialect surface + Python client | Commodity API surface; open to prove governed-write moat exists | `star-ga/mind-mem` (API layer) |
-| `mindlang.dev` | Public language website and documentation; its source repository is private | Public documentation remains available at mindlang.dev | `star-ga/mindlang.dev` |
+| `mindlang.dev` | Public language website and documentation; its source repository is private | Public documentation remains available at mindlang.dev | [mindlang.dev](https://mindlang.dev) |
 
 MIND-Mem release identity: [5.0.3 on PyPI](https://pypi.org/project/mind-mem/5.0.3/),
 source `3226e4c7dcdfe2b9d0aaacc701b159bcc8c0fc78`. Its optional `mind-mem-4b`
@@ -52,7 +52,7 @@ Every surface listed here is closed-source commercial IP.
 | `mind-runtime` backends for non-commodity substrates | Optimized kernels for Cerebras CS-3, future neuromorphic, optical, and customer ASICs | Unbounded-future-IP; replication requires the exact customer hardware — structurally non-reproducible by a competitor without the same chips |
 | `mind-mem` fully-protected runtime kernel `.so` | Anti-debug (ptrace / IsDebuggerPresent / PT_DENY_ATTACH) + VM bytecode interpreter + encrypted strings + triple-redundant state + watchdog loop + binary integrity checks | The runtime kernel is the product; obfuscation enforces the governed-write contract at the binary layer |
 | Agent-orchestration runtime internals | Orchestration engine, scheduling kernel, and governed session-memory substrate | The actual product; the orchestration architecture and session-memory substrate are the core differentiator |
-| NikolaChess protected build | Chess engine with `mind-runtime` protection applied | IP-layered: engine open (public `star-ga/NikolaChess`); protection binaries closed (`nikolachess-source` private) |
+| NikolaChess protected build | Chess engine with `mind-runtime` protection applied | IP-layered: protection binaries closed; the engine repository is not public at this time |
 | Enterprise certified pipelines | Customer-specific deployment work, SLA attestation chains, regulated-industry governance profiles | Customer-specific; per-contract IP |
 
 Note on `mind/std/blas`: AVX2 register-tiled Q16.16 GEMM and NEON dots live in the
@@ -71,8 +71,9 @@ optical / customer ASICs). The commodity tier is never protected.
   compilation guarantee. Scalar IEEE-754 `float64`/`f32` now compiles on the strict
   deterministic path (run-to-run bit-identical and verified byte-identical across x86_64 + ARM64 on real hardware: CPU measured).
   GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026).
-  Vector-reduction, transcendental, and GPU float (CUDA hash inclusion for every operation in STARGA's commercial MIND
-  backends) determinism are on the roadmap.
+  The specification requires `sum`, `mean`, `prod`, `dot`, `matmul` and `conv2d` to be bit-exact, each in its
+  [order](spec/v1.0/ir.md#order-of-a-sum). Transcendental and GPU float (CUDA hash inclusion for every operation in
+  STARGA's commercial MIND backends) determinism are on the roadmap.
 
 - **Composable determinism.** RFC 0012 Phase C checks (determinism call-graph +
   target-name validity + q16-dtype rules) compose across the full pipeline. Each layer
@@ -146,12 +147,12 @@ Three governance pipelines exist today:
 
 | Pipeline | Source | Hash / signing scheme |
 |---|---|---|
-| MIND-Law proof chain | `mind-law/src/proof_chain.mind` | Hash256 / Hash512 sealed-preimage |
+| MIND-Law proof chain | MIND-Law proof chain module | Hash256 / Hash512 sealed-preimage |
 | mind-mem model signing | mind-mem runtime kernel | Ed25519 model\_signing |
 | RFC 0011 ReplayScheduler | `mind` RFC track | ReplayScheduler hash |
 
 RFC 0016 (task #288) MUST unify these three onto a single `mic@2.1` + MAP-key
-vocabulary, citing `mind-law/src/proof_chain.mind` as the parent vocabulary anchor.
+vocabulary, citing the MIND-Law proof chain as the parent vocabulary anchor.
 
 **Never add a fourth governance pipeline.** Any new hash or signing scheme proposed for
 a STARGA repo is either unified into the RFC 0016 track at design time, or it is

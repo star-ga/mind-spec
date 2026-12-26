@@ -38,7 +38,7 @@ decisions and offer guidance for implementers.
     │                        User-Facing Layer                              │
     ├───────────────┬───────────────┬───────────────┬──────────────────────┤
     │  .mind files  │   Python API  │   C/C++ API   │   Rust API           │
-    │  (source)     │   (bindings)  │   (bindings)  │   (bindings)         │
+    │  (source)     │   (planned)   │   (bindings)  │   (bindings)         │
     └───────┬───────┴───────┬───────┴───────┬───────┴──────────┬───────────┘
             │               │               │                  │
             ▼               ▼               ▼                  ▼

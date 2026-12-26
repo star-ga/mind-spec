@@ -16,24 +16,23 @@ limitations under the License.
 
 # Math Library
 
-The `std::math` module provides essential mathematical functions and constants.
+The math functions are available without an import. The normative list, with derivatives and special cases, is in
+[Standard Library](../spec/v1.0/stdlib.md#math-module). This page is a short summary.
 
-## Constants
-- **PI**: `3.14159...`
-- **E**: `2.71828...`
+| Group | Functions |
+|-------|-----------|
+| Basic arithmetic | `abs`, `neg`, `min`, `max` |
+| Exponential and logarithmic | `exp`, `log`, `log2`, `log10`, `sqrt`, `pow` |
+| Trigonometric | `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2` |
+| Hyperbolic | `sinh`, `cosh`, `tanh` |
+| Rounding | `floor`, `ceil`, `round` |
 
-## Functions
+`sqrt` follows IEEE 754: the result is NaN if x < 0. A number can also call a function as a method: `x.max(y)` is
+`max(x, y)`. The [numeric precision](../spec/v1.0/stdlib.md#numeric-precision) section states which results are
+bit-exact and which have a tolerance.
 
-### `sqrt`
-```text
-// Not Core v1 source: a signature with no body, as an API list
-fn sqrt(x: f64) -> f64
+```mind
+fn hypotenuse(a: f64, b: f64) -> f64 {
+    return sqrt(a * a + b * b);
+}
 ```
-Computes the non-negative square root. It follows IEEE 754: the result is NaN if x < 0.
-
-### `tanh`
-```text
-// Not Core v1 source: a signature with no body, as an API list
-fn tanh(x: f32) -> f32
-```
-Computes the hyperbolic tangent (activation function).

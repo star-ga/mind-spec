@@ -14,19 +14,15 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -->
 
-﻿# Evaluation Rules
+# Evaluation Rules
 
-> **Status:** Draft  
-> **Last updated:** 2025-11-07  
-> **MIND Spec Section**
+This page is a short summary. The normative text is linked below.
 
----
+A program is evaluated in one written order, from left to right, for every form. `&&` and `||` evaluate the right
+operand only when the left operand does not decide the result. This order is part of the bit-identity of a build. See:
 
-### Overview
-Briefly describe what this section covers.
-
-### Details
-Add your technical content here.
+- [Evaluation order](../../spec/v1.0/language.md#evaluation-order)
+- [The defined stop](../../spec/v1.0/memory.md#the-defined-stop)
 
 ---
 

@@ -25,7 +25,7 @@ limitations under the License.
 > measurements from the shipped toolchain — the GPU-scaling table in particular describes a
 > backend that does not yet exist.
 
-The `std::ode` module provides solvers for second-order linear ordinary differential equations
+The proposed `std::ode` module is a design of solvers for second-order linear ordinary differential equations
 with variable coefficients, based on the Remizov (2025) universal formula using Chernoff
 approximation of operator semigroups.
 
@@ -50,7 +50,8 @@ parameter, and `f` is the unknown solution.
 ## Types
 
 ### `ODECoefficients`
-```
+```text
+// Not Core v1 source: a design sketch with function values
 type ODECoefficients = {
     a: fn(f64) -> f64,    // Leading coefficient (must be > 0)
     b: fn(f64) -> f64,    // First-order coefficient
@@ -59,7 +60,8 @@ type ODECoefficients = {
 ```
 
 ### `ODEProblem`
-```
+```text
+// Not Core v1 source: a design sketch with function values
 type ODEProblem = {
     coeffs: ODECoefficients,
     g: fn(f64) -> f64,               // Right-hand side source term
@@ -69,7 +71,8 @@ type ODEProblem = {
 ```
 
 ### `ODESolution`
-```
+```text
+// Not Core v1 source: a design sketch with function values
 type ODESolution = {
     x: tensor<f64[N]>,               // Grid points
     f: tensor<f64[N]>,               // Solution values f(x_i)
@@ -80,7 +83,8 @@ type ODESolution = {
 ```
 
 ### `ODEConfig`
-```
+```text
+// Not Core v1 source: a design sketch with function values
 type ODEConfig = {
     n_grid: i32,                      // Number of spatial grid points (default: 200)
     n_iter: i32,                      // Chernoff iteration count (default: 500)
@@ -92,7 +96,8 @@ type ODEConfig = {
 ## Core Solver Functions
 
 ### `remizov_solve`
-```
+```text
+// Not Core v1 source: a signature with no body, as an API list
 fn remizov_solve(problem: ODEProblem, config: ODEConfig) -> ODESolution
 ```
 Solves the ODE using Theorem 6 (translation-based Chernoff approximation).
@@ -110,7 +115,8 @@ Solves the ODE using Theorem 6 (translation-based Chernoff approximation).
 **Complexity:** `O(n_grid * n_iter * n_quad)`
 
 ### `remizov_solve_gpu`
-```
+```text
+// Not Core v1 source: a signature with no body, as an API list
 fn remizov_solve_gpu(problem: ODEProblem, config: ODEConfig) -> ODESolution
 ```
 GPU-parallel version. Identical algorithm but parallelizes across grid points using
@@ -119,14 +125,16 @@ GPU-parallel version. Identical algorithm but parallelizes across grid points us
 **Complexity:** `O(n_iter * n_quad)` wall-clock with `n_grid` parallel threads.
 
 ### `remizov_feynman`
-```
+```text
+// Not Core v1 source: a signature with no body, as an API list
 fn remizov_feynman(problem: ODEProblem, config: ODEConfig, n_samples: i32) -> ODESolution
 ```
 Solves using Theorem 5 (Feynman path integral formula). Uses Monte Carlo sampling
 of Gaussian random paths. Convergence is `O(1/sqrt(n_samples))`.
 
 ### `remizov_inverse`
-```
+```text
+// Not Core v1 source: a signature with no body, as an API list
 fn remizov_inverse(
     x_observed: tensor<f64[N]>,
     f_observed: tensor<f64[N]>,
@@ -141,7 +149,8 @@ ODE coefficients `a(x)`, `b(x)`, `c(x)` using gradient descent through the
 differentiable Remizov solver.
 
 ### `remizov_solve_richardson`
-```
+```text
+// Not Core v1 source: a signature with no body, as an API list
 fn remizov_solve_richardson(problem: ODEProblem, config: ODEConfig) -> ODESolution
 ```
 Applies Richardson extrapolation to accelerate convergence from O(1/n) to O(1/n^2).
@@ -155,20 +164,23 @@ without it. This is the recommended solver for most use cases.
 ## Helper Functions
 
 ### `linspace`
-```
+```text
+// Not Core v1 source: a signature with no body, as an API list
 fn linspace(start: f64, end: f64, n: i32) -> tensor<f64[N]>
 ```
 Returns `n` evenly spaced points in `[start, end]`.
 
 ### `gauss_laguerre_nodes`
-```
+```text
+// Not Core v1 source: a signature with no body, as an API list
 fn gauss_laguerre_nodes(n: i32) -> (tensor<f64[N]>, tensor<f64[N]>)
 ```
 Returns `(nodes, weights)` for `n`-point Gauss-Laguerre quadrature, used to
 compute `integral_0^infinity e^{-t} f(t) dt ≈ sum_k w_k f(t_k)`.
 
 ### `interp_linear`
-```
+```text
+// Not Core v1 source: a signature with no body, as an API list
 fn interp_linear(x_grid: tensor<f64[N]>, y_grid: tensor<f64[N]>, x_query: f64) -> f64
 ```
 Piecewise linear interpolation. Given grid values, interpolates to an arbitrary query point.
@@ -276,7 +288,6 @@ tridiagonal solves, or explicit boundary condition encoding.
 | `remizov_verify.mind` | mind | Verification suite (5 tests) |
 | `remizov_feynman.mind` | mind | Monte Carlo Feynman path integral solver |
 | `remizov_benchmark.mind` | mind | 6-benchmark performance suite |
-| `remizov-ode-solver.mdx` | mindlang.dev | Documentation + benchmarks |
 
 ## References
 
