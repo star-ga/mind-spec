@@ -9,6 +9,19 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-26
+
+This release holds every change since 1.6.0. An entry below that says "targeted for specification 1.7.0" speaks of
+this release.
+
+### Changed: the gradient of a division (2026-12-26)
+
+- **Division.** A `Div` of floating-point operands has a [gradient](../spec/v1.0/autodiff.md#binary-operations): `g / b`
+  for the dividend and `-((g / b) * y)` for the divisor of `y = a / b`, in this order of operations. Before, the
+  specification refused a gradient through each division. A gradient through a division of integers stays refused with
+  `E5001`.
+- **Conformance.** `tests/conformance/autodiff/division_gradient_accept.yaml` gives 0.5 and -0.75 for 3.0 and 2.0.
+
 ### Changed: examples, overview pages and contents (2026-12-26)
 
 - **Examples.** The programs of `examples/` use the forms of Core v1 only: `import a.b;`, arguments by position, the

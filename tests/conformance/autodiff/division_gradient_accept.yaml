@@ -1,0 +1,36 @@
+# MIND Conformance Test: Division Gradient
+# Specification reference: spec/v1.0/autodiff.md#binary-operations
+# Specification reference: spec/v1.0/autodiff.md#source-form-the-gradient-attribute
+# Category: autodiff
+# Profile: cpu
+# Reference compiler v0.10.8: pending, a call of the derived function is refused with E2003
+
+description: "the gradient of x / y at 3.0 and 2.0 is 0.5 and -0.75; the program returns 0"
+category: autodiff
+profile: cpu
+
+input:
+  source: |
+    #[grad(dquot, x, y)]
+    fn quot(x: f64, y: f64) -> f64 {
+        return x / y;
+    }
+
+    fn main() -> i64 {
+        let (dx, dy) = dquot(3.0, 2.0);
+        if dx != 0.5 {
+            return 1;
+        }
+        if dy != -0.75 {
+            return 2;
+        }
+        return 0;
+    }
+
+expected:
+  status: success
+  output:
+    result:
+      dtype: i64
+      shape: []
+      values: 0

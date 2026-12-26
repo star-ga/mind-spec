@@ -161,9 +161,8 @@ steps, whose length is not the rank, and a list of strides whose length is not 2
     arithmetic](./language.md#integer-arithmetic)).
   - An integer `Div` rounds toward zero: -7 divided by 2 is -3. By zero it makes the
     [defined stop](./memory.md#the-defined-stop).
-  - `Div` is supported in IR and MLIR lowering but **autodiff is NOT supported** for division;
-    attempting to differentiate through Div is refused at check time
-    ([Unsupported operations](./autodiff.md#unsupported-operations)).
+  - A `Div` of floating-point operands has a [gradient](./autodiff.md#binary-operations). A gradient through a `Div` of
+    integers is refused at check time ([Unsupported operations](./autodiff.md#unsupported-operations)).
 
 ### Reductions
 

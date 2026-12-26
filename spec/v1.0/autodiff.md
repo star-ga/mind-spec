@@ -172,6 +172,17 @@ provide complete mathematical formulations for each Core v1 operation.
   - Gradient for x₂: ∇\_{x₂} L = ReduceSum(∇\_y L ⊙ Broadcast(x₁, shape(y)), broadcast\_axes(shape(x₂), shape(y)))
   - Product rule: each operand's gradient is upstream gradient times the other operand
 
+- **Div: y = x₁ / x₂**
+  - Forward: y = x₁ ⊘ x₂ (elementwise division with broadcasting)
+  - Local derivatives: ∂y/∂x₁ = 1 / x₂, ∂y/∂x₂ = -y / x₂
+  - The scaled upstream gradient is q = ∇\_y L ⊘ Broadcast(x₂, shape(y))
+  - Gradient for x₁: ∇\_{x₁} L = ReduceSum(q, broadcast\_axes(shape(x₁), shape(y)))
+  - Gradient for x₂: ∇\_{x₂} L = ReduceSum(-(q ⊙ y), broadcast\_axes(shape(x₂), shape(y)))
+  - The operations have this order: first q, then its product with y, then the negation. Another order, such as a
+    quotient by x₂ ⊙ x₂, gives other bits, and x₂ ⊙ x₂ can leave the range of the dtype where the result does not
+  - A division by zero follows IEEE 754
+  - Example: x₁ = 3.0, x₂ = 2.0 and ∇\_y L = 1.0 give 0.5 for x₁ and -0.75 for x₂
+
 ### Reductions
 
 - **`Sum: y = Sum(x, axes, keepdims)`**
@@ -298,8 +309,8 @@ provide complete mathematical formulations for each Core v1 operation.
 The following operations trigger `AutodiffError::UnsupportedOp`, and the source MUST be refused at check time with
 [`E5001`](./errors.md#e5001-unsupported-operation):
 
-- **`Div`**: Division autodiff is NOT implemented. Use `Mul` with reciprocal if differentiable division
-  is required.
+- **`Div` of integers**: the division is truncated, so it has no gradient. A `Div` of floating-point operands has the
+  gradient of [Binary operations](#binary-operations).
 
 Any other instruction not listed above MUST also trigger `AutodiffError::UnsupportedOp`.
 

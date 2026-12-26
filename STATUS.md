@@ -1,6 +1,6 @@
 # Documentation Status
 
-> **Last Updated:** 2026-12-25 · spec v1.0 · tracking compiler **v0.10.8** (2026-12-25; reference implementation at [`star-ga/mind`](https://github.com/star-ga/mind)); the compiler changes that earlier revisions of this page listed as pending release are part of v0.10.3 (2026-11-18), and the 2026-10-07 owner rulings are recorded in the [changelog](docs/changelog.md) as targeted for specification 1.7.0.
+> **Last Updated:** 2026-12-26 · edition Core v1.0, specification text [1.7.0](docs/changelog.md) · tracking compiler **v0.10.8** (2026-12-25; reference implementation at [`star-ga/mind`](https://github.com/star-ga/mind)); the compiler changes that earlier revisions of this page listed as pending release are part of v0.10.3 (2026-11-18), and the 2026-10-07 owner rulings are part of specification 1.7.0 ([changelog](docs/changelog.md)).
 >
 > **Backend architecture (pivot 2026-06-24):** The **native-ELF backend** (the pure-MIND emitter in `examples/mindc_mind`; the Rust `src/native` prototype was frozen as fixtures and deleted 2026-07-01, see below) is the normative self-host target — determinism-by-construction (the native ELF is a pure function of the source image it is given: the user sources plus the fixed seed standard library). The **MLIR-text backend** is a downstream-interchange and exotic-chip-reach backend; it is not the self-host path but is not dropped. "Target any chip" is implemented via a pluggable backend trait with commercial backends in `mind-runtime`. Since v0.10.3 the native-ELF backend is the default backend of `mindc build`; `--backend mlir` or `[build] backend = "mlir"` selects the MLIR backend.
 >
@@ -52,7 +52,7 @@ The formal Core v1 specification documents are located in `spec/v1.0/`. See [`ov
 | Language RFCs of this repository | `design/rfcs/` | 📋 Active | RFC 0001 (compact IR), RFC 0002 (Mind Agent Protocol), RFC 0022 to RFC 0027 (float determinism, type parameters, `impl` forms, patterns, module items, function generics) and the decision notes DN-1 to DN-89. |
 | Design notes | `docs/design/` | ✅ Stable | Architecture diagrams and autodiff design complete. |
 | Examples | `examples/` | ✅ Stable | Eleven MIND programs and four Core IR files. Four programs build and run with v0.10.8; the [guide](examples/README.md) gives the measured state of each file. |
-| Conformance tests | `tests/` | ✅ Stable | 649 cases in the YAML format of [`conformance.md`](spec/v1.0/conformance.md), in seven categories. |
+| Conformance tests | `tests/` | ✅ Stable | 650 cases in the YAML format of [`conformance.md`](spec/v1.0/conformance.md), in seven categories. |
 | Changelog | `docs/changelog.md` | ✅ Up to date | Released alongside each tagged compiler/runtime version. |
 
 ## Reference Implementations

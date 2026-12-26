@@ -654,8 +654,7 @@ exclusivity analysis; those guarantees remain future work.
 ### E2036: Non-integer value stored into a narrow integer element
 
 - **Implementation status**: implemented in the reference compiler v0.10.3;
-  additive Core v1 catalog entry targeted for specification 1.7.0. It does not
-  declare that release. Reference compiler
+  additive Core v1 catalog entry since specification 1.7.0. Reference compiler
   commit `0a8b34a5`, merged with
   [compiler PR #263](https://github.com/star-ga/mind/pull/263) at `1833f095`;
   see [record identity implementation coverage](./types.md#implementation-coverage).
@@ -698,8 +697,7 @@ exclusivity analysis; those guarantees remain future work.
 
 - **Implementation status**: implemented for the name of a function in the
   reference compiler v0.10.3;
-  additive Core v1 catalog entry targeted for specification 1.7.0. It does not
-  declare that release. Reference compiler
+  additive Core v1 catalog entry since specification 1.7.0. Reference compiler
   commit `1def5dde`; the rule does not depend on the `cross-module-imports`
   feature, and without the default `std-surface` feature
   (`--no-default-features`) the function-only standard-surface names are not

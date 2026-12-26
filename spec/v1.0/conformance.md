@@ -132,8 +132,8 @@ declared integer type the width of its type, as
 artifacts too, also inside a larger expression, and MUST refuse a value it
 cannot materialise at a declared narrow width rather than report it at a wider
 width. A narrow width here is any declared
-integer width below 64 bits. This requirement is additive and targeted for
-specification 1.7.0; this does not declare that release.
+integer width below 64 bits. This requirement is additive and part of the
+specification since 1.7.0.
 
 **Implementation coverage (informative, released in v0.10.3).** In the reference
 implementation, compiled artifacts of the MLIR backend (`--backend mlir`) wrap
@@ -192,8 +192,7 @@ written (as `assert cond, "message"` or as `assert(cond, "message")`, two valid
 forms of one statement; see
 [`stdlib.md`](./stdlib.md#control-flow-and-assertions)). This is stricter than
 the SHOULD for a runtime abort in that entry and applies to source test runners
-only. This requirement is additive and targeted for specification 1.7.0; it
-does not declare that release.
+only. This requirement is additive and part of the specification since 1.7.0.
 
 **Implementation coverage (informative, released in v0.10.3).** The reference runner
 reports such a test as `FAILED` and prints the message, for the bare spelling

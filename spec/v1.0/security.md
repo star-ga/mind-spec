@@ -165,7 +165,7 @@ Separately, **scalar** IEEE-754 `f64`/`f32` arithmetic (+ − × ÷ √) is lowe
   that published releases have been signed; release key custody and publication
   remain separate operational requirements ([compiler PR #262](https://github.com/star-ga/mind/pull/262)).
 - (Clarifies the retirement above; the emitter-refusal and seed-handling
-  requirements are additive, targeted for specification 1.7.0.) A verifier MUST
+  requirements are additive, since specification 1.7.0.) A verifier MUST
   report a signature made under a retired scheme as retired, distinct from both a
   valid signature and an absent signature, and MUST NOT treat it as trusted,
   including when trusted keys are pinned. The report MUST name the scheme tag and

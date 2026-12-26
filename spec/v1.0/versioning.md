@@ -256,13 +256,15 @@ features; no implementation currently claims the GPU profile.)
 
 ### Adding new operation (minor version)
 
-**v1.0**: IR has Add, Sub, Mul
-**v1.1**: IR adds Div instruction
+This example is illustrative; the operation is not planned.
 
-- v1.1 specification documents Div with semantics, shape rules, autodiff gradient
-- v1.0 implementations reject Div with E6003 "unsupported operation"
-- v1.1 implementations support Div
-- Programs using only Add/Sub/Mul work on both v1.0 and v1.1
+**v1.0**: IR has no cumulative sum
+**v1.1**: IR adds a `CumSum` instruction
+
+- v1.1 specification documents `CumSum` with semantics, shape rules, autodiff gradient
+- v1.0 implementations reject `CumSum` with E6003 "unsupported operation"
+- v1.1 implementations support `CumSum`
+- Programs that do not use `CumSum` work on both v1.0 and v1.1
 
 ### Changing semantics (major version)
 
@@ -295,7 +297,7 @@ features; no implementation currently claims the GPU profile.)
   - Standard library (core, math, tensor, diff, io)
 
 - **Core v1.1.0** (planned): Minor additions
-  - New IR instructions (Div, Mod)
+  - New IR instructions (Mod)
   - Additional stdlib functions
   - Extended error codes
   - Performance improvements (non-breaking)
@@ -343,7 +345,8 @@ One implementation version MAY support multiple specification versions (v1.0, v1
 
 ## Implementation compatibility matrix
 
-Core v1.0 is the edition in force. The editions v1.1 and v2.0 are [planned](#version-history); no implementation provides them.
+Core v1.0 is the edition in force. The [change log](../../docs/changelog.md) counts the releases of the specification text for
+this edition; the newest is 1.7.0. The editions v1.1 and v2.0 are [planned](#version-history); no implementation provides them.
 
 | Implementation | Core v1.0 | State |
 |----------------|-----------|-------|

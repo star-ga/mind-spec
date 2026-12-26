@@ -1185,8 +1185,7 @@ only before a named item: `pub import a.b;` has no derivation and MUST be refuse
 
 ### Module-qualified references
 
-> **Status:** normative correction, targeted for specification 1.7.0; it does not declare that
-> release. Earlier text of the grammar wrote import paths with `::`, which no released reference
+> **Status:** normative correction of specification 1.7.0. Earlier text of the grammar wrote import paths with `::`, which no released reference
 > compiler accepted for `import`, and left the meaning of a qualifier unspecified. The separator and
 > the qualifier rule below were decided by the specification owner on 2026-10-07.
 

@@ -43,7 +43,7 @@ the public reference implementation at [star-ga/mind](https://github.com/star-ga
   - [Governed device I/O, a profile for a later edition](./spec/v1.0/mhs-future-profile.md)
 - Wire formats: [`mic@2`](./spec/mic/mic2-spec.md), [`mic@2.1`](./spec/mic/mic2.1-spec.md), [MIC-B](./spec/mic/micb-spec.md)
 - [Examples](./examples/README.md) — programs that build and run, tensor examples and Core IR files, each with its measured state
-- [Conformance tests](./tests/README.md) — [649 cases](./tests/conformance/) in seven categories
+- [Conformance tests](./tests/README.md) — [650 cases](./tests/conformance/) in seven categories
 - Design
   - [Design principles](./design/principles.md) and the [RFC process](./design/rfc-process.md)
   - Language RFCs: [0001 compact IR](./design/rfcs/0001-mindir-compact.md), [0002 Mind Agent Protocol](./design/rfcs/0002-ai-protocol.md), [0022 float determinism](./design/rfcs/0022-float-determinism-enforcement.md), [0023 type parameters](./design/rfcs/0023-type-parameters-on-user-types.md), [0024 `impl` forms](./design/rfcs/0024-impl-forms.md), [0025 patterns](./design/rfcs/0025-patterns.md), [0026 module items](./design/rfcs/0026-module-items.md), [0027 function generics](./design/rfcs/0027-function-generics.md)

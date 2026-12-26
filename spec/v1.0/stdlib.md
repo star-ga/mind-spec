@@ -852,7 +852,7 @@ miscompile — under the default feature set.
 A conforming implementation that exposes both features MUST publish a
 benchmark gate asserting that the headline `parse_typecheck_ir` workloads do
 not regress by more than 10% against a published baseline (normative change
-targeted for specification 1.7.0, decided by the specification owner on
+of specification 1.7.0, decided by the specification owner on
 2026-10-07). (The reference
 implementation enforced +5%, then +7% from mindc 0.4.3; it now applies the
 one-sided +10% threshold described in
