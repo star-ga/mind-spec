@@ -376,12 +376,13 @@ These rules are about the implementation. What the language checks in a MIND pro
 
 ### Vulnerability reporting
 
-Security issues SHOULD be reported via:
-- Email: security@star.ga
-- GitHub Security Advisories (private disclosure)
+Security issues SHOULD be reported by one of these private ways:
+- First choice: a [private report on GitHub](https://github.com/star-ga/mind/security/advisories/new) in the repository of the compiler. It also
+  takes reports about the specification.
+- Second way: an email to security@star.ga.
 
 **Disclosure timeline**:
-1. **Day 0**: Report received, acknowledged within 48 hours
+1. **Day 0**: Report received, acknowledged within 3 business days
 2. **Day 1-14**: Triage and fix development
 3. **Day 14-30**: Coordinated disclosure to package maintainers
 4. **Day 30+**: Public advisory with CVE, patch release

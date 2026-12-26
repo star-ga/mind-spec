@@ -68,4 +68,11 @@ def test_every_text_gives_the_same_time_to_acknowledge_a_report():
         text = (ROOT / name).read_text(encoding="utf-8").replace("*", "")
         times[name] = re.findall(r"acknowledged?\b[^.\n]*?within (\d+ (?:business )?(?:hours|days))", text)
     assert all(times.values()), times
-    assert {t for found in times.values() for t in found} == {"48 hours"}, times
+    assert {t for found in times.values() for t in found} == {"3 business days"}, times
+
+
+def test_both_texts_name_the_private_report_before_the_email():
+    for name in ("SECURITY.md", "spec/v1.0/security.md"):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        report = text.find("https://github.com/star-ga/mind/security/advisories/new")
+        assert 0 <= report < text.find("security@star.ga"), name

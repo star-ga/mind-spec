@@ -27,7 +27,8 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - The reading site loads each script in a fixed version with its integrity value. The theme sheet and its pictures are
   files of the site.
-- The contact for security reports is `security@star.ga`, with an acknowledgement within 48 hours.
+- A security report goes to a [private report on GitHub](https://github.com/star-ga/mind/security/advisories/new) first, or by email to `security@star.ga`. Both texts
+  give one time for the acknowledgement: 3 business days.
 - The workflows name each action by its commit.
 
 ## [1.7.0] - 2026-12-26
