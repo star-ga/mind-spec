@@ -239,12 +239,12 @@ Implementations MUST provide version information:
 - **Implementation version**: Compiler/runtime own version number
 - **Supported features**: List of optional features (GPU profile, etc.)
 
-Example (the output of the reference compiler `mindc` v0.10.7, the release binary for x86-64 Linux; the second line
+Example (the output of the reference compiler `mindc` v0.10.8, the release binary for x86-64 Linux; the second line
 lists the features compiled into the binary, and there is no line for the specification version):
 
 ```console
 $ mindc --version
-mind 0.10.7 (f218f42003658c6d6887d9bf1ed813032a6a1c2b)
+mind 0.10.8 (f218f42003658c6d6887d9bf1ed813032a6a1c2b)
 config: profile=release features=autodiff,cross-module-imports,default,evidence-mldsa,evidence-slhdsa,fips204,mlir-build,mlir-lowering,mlir-subprocess,sha2,std-surface,which target=x86_64-unknown-linux-gnu
 digest: sha256:@@MINDC_BINARY_SHA256@@
 ```

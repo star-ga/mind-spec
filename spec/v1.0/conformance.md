@@ -173,13 +173,13 @@ types, such as the `/` there, is refused with
 left operand is 8- or 16-bit also masks the shift count with the width minus
 one, so with `a: u8 = 1`, `a << 8` is 1. Known gaps,
 where agreement with compiled artifacts is not claimed, include: 32-bit
-intermediates are not re-masked by the evaluator before release 0.10.7 (since 0.10.7 it wraps an `i32` or `u32` result
+intermediates are not re-masked by the evaluator before release 0.10.8 (since 0.10.8 it wraps an `i32` or `u32` result
 at 32 bits, as the compiled build does); a field read through a
 non-identifier receiver and an array element read by index are width-neutral in
 intermediate arithmetic; a binding, parameter or return value of narrow-element
 array or slice type is not narrowed by the evaluator (only struct fields are
 narrowed element by element); and fields of structs that are not registered in the
-evaluated module are not narrowed at construction. Since release 0.10.7 an integer
+evaluated module are not narrowed at construction. Since release 0.10.8 an integer
 division and remainder agree with compiled output: signed 64-bit `INT_MIN / -1` is
 `INT_MIN` ([Numeric precision](./stdlib.md#numeric-precision)), and a zero divisor
 fails the test where a program makes the [defined stop](./memory.md#the-defined-stop). Agreement is claimed only for the

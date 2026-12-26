@@ -61,7 +61,7 @@ order. A diagnostic of `E3015` whose operator or function has no dotted form tha
 entry](#e3015-plain-operator-on-two-shapes)). A conformance row whose class is EXACT or TYPED (the class of its code,
 or for `E1105` the class of its table row), or whose code is `E1101`, `E2001`, `E2007` or `E3013`, and whose
 diagnostic carries an edit has the text after the fix (`fix`), and the gate applies the edit and checks the result
-against it. The check command with the fix mode is the entry for tools and agents: release 0.10.7 has it as
+against it. The check command with the fix mode is the entry for tools and agents: release 0.10.8 has it as
 `mindc check --fix`, and on a `let` with no `;` it inserts the `;` (probe `e4_b_fix_semi`).
 
 | Code | Name | Status | Fix class |
@@ -319,7 +319,7 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 - **Trigger**: a form of the fixed table below whose status starts with "Core v1 refuses", at the start of the form. The
   table is part of this specification, so every implementation gives the same message. It is the table of habit
   forms (DN-64): forms that writers produce, each with its MIND form, its status, its fix class
-  ([Code table](#code-table)) and the measured verdict of release 0.10.7 (`mindc check --no-fmt --no-lint`, then the
+  ([Code table](#code-table)) and the measured verdict of release 0.10.8 (`mindc check --no-fmt --no-lint`, then the
   native build when the check passes; each verdict names its probe). A row with another status names the code or the
   chapter that decides it.
 - **Required context**: the form, the MIND form of the table, the location
@@ -327,7 +327,7 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 - No word of the table is at the Damerau-Levenshtein distance 1 from a keyword, so no source gets both `E1104` and
   `E1105`: `fun` gets `E1104`, which names `fn`.
 
-| Form | MIND form | Status | Fix class | Release 0.10.7 (measured) |
+| Form | MIND form | Status | Fix class | Release 0.10.8 (measured) |
 |------|-----------|--------|-----------|---------------------------|
 | `elif`, `elsif`, `elseif` | `else if` | Core v1 refuses | EXACT | refused with `E1103`, "two statements stand on one line and the second does nothing" (`e4_x_elif`, `e4_x_elsif`, `e4_x_elseif`) |
 | `def`, `func`, `function` where an item can start | `fn` | Core v1 refuses | EXACT | refused with `E1001`, "unexpected `>`, expected an expression" (`e4_x_def`, `e4_x_func`, `e4_x_function`) |
@@ -1453,7 +1453,7 @@ Error codes in this catalog are **stable across Core v1 versions**:
 ## Reference implementation (`star-ga/mind`) (informative)
 
 The headings of this catalog define the codes; this section defines nothing. It lists the codes where the
-reference compiler v0.10.7 differs from the catalog, each as a reference gap, measured on 2026-12-25 with the
+reference compiler v0.10.8 differs from the catalog, each as a reference gap, measured on 2026-12-25 with the
 release binary (`mindc check --no-fmt --no-lint` on a probe source, or the command that the row names).
 
 | Code | Catalog | Measured in the reference | Probe |

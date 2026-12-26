@@ -9,7 +9,7 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Changed: the rulings that go with release 0.10.7 of the reference compiler (2026-12-25)
+### Changed: the rulings that go with release 0.10.8 of the reference compiler (2026-12-25)
 
 - **Integer width.** Every integer operator gives a value of its type at the width of that type, in every place; the
   new section [Integer arithmetic](../spec/v1.0/language.md#integer-arithmetic) states it, and the layout of
@@ -23,9 +23,9 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Tensors and gradients.** A store names one element of a tensor of rank 1; a store into a row, a slice or an element
   of a tensor of rank 2 or more is refused (`E2402`); a cast is refused (`E5001`) only when a gradient goes through it.
 - **Conformance rows.** New rows with the status `stop`, with its exit status, and with the field `extension`.
-- **Reference compiler.** Where release 0.10.7 does not yet follow a rule, a note at the rule says so.
+- **Reference compiler.** Where release 0.10.8 does not yet follow a rule, a note at the rule says so.
 - **Verdicts of the reference compiler.** The tables of [Core v1 Forms](../spec/v1.0/core-v1-forms.md) and of
-  [Error Catalog](../spec/v1.0/errors.md) give the measured verdict of release 0.10.7; before, that of 0.10.4.
+  [Error Catalog](../spec/v1.0/errors.md) give the measured verdict of release 0.10.8; before, that of 0.10.4.
 
 ### Fixed: notation, shape formulas, examples and the Core IR prototype (2026-12-21)
 

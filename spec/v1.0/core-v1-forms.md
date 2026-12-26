@@ -30,7 +30,7 @@ table and the grammar or a normative chapter differ, the grammar and the chapter
   requires it nor forbids it. A program that uses it is not a Core v1 program.
 
 **Reference verdict (informative).** The mark "reference gap" after a status records that the reference
-compiler v0.10.7 does not yet follow the status, the mark "reference conforms" records that it follows the
+compiler v0.10.8 does not yet follow the status, the mark "reference conforms" records that it follows the
 status for the sources measured, and the words in parentheses say what was measured. The release binary was run
 on 2026-12-25 with `mindc check --no-fmt --no-lint` on each probe source, with `mindc build --backend native`
 where the mark names the native backend, with `mindc build --backend mlir` where the mark names the MLIR backend,
@@ -188,8 +188,8 @@ does not change the status. A row without a mark makes no claim about the refere
 | `let y = { 1 } -9223372036854775808;`: a sign after the `}` of a block that is an operand ([Literals](./lexical.md#literals)) | Core v1 refuses; `-` is a binary operator here, and the literal `9223372036854775808` is outside the range of `i64`; the code is `E2408`; reference conforms (`mindc check` refuses it with `E2408`) |
 | `7 / 0`, `7 % 0`, `m / d` with `let m = -9223372036854775808; let d = -1;`, and `a + 1` with `let a = 9223372036854775807;`: a division and a remainder by zero, and integer overflow ([Numeric precision](./stdlib.md#numeric-precision)) | Core v1; the two by zero make the [defined stop](./memory.md#the-defined-stop) with the status 79, the third is `-9223372036854775808`, and overflow wraps; reference conforms (`mindc check` accepts each; the native and the MLIR backends build them; the divisions by zero end with the status 79, also when the quotient is not used and when the divisor is a parameter, and `m / d` and `a + 1` give `-9223372036854775808`) |
 | `-9223372036854775808 / -1`, `9223372036854775807 + 1`, `let x: u8 = 200 + 100;`: a step of an expression made of literals only, whose value is outside the range of its type ([Type of a literal](./types.md#type-of-a-literal)) | Core v1 refuses; the code is `E2408`; reference gap (`mindc check` accepts each; the native and the MLIR backends build the first two, and their images give the smallest `i64`; the native backend refuses `let x: u8 = 200 + 100;` with `lane.type.int_width`, and the MLIR backend builds it and its image exits with the status 0) |
-| `a + b` with two `u8` values 200 and 100, which is 44 in every place, also inside `(a + b) / 2` ([Integer arithmetic](./language.md#integer-arithmetic)) | Core v1; reference 0.10.7 gives 44 behind a `let`, a field, an element and a call result too; section 1 of [`determinism.md`](../../determinism.md) names what it does not do yet |
-| `let y: u8 = x;` with an `i64` `x`, and the same value as an argument, after `return`, as a field, as an element or in an assignment ([Implicit change of a number type](./types.md#implicit-change-of-a-number-type)) | Core v1 refuses; the code is `E2001`, and `x as u8` is the valid form; reference 0.10.7 refuses it too |
+| `a + b` with two `u8` values 200 and 100, which is 44 in every place, also inside `(a + b) / 2` ([Integer arithmetic](./language.md#integer-arithmetic)) | Core v1; reference 0.10.8 gives 44 behind a `let`, a field, an element and a call result too; section 1 of [`determinism.md`](../../determinism.md) names what it does not do yet |
+| `let y: u8 = x;` with an `i64` `x`, and the same value as an argument, after `return`, as a field, as an element or in an assignment ([Implicit change of a number type](./types.md#implicit-change-of-a-number-type)) | Core v1 refuses; the code is `E2001`, and `x as u8` is the valid form; reference 0.10.8 refuses it too |
 | `let m: i32 = -2147483648;` and `let b = a-1;`: a unary `-` applied to a literal is one negative value, and a `-` after an identifier is a subtraction ([Literals](./lexical.md#literals), DN-48) | Core v1; reference gap (`mindc check` accepts both; the native backend refuses the first with `lane.type.int_width` and builds the second, whose image exits with the status 2 for `a = 3`; the MLIR backend builds the first and its image exits with the status 0) |
 | `let m: i32 = -2147483649;`, `let a: u8 = -1;`: a signed literal outside the range of its type ([Type of a literal](./types.md#type-of-a-literal)) | Core v1 refuses; the code is `E2408`; reference gap (`mindc check` accepts the first; the MLIR backend builds it and its image exits with the status 0) |
 | `a[::2]`: inside the brackets of a slice `::` is two `:` ([Tokens](./lexical.md#tokens)) | Core v1; reference gap (`mindc check` refuses it with `E1001`, "unexpected `:`, expected an expression") |
@@ -199,7 +199,7 @@ does not change the status. A row without a mark makes no claim about the refere
 This table has one row for each form that the decisions DN-22 to DN-89 of
 [Decision Notes, Part 3](../../design/rfcs/decision-notes-3.md) decide. The status is the status that the decision
 gives, unless a chapter has changed it since; the chapters state the rule. "Reference pending" records that the reference compiler
-v0.10.7 does not yet follow the decided status; "reference conforms" records that it follows it for the probe. The
+v0.10.8 does not yet follow the decided status; "reference conforms" records that it follows it for the probe. The
 probe ids with the prefix `e3_` or `e4_` were measured on 2026-12-25 with the release binary (`mindc check --no-fmt --no-lint`,
 then `mindc build --backend native` and a run of the image when the check accepts); the other probe ids are the
 measurements that the decision note cites.
@@ -211,7 +211,7 @@ ships this tool, so the rows below stay "reference pending" until that release a
 The repair table is permanent, and each code has one fix class, except `E1105`, whose class stands in each row of its
 table ([Code table](./errors.md#code-table)).
 
-| Decision | Form | Status | Reference v0.10.7 (measured) |
+| Decision | Form | Status | Reference v0.10.8 (measured) |
 |----------|------|--------|------------------------------|
 | DN-22 | `const K: i64 = 1; match x { K => 10, _ => 20, }`: an unguarded arm named like a `const`; a bare binding arm before another arm | Core v1 refuses; the code of the `const` name is `E2301` alone (not last) or `E2314` (last); the code of the bare binding arm is `E2312` | Reference pending for a part: `mindc check` refuses `K` before another arm with `E2301` (`a5_const_pat`, `i27_const_as_pattern`); it accepts `K` as the last arm, with a warning, and it accepts a bare binding arm before another arm |
 | DN-23 | `if 5 { }`, `!5`, `true && 5`, `true + 1`, `-x` with `x: u8` | Core v1 refuses; the codes are `E2001` (the first three: a `bool` is expected) and `E2005` (the others) | Reference pending: `if 5` runs with 7 (`a3_if_int`), `true + 1` builds and runs (`a2_bool_plus`), `!5` gives 0 (`a1_bang_int`) |

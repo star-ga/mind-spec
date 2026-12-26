@@ -18,8 +18,8 @@ was reproduced. Those facts require a receipt with the fields below.
 > Commit `7831998b` and every compiler commit that this page cites as past `v0.10.2` are part of the
 > `v0.10.3` tag (2026-11-18). The rows below say that the default backend is `mlir`: that was true at
 > `7831998b`. Since `v0.10.3` the default backend of `mindc build` is `native`. The current reference
-> compiler is `v0.10.7` (2026-12-25). This page has no
-> receipt for `v0.10.4`, `v0.10.6` or `v0.10.7`: the native backend items of `v0.10.4` are recorded in
+> compiler is `v0.10.8` (2026-12-25). This page has no
+> receipt for `v0.10.4`, `v0.10.6` or `v0.10.8`: the native backend items of `v0.10.4` are recorded in
 > [MLIR Lowering](../../spec/v1.0/mlir-lowering.md#native-backend-refusals-informative).
 
 The source reference used for the current compiler observations is
