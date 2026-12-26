@@ -18,7 +18,7 @@ limitations under the License.
 
 | Status | Accepted |
 |--------|----------|
-| Author | STARGA AI Engineering |
+| Author | STARGA Inc. |
 | Created | 2025-12-26 |
 | Updated | 2025-12-26 |
 | Target | mind-spec v1.1, mind v0.2 |
@@ -26,15 +26,15 @@ limitations under the License.
 
 ## Summary
 
-This RFC defines the **Mind Agent Protocol (MAP)**, a request-response protocol enabling AI agents to
+This RFC defines the **Mind Agent Protocol (MAP)**, a request-response protocol enabling Super Intelligence (SI) agents to
 interact with the MIND compiler in a structured, safe, and verifiable manner. MAP provides a
-compiler-in-the-loop experience where AI can propose changes, receive type-checked feedback, and
+compiler-in-the-loop experience where SI can propose changes, receive type-checked feedback, and
 iterate until correctness is achieved.
 
 ## Motivation
 
-AI-assisted code generation faces a fundamental challenge: LLMs generate code that may be
-syntactically valid but semantically incorrect. Without compiler feedback, AI agents cannot:
+SI-assisted code generation faces a fundamental challenge: LLMs generate code that may be
+syntactically valid but semantically incorrect. Without compiler feedback, SI agents cannot:
 
 1. Validate their generated code before presenting to users
 2. Receive structured diagnostic information to guide corrections
@@ -42,15 +42,15 @@ syntactically valid but semantically incorrect. Without compiler feedback, AI ag
 4. Operate within defined security boundaries
 
 MAP solves this by providing a bidirectional protocol where the compiler acts as a verification
-oracle, enabling AI agents to achieve higher correctness rates through iterative refinement.
+oracle, enabling SI agents to achieve higher correctness rates through iterative refinement.
 
 ## Design Goals
 
-1. **Compiler-in-the-Loop**: Every AI-generated change is verified before acceptance.
+1. **Compiler-in-the-Loop**: Every SI-generated change is verified before acceptance.
 2. **Incremental Patching**: Support fine-grained modifications, not just full rewrites.
 3. **Structured Diagnostics**: Return machine-readable errors with fix suggestions.
-4. **Sandboxed Execution**: Restrict AI capabilities to safe operations.
-5. **Token Efficiency**: Minimize protocol overhead for AI context windows.
+4. **Sandboxed Execution**: Restrict SI capabilities to safe operations.
+5. **Token Efficiency**: Minimize protocol overhead for SI context windows.
 6. **Stateful Sessions**: Maintain compilation context across interactions.
 
 ## Token Efficiency
@@ -76,17 +76,17 @@ a single line terminated by newline.
 
 ### Message Format
 
-**Requests** (AI → Compiler):
+**Requests** (Agent → Compiler):
 ```
 @<seq> <command> [args...]
 ```
 
-**Responses** (Compiler → AI):
+**Responses** (Compiler → Agent):
 ```
 =<seq> <status> [data...]
 ```
 
-**Events** (Compiler → AI, unsolicited):
+**Events** (Compiler → Agent, unsolicited):
 ```
 !<event> [data...]
 ```
@@ -101,7 +101,7 @@ Where:
 ### 1. Handshake
 
 ```
-# AI initiates
+# Agent initiates
 @1 hello mic=1 map=1
 
 # Compiler responds with capabilities
@@ -404,7 +404,7 @@ Events do not require responses.
 
 ## Security Model
 
-MAP supports restricted execution modes to sandbox AI operations:
+MAP supports restricted execution modes to sandbox SI operations:
 
 ### Mode: `no_io`
 - Disables: `load path=`, file writes, network access
@@ -457,11 +457,11 @@ Mode selection:
 ## Example Session
 
 ```
-# AI initiates session
+# Agent initiates session
 @1 hello mic=1 map=1 mode=no_io
 =1 ok version=0.2.0 mic=1 map=1 features=[patch,check,run,fix]
 
-# AI loads a module inline
+# Agent loads a module inline
 @2 load.mic <<EOF
 mic@1
 S0 "x"
@@ -477,27 +477,27 @@ O N3
 EOF
 =2 ok nodes=3 types=4 symbols=2
 
-# AI checks for errors
+# Agent checks for errors
 @3 check
 =3 ok diags=0
 
-# AI adds relu activation
+# Agent adds relu activation
 @4 patch.insert after=N3 <<EOF
 N4 relu N3 T3
 EOF
 =4 ok id=N4
 
-# AI updates output
+# Agent updates output
 @5 patch.replace O <<EOF
 O N4
 EOF
 =5 ok
 
-# AI verifies final module
+# Agent verifies final module
 @6 check
 =6 ok diags=0
 
-# AI exports result
+# Agent exports result
 @7 dump format=mic
 =7 ok <<EOF
 mic@1
@@ -514,7 +514,7 @@ N4 relu N3 T3
 O N4
 EOF
 
-# AI closes session
+# Agent closes session
 @8 bye
 =8 ok
 ```
@@ -553,7 +553,7 @@ EOF
 
 ## Related Work
 
-- Language Server Protocol (LSP): Similar structure, but heavier and not AI-optimized
+- Language Server Protocol (LSP): Similar structure, but heavier and not made for agents
 - Debug Adapter Protocol (DAP): Execution-focused, not compilation-focused
 - Jupyter Protocol: REPL-focused, not compiler-focused
 

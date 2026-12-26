@@ -24,8 +24,8 @@ This page is informative. The normative tensor functions and their signatures ar
 ## Status
 
 **Shipped in v0.10.0:**
-- Dense tensor literals, elementwise operations in functions (`a + b`, `a * b`, `relu(a)`) and tensor-returning
-  functions.
+- Dense tensor literals and elementwise operations on them inside a function (`a + b`, `a * b`). With release 0.10.8 a
+  function with a tensor in its result type passes the type check, and a build refuses it by name.
 - Determinism tier: int/Q16 are byte-identical across the proven CPU substrates
   (x86 == ARM); scalar `f32`/`f64` elementwise ops run on the strict no-FMA path
   bit-exact, run-to-run bit-identical, and verified byte-identical across those

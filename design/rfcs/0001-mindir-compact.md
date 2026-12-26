@@ -18,7 +18,7 @@ limitations under the License.
 
 | Status | Accepted |
 |--------|----------|
-| Author | STARGA AI Engineering |
+| Author | STARGA Inc. |
 | Created | 2025-12-26 |
 | Updated | 2025-12-26 |
 | Target | mind-spec v1.1, mind v0.2 |
@@ -26,17 +26,17 @@ limitations under the License.
 ## Summary
 
 This RFC defines **MindIR Compact (MIC)**, a text-based, line-oriented, token-efficient serialization
-format for MIND Core IR. MIC is designed specifically for AI agent consumption, enabling LLMs to read,
+format for MIND Core IR. MIC is designed specifically for Super Intelligence (SI) agents, enabling LLMs to read,
 reason about, and generate valid IR patches with minimal token overhead.
 
 ## Motivation
 
 Current IR serialization formats are designed for human readability or binary efficiency, neither of
-which is optimal for AI-assisted development workflows. AI agents (LLMs) have unique requirements:
+which is optimal for SI-assisted development workflows. SI agents (LLMs) have unique requirements:
 
 1. **Token efficiency**: LLMs pay per-token; verbose formats waste context window and budget.
 2. **Line-oriented structure**: Git diffs, code reviews, and patch operations work line-by-line.
-3. **Deterministic ordering**: AI agents need predictable output for reliable diffs.
+3. **Deterministic ordering**: SI agents need predictable output for reliable diffs.
 4. **Stable identifiers**: Node IDs must be monotonic and never reused for safe patching.
 5. **Text over binary**: LLMs cannot reason over binary data.
 
@@ -321,7 +321,7 @@ Conforming implementations MUST:
 ## Related Work
 
 - MLIR's textual format: More verbose, designed for humans
-- ONNX: Binary format, not AI-friendly
+- ONNX: Binary format, not made for agents
 - TorchScript: Python-like, high token overhead
 - JAX's jaxpr: Functional, not line-oriented
 

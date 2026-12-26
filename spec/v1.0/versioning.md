@@ -343,17 +343,11 @@ One implementation version MAY support multiple specification versions (v1.0, v1
 
 ## Implementation compatibility matrix
 
-| Implementation | Core v1.0 | Core v1.1 | Core v1.2 | Core v2.0 |
-|----------------|-----------|-----------|-----------|-----------|
-| mind v0.3.x    | ✅ Full   | ❌ No     | ❌ No     | ❌ No     |
-| mind v0.4.x    | ✅ Full   | ✅ Full   | ✅ Full   | ❌ No     |
-| mind v0.5.x    | ✅ Full   | ✅ Full   | ✅ Full   | ⚠️  Beta  |
-| mind v1.0.x    | ✅ Full   | ✅ Full   | ✅ Full   | ✅ Full   |
+Core v1.0 is the edition in force. The editions v1.1 and v2.0 are [planned](#version-history); no implementation provides them.
 
-**Legend:**
-- ✅ Full: Complete conformance, all tests pass
-- ⚠️  Beta: Experimental support, may have issues
-- ❌ No: Not supported, programs will be rejected
+| Implementation | Core v1.0 | State |
+|----------------|-----------|-------|
+| Reference compiler `mindc` v0.10.8 (2026-12-25) | tracks this edition | [Core v1 Forms](./core-v1-forms.md) gives the measured verdict for each form and marks each form that the compiler does not follow yet |
 
 ## Questions and answers
 

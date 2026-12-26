@@ -9,6 +9,22 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed: examples, overview pages and contents (2026-12-26)
+
+- **Examples.** The programs of `examples/` use the forms of Core v1 only: `import a.b;`, arguments by position, the
+  attribute `#[grad(g, p)]` and the tensor type with its dtype and its shape. Four programs are new or written again so
+  that they build and run with release 0.10.8. The [guide](../examples/README.md) gives the measured state of each file.
+- **Check for the examples.** `tools/tests/test_examples.py` checks that each example is in the guide, that each
+  reference to a chapter leads to a heading, and that no example uses a form that Core v1 refuses.
+- **Overview pages.** The pages on control flow, functions, the lexical structure, types, `std/` and `docs/spec/` are
+  correct summaries with a link to the chapter that decides.
+- **Contents.** The README and the two sidebars list every chapter, the grammars, the wire formats and the RFCs.
+- **Status.** The status page has the features of the compiler releases 0.10.5, 0.10.6 and 0.10.8, and the state of
+  tensors in release 0.10.8 as it was measured.
+- **Compatibility matrix.** The [matrix](../spec/v1.0/versioning.md#implementation-compatibility-matrix) names the one
+  edition in force and the release that tracks it. Before, it listed editions and releases that do not exist.
+- **Wording.** "Super Intelligence (SI)" is the term in all chapters. No rule of the language changes.
+
 ### Changed: the rulings that go with release 0.10.8 of the reference compiler (2026-12-25)
 
 - **Integer width.** Every integer operator gives a value of its type at the width of that type, in every place; the

@@ -20,7 +20,7 @@ This chapter specifies security properties, safety guarantees, and threat model 
 
 ## Scope and threat model
 
-MIND targets **computational integrity** and **supply chain transparency** for AI/ML workloads. The primary threat model assumes:
+MIND targets **computational integrity** and **supply chain transparency** for Super Intelligence (SI) and machine-learning workloads. The primary threat model assumes:
 
 1. **Untrusted inputs**: Model weights, activations, and configuration may come from untrusted sources
 2. **Resource constraints**: Implementations may run in resource-limited environments (edge devices, serverless)
@@ -387,7 +387,7 @@ Security issues SHOULD be reported via:
 **Export controls**:
 - MIND is open-source and generally not subject to export restrictions
 - Users deploying cryptographic features SHOULD review local regulations
-- AI model training/inference may be subject to sector-specific rules (medical, financial)
+- SI model training and inference may be subject to sector-specific rules (medical, financial)
 
 **Privacy regulations**:
 - MIND does not collect telemetry or user data by default

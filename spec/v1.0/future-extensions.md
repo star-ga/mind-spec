@@ -192,11 +192,11 @@ Neural signal processing leverages MIND's existing strengths:
 
 ### Motivation
 
-To align **MIND** with a full-stack development vision, the language must evolve to support seamless integration across the entire application stack—from frontend model inference to backend services and data infrastructure. Modern AI applications require:
+To align **MIND** with a full-stack development vision, the language must evolve to support seamless integration across the entire application stack—from frontend model inference to backend services and data infrastructure. Modern applications of Super Intelligence (SI) require:
 
 - **Service interoperability**: MIND models need to communicate with backend services, middleware layers, and external APIs
 - **Scalable computation**: Distributed training and inference across multiple nodes and devices
-- **Data pipeline integration**: Direct connectivity to data sources and streaming platforms for real-time AI applications
+- **Data pipeline integration**: Direct connectivity to data sources and streaming platforms for real-time SI applications
 - **Deployment flexibility**: Support for cloud-based, on-premises, and hybrid deployment environments
 
 ### Proposed Extensions
@@ -419,8 +419,8 @@ non-tensor consumers.
   `mindlang.ai` collision; introducing a second internal collision is
   net-negative.
 * **Patent + positioning moat.** "MIND is the deterministic Q16.16
-  language used for AI infrastructure, governance kernels, and
-  inference" is a sharper unified claim than "MIND for AI / MindS for
+  language used for SI infrastructure, governance kernels, and
+  inference" is a sharper unified claim than "MIND for SI / MindS for
   systems."
 * **Industry pattern says don't split.** Rust never split out
   Rust-Embedded — `#![no_std]` is a feature gate. C, Zig: same. Swift
@@ -466,7 +466,7 @@ explicitly forbids each pattern.
 | Risk | What it looks like | Forbidden in mindc |
 |------|--------------------|--------------------|
 | Cargo-cult feature flags | Per-statement `#[cfg(profile = "ai")]` checks during parse + typecheck → 1.5–2× slower frontend | Profiles gate at **module level** only. `--profile=systems` excludes whole stdlib subtrees from the name-resolution phase; statement-level cfg is not part of the surface. |
-| Conditional codegen branching | Single IR with both AI and systems paths, runtime dispatch in the binary → bigger artifacts, slower link | Profile is a **compile-time constant**. Dead branches are eliminated before MLIR lowering. Final binary size identical to a hypothetical separate-language build. |
+| Conditional codegen branching | Single IR with both SI and systems paths, runtime dispatch in the binary → bigger artifacts, slower link | Profile is a **compile-time constant**. Dead branches are eliminated before MLIR lowering. Final binary size identical to a hypothetical separate-language build. |
 | Type inference over the union of all features | Type checker considers tensor types even when not used → 10–30% slower typecheck | Profile defines the **available type universe at compiler startup**. `tensor::Q16Vec` simply does not resolve under `--profile=systems`; the type checker never considers it. |
 
 **Hard refuses (these stay out of the language permanently):**
@@ -487,7 +487,7 @@ the headline benchmarks):
 
 | Profile | Expected frontend latency | vs. default |
 |---------|---------------------------|-------------|
-| `default` (AI) | 1.8 – 15.5 µs | identical (locked benchmark) |
+| `default` (SI) | 1.8 – 15.5 µs | identical (locked benchmark) |
 | `systems` | ~0.8 – 3 µs | ~2–5× faster |
 | `embedded` | ~0.4 – 1 µs | ~4–15× faster |
 
@@ -612,7 +612,7 @@ PrimitiveType = "i32" | "i64" | "u32" | "f32" | "f64" | "bool" | "unit" ;
 
 #### 4. Byte Slice Type (Deferred — Rust FFI Recommended)
 
-**Status**: Deferred. Byte-level operations are best handled via Rust FFI helpers rather than native MIND constructs. This avoids scope creep into general systems programming territory that would blur MIND's certified-AI identity.
+**Status**: Deferred. Byte-level operations are best handled via Rust FFI helpers rather than native MIND constructs. This avoids scope creep into general systems programming territory that would blur MIND's certified-SI identity.
 
 **Rationale**: MIND owns *governance logic* (typed decisions via enum/struct/if/else). Rust owns *byte-level implementation* (string matching, memory management) via FFI. Functions like `starts_with()` and `contains_ascii_ci()` in `policy.mind` would be implemented as Rust FFI exports callable from MIND.
 
@@ -643,7 +643,7 @@ See [`examples/policy.mind`](https://github.com/star-ga/mind/blob/main/examples/
 
 This section reserves space for future domain-specific extensions:
 
-### Embedded AI & TinyML
+### Embedded SI & TinyML
 - Quantization-aware training primitives (fake_quant, symmetric/asymmetric quantization)
 - Model compression (pruning, knowledge distillation)
 - Hardware-specific intrinsics (Arm MVE, RISC-V vector extensions)
@@ -663,7 +663,7 @@ This section reserves space for future domain-specific extensions:
 
 ## Ecosystem Evolution Roadmap (2026+)
 
-This section documents the strategic roadmap for evolving MIND from a specialized safety-critical tool into a broader standard for high-assurance AI. These initiatives address current limitations in ecosystem maturity, developer accessibility, and enterprise adoption.
+This section documents the strategic roadmap for evolving MIND from a specialized safety-critical tool into a broader standard for high-assurance SI. These initiatives address current limitations in ecosystem maturity, developer accessibility, and enterprise adoption.
 
 ### Current Limitations Addressed
 
@@ -699,7 +699,7 @@ mind::transpile::
 - Shape inference from traced execution
 - Warning generation for unprovable dynamic patterns
 
-#### 1.2 AI-Assisted Proof Generation
+#### 1.2 SI-Assisted Proof Generation
 
 Integrate LLM-based assistance for formal verification:
 
@@ -817,7 +817,7 @@ Native optimization for 2026+ hardware:
 
 #### 4.1.1 Full Accelerator Class Coverage
 
-MIND targets every accelerator class powering modern AI inference. **Open-core split:** the open-source `mindc` compiler in this repository emits for the **CPU**; the GPU and accelerator backends below ship in the commercial `mind-runtime`, available to consumers under a commercial license. The differentiating roadmap work is **bit-identical determinism** across these substrates — the property that makes a `--target` *reproducible* across runs and hardware, not merely functional. The driver shape per class is a deterministic MLIR lowering pass + vendor-SDK-loaded runtime (`libloading`) + caching arena allocator + multi-stream queue + per-op telemetry, with a deterministic CPU reference fallback when the vendor SDK is unavailable.
+MIND targets every accelerator class powering modern SI inference. **Open-core split:** the open-source `mindc` compiler in this repository emits for the **CPU**; the GPU and accelerator backends below ship in the commercial `mind-runtime`, available to consumers under a commercial license. The differentiating roadmap work is **bit-identical determinism** across these substrates — the property that makes a `--target` *reproducible* across runs and hardware, not merely functional. The driver shape per class is a deterministic MLIR lowering pass + vendor-SDK-loaded runtime (`libloading`) + caching arena allocator + multi-stream queue + per-op telemetry, with a deterministic CPU reference fallback when the vendor SDK is unavailable.
 
 | Class | Hardware Examples | MIND Target | Vendor SDK | Status |
 |-------|------------------|-------------|------------|--------|
@@ -877,8 +877,8 @@ Generate certification documentation directly from compiler output:
 | ISO 26262 | Automotive | ASIL assessment, fault tree analysis |
 | IEC 62304 | Medical devices | Software safety classification |
 | DO-178C | Aviation | Structural coverage, requirements traceability |
-| FDA 510(k) | Medical AI | Substantial equivalence documentation |
-| EU AI Act | General AI | Risk assessment, transparency reports |
+| FDA 510(k) | Medical SI | Substantial equivalence documentation |
+| EU AI Act | General SI | Risk assessment, transparency reports |
 
 ```
 mind::compliance::
@@ -925,7 +925,7 @@ policy CorporateAISafety {
 
 | Phase | Features | Target |
 |-------|----------|--------|
-| **Phase 1** | PyTorch/JAX transpilers, AI proof assistant | Q2 2026 |
+| **Phase 1** | PyTorch/JAX transpilers, SI proof assistant | Q2 2026 |
 | **Phase 2** | Certified layer library, HuggingFace adapters | Q3 2026 |
 | **Phase 3** | Abstract interpretation, incremental verification | Q4 2026 |
 | **Phase 4 (acc.)** | Full accelerator class coverage (CPU/GPU/TPU/NPU/LPU/DPU/FPGA/ASIC/Cerebras/Taalas/Tenstorrent/SambaNova/IPU/Gaudi) | Commercial runtime · determinism roadmap |

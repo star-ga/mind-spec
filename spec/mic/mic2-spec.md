@@ -9,7 +9,7 @@
 mic@2 is a compact, line-oriented text format for Mind IR graphs, designed for:
 
 - **Minimal token usage**: ~40% reduction vs mic@1 through implicit IDs
-- **LLM-friendly**: Compact representation ideal for AI agent prompts
+- **LLM-friendly**: Compact representation ideal for the prompts of Super Intelligence (SI) agents
 - **Git-friendly**: One operation per line for clean diffs
 - **Deterministic**: Canonical output ensures reproducibility
 

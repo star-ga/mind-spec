@@ -18,7 +18,7 @@ limitations under the License.
 
 | Status | Accepted |
 |--------|----------|
-| Author | STARGA AI Engineering |
+| Author | STARGA Inc. |
 | Created | 2026-07-05 |
 | Updated | 2026-07-05 |
 | Target | mind-spec v1.0, mindc 0.7.x |

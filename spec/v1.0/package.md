@@ -205,7 +205,7 @@ Attestations follow the in-toto SLSA format:
       "internalParameters": {...}
     },
     "runDetails": {
-      "builder": {"id": "https://github.com/star-ga/mind-runtime"},
+      "builder": {"id": "https://mindlang.dev/builders/example"},
       "metadata": {"invocationId": "..."}
     }
   }
@@ -338,7 +338,7 @@ Implementations SHOULD:
 3. Integrate with OSV for vulnerability scanning
 4. Support policy enforcement
 
-## Reference Implementation Status (`star-ga/mind-runtime`)
+## Reference Implementation Status (`mind-runtime`)
 
 > **Scope note (2026-09-12):** the module table below describes the private
 > `mind-runtime` implementation and is not publicly verifiable from the open
@@ -346,7 +346,7 @@ Implementations SHOULD:
 > Treat these rows as an implementation status report, not as an open-source
 > conformance claim.
 
-The reference package manager in `star-ga/mind-runtime` reports the following implementation status for the normative package-management requirements and production features:
+The reference package manager in `mind-runtime` reports the following implementation status for the normative package-management requirements and production features:
 
 ### Implemented Modules
 

@@ -62,7 +62,7 @@ Core v1 is organised into the following pillars:
     management, and cross-language interoperability.
 14. **Future Extensions** ([`future-extensions.md`](./future-extensions.md)) — forward-looking
     considerations for domain-specific extensions including neuroscience/BCI, full-stack development
-    support (API interoperability, distributed execution, data pipelines), embedded AI,
+    support (API interoperability, distributed execution, data pipelines), embedded Super Intelligence (SI),
     safety-critical systems, and the Ecosystem Evolution Roadmap (2026+) covering Python bridge
     tooling, verified model zoo, scalable verification, and regulatory alignment kits (informative).
 15. **Package Management** ([`package.md`](./package.md)) — dependency resolution with PubGrub CDCL,
@@ -85,7 +85,7 @@ Implementations claiming Core v1 compliance MUST:
   execution) given identical inputs.
 - Surface verification failures and unsupported features using deterministic diagnostics.
 
-Reference implementations in `star-ga/mind` and `star-ga/mind-runtime` are expected to follow these
+The reference compiler (`star-ga/mind`) and the reference runtime (`mind-runtime`) are expected to follow these
 rules; this repository is the normative source of truth for the semantics above.
 
 ## Related documents
