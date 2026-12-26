@@ -199,7 +199,7 @@ Separately, **scalar** IEEE-754 `f64`/`f32` arithmetic (+ − × ÷ √) is lowe
   `trace_hash` still matches the hashed mic@3 body
   ([what a reader checks](./ir-stability.md#what-trace_hash-covers-and-what-a-reader-checks))
 
-**What the signature covers and which key is trusted** (mindc 0.10.6):
+**What the signature covers and which key is trusted** (mindc 0.10.8):
 - The signed bytes are: `trace_hash` (32 bytes), ULEB128 length and bytes of the
   `signature.scheme` tag, ULEB128 count, then each epilogue entry except
   `signature.*` and `evidence_chain.trace_hash`, in key order, encoded as in the

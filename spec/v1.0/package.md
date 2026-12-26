@@ -100,7 +100,7 @@ features = ["gpu"]
 dependencies = ["core 1.0"]
 ```
 
-## Dependencies as `mindc` resolves them (0.10.6)
+## Dependencies as `mindc` resolves them (0.10.8)
 
 `mindc` resolves `path` and `git` dependencies. It has no registry client. The registry
 source, the index protocol and the `[[package]]` form above are the design of a later

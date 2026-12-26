@@ -9,6 +9,27 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-26
+
+### Clarified: evidence, signatures and dependencies
+
+- **Hash input.** [IR stability](../spec/v1.0/ir-stability.md#what-trace_hash-covers-and-what-a-reader-checks) defines
+  the bytes under `trace_hash`, the checks of a reader, the schema number, and what a pass means for an artifact with no
+  signature.
+- **Signed bytes.** [Security](../spec/v1.0/security.md) defines the bytes that both signatures cover, and says which key
+  a reader trusts: a key that it pins, never a key that travels in the artifact.
+- **Vectors.** `spec/v1.0/vectors/evidence/` holds an unsigned, a changed and a signed artifact, and one with a removed
+  signature leg, each with its expected result.
+- **Dependencies.** [Package management](../spec/v1.0/package.md) states what `mindc lock` records and how the tree hash
+  is computed.
+
+### Changed: site and contact
+
+- The reading site loads each script in a fixed version with its integrity value. The theme sheet and its pictures are
+  files of the site.
+- The contact for security reports is `security@star.ga`, with an acknowledgement within 48 hours.
+- The workflows name each action by its commit.
+
 ## [1.7.0] - 2026-12-26
 
 This release holds every change since 1.6.0. An entry below that says "targeted for specification 1.7.0" speaks of

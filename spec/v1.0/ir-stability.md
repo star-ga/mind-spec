@@ -73,7 +73,7 @@ the `mic@1` textual form or the `mic@2.x` binary form is non-conformant.
 
 ## What `trace_hash` covers and what a reader checks
 
-This section states what `mindc` 0.10.6 writes and what its `verify` command checks.
+This section states what `mindc` 0.10.8 writes and what its `verify` command checks.
 
 ### Bytes
 
@@ -103,7 +103,9 @@ with it. No entry of the epilogue is in the input. The hash has no key.
 2. Refuse a body that is not SSA well-formed.
 3. Require `evidence_chain.substrate`, `toolchain` (strings), `determinism`
    (`deterministic` or `nondeterministic`), `schema` (integer, see below),
-   `trace_hash` (32 bytes) and `trace_hash_kind` (`mic3-bytes`).
+   `trace_hash` (32 bytes) and `trace_hash_kind` (`mic3-bytes`). `evidence_chain.parent` and
+   `evidence_chain.origins` are optional. `mindc` writes `origins` since 0.10.8: it names the
+   functions that the body calls and does not hold.
 4. Compute SHA-256 of the body and compare it with `evidence_chain.trace_hash`.
 5. Derive determinism and the floating-point mode from the body, not from the entries.
 6. Apply the signature rules of [`security.md`](./security.md).

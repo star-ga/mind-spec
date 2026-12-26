@@ -348,7 +348,7 @@ One implementation version MAY support multiple specification versions (v1.0, v1
 ## Implementation compatibility matrix
 
 Core v1.0 is the edition in force. The [change log](../../docs/changelog.md) counts the releases of the specification text for
-this edition; the newest is 1.7.0. The editions v1.1 and v2.0 are [planned](#version-history); no implementation provides them.
+this edition; the newest is 1.7.1. The editions v1.1 and v2.0 are [planned](#version-history); no implementation provides them.
 
 | Implementation | Core v1.0 | State |
 |----------------|-----------|-------|

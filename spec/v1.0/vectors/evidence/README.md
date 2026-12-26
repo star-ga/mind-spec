@@ -4,7 +4,7 @@
 pinned key. The rules are in [`ir-stability.md`](../../ir-stability.md) and
 [`security.md`](../../security.md).
 
-- `body.mic3`: `mindc source.mind --emit-mic3`.
+- `body.mic3`: `mindc source.mind --emit-mic3`. Releases 0.10.6 and 0.10.8 write the same bytes.
 - `evidence.mic3`: `mindc source.mind --emit-evidence`, unsigned.
 - `changed.mic3`: the same command on `source-changed.mind`. Its body differs from
   `body.mic3` and its stored `trace_hash` fits its own body. A verify with no key passes:
