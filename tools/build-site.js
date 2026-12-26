@@ -13,7 +13,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { makeIsPublished, rewriteDocsPage } = require('./site-links');
+const { makeIsPublished, rewriteDocsPage, rewriteUnpublished } = require('./site-links');
 
 const repoRoot = path.resolve(__dirname, '..');
 const srcDir = path.join(repoRoot, 'docs');
@@ -107,6 +107,29 @@ const rewritePages = (dir) => {
   }
 };
 rewritePages(srcDir);
+
+// A link to a file of the repository that the artifact does not hold (a test row, an example) leads to GitHub.
+const kindOf = (root) => (rel) => {
+  const stat = fs.statSync(path.join(root, rel), { throwIfNoEntry: false });
+  return stat ? (stat.isDirectory() ? 'tree' : 'blob') : null;
+};
+const kindInSite = kindOf(outDir);
+const kindInRepo = kindOf(repoRoot);
+const linkUnpublished = (dir) => {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      linkUnpublished(full);
+    } else if (entry.isFile() && entry.name.endsWith('.md')) {
+      const rel = path.relative(outDir, full).split(path.sep).join('/');
+      const source = isPublished(rel) ? rel : `docs/${rel}`;
+      const body = fs.readFileSync(full, 'utf8');
+      const linked = rewriteUnpublished(body, rel, source, (file) => kindInSite(file) !== null, kindInRepo);
+      if (linked !== body) fs.writeFileSync(full, linked);
+    }
+  }
+};
+linkUnpublished(outDir);
 
 let fileCount = 0;
 const walk = (dir) => {

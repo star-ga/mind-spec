@@ -39,9 +39,41 @@ const isPublished = makeIsPublished(rootFiles);
 process.stdout.write(JSON.stringify(cases.map(([page, body]) => rewriteDocsPage(body, page, isPublished))));
 """
 
+# (place in the site, place in the repository, body, expected body); the site holds spec/a.md, the repository also
+# holds examples/ and examples/b.mind
+HUB = "https://github.com/star-ga/mind-spec"
+UNPUBLISHED = [
+    ("STATUS.md", "STATUS.md", "[x](examples/b.mind)", f"[x]({HUB}/blob/main/examples/b.mind)"),
+    ("STATUS.md", "STATUS.md", "[x](examples/)", f"[x]({HUB}/tree/main/examples)"),
+    ("rfcs/a.md", "docs/rfcs/a.md", "[x](../../examples/b.mind#top)", f"[x]({HUB}/blob/main/examples/b.mind#top)"),
+    # in the site, in neither place, an anchor, an address, a fenced block: unchanged
+    ("STATUS.md", "STATUS.md", "[x](spec/a.md#y)", "[x](spec/a.md#y)"),
+    ("STATUS.md", "STATUS.md", "[x](missing.md)", "[x](missing.md)"),
+    ("STATUS.md", "STATUS.md", "[x](#top) [y](https://star.ga/examples)", "[x](#top) [y](https://star.ga/examples)"),
+    ("STATUS.md", "STATUS.md", "```\n[x](examples/b.mind)\n```", "```\n[x](examples/b.mind)\n```"),
+]
+
+UNPUBLISHED_SCRIPT = """
+const { rewriteUnpublished } = require(process.argv[1]);
+const site = new Set(['spec/a.md']);
+const repo = { 'spec/a.md': 'blob', 'examples': 'tree', 'examples/b.mind': 'blob' };
+const cases = JSON.parse(process.argv[2]);
+process.stdout.write(JSON.stringify(cases.map(([siteRel, repoRel, body]) =>
+  rewriteUnpublished(body, siteRel, repoRel, (rel) => site.has(rel), (rel) => repo[rel] || null))));
+"""
+
 
 @unittest.skipUnless(shutil.which("node"), "node is not installed")
 class TestSiteLinks(unittest.TestCase):
+    def test_unpublished_files_are_linked_on_github(self) -> None:
+        arg = json.dumps([case[:3] for case in UNPUBLISHED])
+        run = subprocess.run(
+            ["node", "-e", UNPUBLISHED_SCRIPT, str(MODULE), arg], capture_output=True, text=True, check=True
+        )
+        for case, have in zip(UNPUBLISHED, json.loads(run.stdout), strict=True):
+            with self.subTest(case=case[:3]):
+                self.assertEqual(have, case[3])
+
     def test_docs_links_are_rewritten_to_the_published_place(self) -> None:
         arg = json.dumps([ROOT_FILES, [[page, body] for page, body, _ in CASES]])
         run = subprocess.run(["node", "-e", SCRIPT, str(MODULE), arg], capture_output=True, text=True, check=True)
