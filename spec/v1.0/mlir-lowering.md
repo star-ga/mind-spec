@@ -117,13 +117,13 @@ that ships with the public compiler. The rules cover only the stable, publicly i
 
 ## Native backend refusals (informative)
 
-This section records the reference implementation `mindc` v0.10.4. It is informative: it is not part of
+This section records the reference implementation `mindc` v0.10.7. It is informative: it is not part of
 Core v1, and another implementation MAY use other keys.
 
 **Compiler mark.** The host runs a native compiler only when that compiler carries the lane mark
 `nblane02`. A compiler with another mark, or with none (for example `nblane01`), is refused with one
 message that names `nblane02` (`native.compiler_mark`). No image is written. The host does not judge the
-program of such a compiler with a historical profile. The compiler that is embedded in `mindc` v0.10.4
+program of such a compiler with a historical profile. The compiler that is embedded in `mindc` v0.10.7
 carries `nblane02`.
 
 **Refusal line.** The native compiler names each refusal in one line and exits with status 3 and no
@@ -180,12 +180,20 @@ time into the read-only literal segment. A store through it faults. A literal th
 allocates nothing. The read-only literal window is 8 MiB. It counts the literal bytes, the alignment gap (0 to 7
 bytes) and the 24 handle bytes of every literal site. The compiler refuses a program that passes it.
 
+**Type declarations (v0.10.7).** A plain `struct` and an `enum` that is not `pub` are admitted as declarations when
+each field or payload type is a type of the lane. Their values are refused: a struct literal with
+`lane.source.struct`, a variant with `lane.source.unbound` or `lane.call.unknown`, a type position with
+`lane.type.named`, and a `match` with `lane.source.match`. A `type` alias and a `pub enum` are refused with
+`lane.source.top_level`. A function with the result `unit` is admitted, except `main`.
+
 **Memory profiles.** `mindc build --backend native --native-profile <default|bounded>` (v0.10.3) selects the
 memory layout of the image. `default` has a 1 GiB arena and a 4 GiB stack. `bounded` has a 768 MiB arena, a 1 MiB
-unmapped guard and a 384 MiB stack, and its images load under `RLIMIT_AS` = 2 GiB. An allocation
-past the arena cap in a bounded image ends with `error: native arena exhausted` and exit status 70. In v0.10.4 a
+unmapped guard and a 384 MiB stack, and its images load under `RLIMIT_AS` = 2 GiB. A bounded image maps more
+memory on demand when its arena is full. An allocation that it cannot satisfy ends with
+`error: native arena exhausted` and exit status 70. Since v0.10.4 a
 default-profile image whose source frees at a loop position takes a free-list runtime on the 1 GiB arena
-(freed blocks are reused, a full arena ends the same way); every other `default`-profile image keeps the bump allocator and its bytes.
+(freed blocks are reused, a full arena ends the same way); every other `default`-profile image keeps the bump allocator and its
+bytes, and a full arena stops it with a trap (SIGILL, which a shell shows as exit status 132).
 The line `// mind: native_alloc = bump` in the leading comment block keeps the bump allocator.
 
 **Group intrinsic rows.** The native compiler has three AVX2 group rows. Each returns 0 and writes
