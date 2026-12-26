@@ -9,6 +9,17 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Clarified: future extensions
+
+- [Future extensions](../spec/v1.0/future-extensions.md) gives each entry a state: in the language, partly in the
+  language, planned, proposal or not planned. Entries that are in the language link to the chapter that decides them.
+  Passed dates and numbers with no source are removed. The chapter stays informative and makes no rule.
+- The hardware table of that chapter gives the state of each target and the target names of `mindc` 0.10.8.
+
+### Changed: site
+
+- The Pages workflow names its environment, so that GitHub lists each publication on the Deployments page.
+
 ## [1.7.1] - 2026-12-26
 
 ### Clarified: evidence, signatures and dependencies
