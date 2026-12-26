@@ -592,7 +592,7 @@ This section contains empirically validated benchmark results for the reference 
 | Autodiff | jax.grad() transforms | Compile-time IR | Zero runtime cost |
 | Determinism | Mostly deterministic | Strict mode, checked by `mindc verify` | SHA-256 of the canonical IR |
 
-### OpenAI Triton
+### Triton
 
 | Feature | Triton | MIND | Difference |
 |---------|--------|------|------------|
