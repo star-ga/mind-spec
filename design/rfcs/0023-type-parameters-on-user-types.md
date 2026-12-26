@@ -505,7 +505,7 @@ expected:
 | Front end, parser | `TypeParameterList` after the name of four declarations (the `trait` form is parsed today without it and refuses `<`); `TypeArguments` in a type; the `>>` split. The reference keeps two front ends in step; both change. | small |
 | Front end, resolver and checker | scope of a type parameter; arity rule; the unused-parameter rule; the predeclared-name rule; alias expansion; inference of the arguments of a record literal and of a generic function from a struct argument; the new codes | medium |
 | Front end, desugaring | instance collection and the instance names of this RFC; one pass before lowering, shared by the MLIR path and the native path | medium |
-| Native lowering | none after the pass above. The native backend refuses `struct`, `enum` and `type` items today (`lane.source.top_level`); it MUST admit plain `struct` and `enum` first, and that work is a prerequisite and a separate item. | large (prerequisite) |
+| Native lowering | none after the pass above. The native backend of release 0.10.7 admits the declaration of a plain `struct` and of a plain `enum`, and refuses their values (`lane.source.struct`, `lane.source.unbound`, `lane.call.unknown`) and `type` items (`lane.source.top_level`); it MUST admit the values first, and that work is a prerequisite and a separate item. | large (prerequisite) |
 | Tests | accept and reject rows above; a parity row for the desugaring (the equality test above); a determinism row for the instance order and the instance names | small |
 
 The desugaring is the oracle for the equality test. No other oracle is needed for the parser rows.

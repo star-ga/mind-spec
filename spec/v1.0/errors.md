@@ -61,7 +61,7 @@ order. A diagnostic of `E3015` whose operator or function has no dotted form tha
 entry](#e3015-plain-operator-on-two-shapes)). A conformance row whose class is EXACT or TYPED (the class of its code,
 or for `E1105` the class of its table row), or whose code is `E1101`, `E2001`, `E2007` or `E3013`, and whose
 diagnostic carries an edit has the text after the fix (`fix`), and the gate applies the edit and checks the result
-against it. The check command with the fix mode is the entry for tools and agents: release 0.10.4 has it as
+against it. The check command with the fix mode is the entry for tools and agents: release 0.10.7 has it as
 `mindc check --fix`, and on a `let` with no `;` it inserts the `;` (probe `e4_b_fix_semi`).
 
 | Code | Name | Status | Fix class |
@@ -319,7 +319,7 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 - **Trigger**: a form of the fixed table below whose status starts with "Core v1 refuses", at the start of the form. The
   table is part of this specification, so every implementation gives the same message. It is the table of habit
   forms (DN-64): forms that writers produce, each with its MIND form, its status, its fix class
-  ([Code table](#code-table)) and the measured verdict of release 0.10.4 (`mindc check --no-fmt --no-lint`, then the
+  ([Code table](#code-table)) and the measured verdict of release 0.10.7 (`mindc check --no-fmt --no-lint`, then the
   native build when the check passes; each verdict names its probe). A row with another status names the code or the
   chapter that decides it.
 - **Required context**: the form, the MIND form of the table, the location
@@ -327,15 +327,15 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 - No word of the table is at the Damerau-Levenshtein distance 1 from a keyword, so no source gets both `E1104` and
   `E1105`: `fun` gets `E1104`, which names `fn`.
 
-| Form | MIND form | Status | Fix class | Release 0.10.4 (measured) |
+| Form | MIND form | Status | Fix class | Release 0.10.7 (measured) |
 |------|-----------|--------|-----------|---------------------------|
-| `elif`, `elsif`, `elseif` | `else if` | Core v1 refuses | EXACT | refused with `E1001`, "expected '}', found Some('2')" (`e4_x_elif`, `e4_x_elsif`, `e4_x_elseif`) |
+| `elif`, `elsif`, `elseif` | `else if` | Core v1 refuses | EXACT | refused with `E1103`, "two statements stand on one line and the second does nothing" (`e4_x_elif`, `e4_x_elsif`, `e4_x_elseif`) |
 | `def`, `func`, `function` where an item can start | `fn` | Core v1 refuses | EXACT | refused with `E1001`, "unexpected `>`, expected an expression" (`e4_x_def`, `e4_x_func`, `e4_x_function`) |
 | `var`, `val` where a statement can start | `let` or `let mut` | Core v1 refuses | CHOICE | refused with `E2002`, "unknown identifier `var`", and two more diagnostics (`e4_x_var`, `e4_x_val`) |
 | `do` after the condition of a loop | no word: the block follows the condition | Core v1 refuses | EXACT | refused with `E1001`, "expected '{', found Some('d')" (`e4_x_do`) |
 | `then` after the condition of an `if` | no word: the block follows the condition | Core v1 refuses | EXACT | refused with `E1001`, "expected '{', found Some('t')" (`e4_x_then`) |
-| `switch` | `match` | Core v1 refuses | EXACT | refused with `E1001`, "expected '}', found Some('=')" (`e4_x_switch`) |
-| `:=` where a `=` stands: `x := e` | `let x = e;` or `x = e;` | Core v1 refuses | CHOICE | not measured |
+| `switch` | `match` | Core v1 refuses | EXACT | refused with `E1001`, "unexpected `=`, expected an expression" (`e4_x_switch`) |
+| `:=` where a `=` stands: `x := e` | `let x = e;` or `x = e;` | Core v1 refuses | CHOICE | refused with `E1001`, "unexpected `:`, expected an expression" |
 | `x++` | `x += 1` | Core v1 refuses | EXACT | refused with `E1001`, "unexpected `+`, expected an expression" (`e4_x_plusplus`) |
 | `===` | `==` | Core v1 refuses | EXACT | refused with `E1001`, "unexpected `=`, expected an expression" (`e4_x_eqeqeq`) |
 | `@` between two operands | `matmul(a, b)` (DN-39) | Core v1 refuses | EXACT | accepted on `i64` operands; the native build refuses it with `lane.source.tensor` (`e4_x_at_infix`) |
@@ -347,13 +347,13 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 | `name = value` as a named argument of an attribute or of the tensor constructor | `name: value` | Core v1 refuses | EXACT | the constructor is refused with `E2003`, "unsupported call to `tensor`" (`e4_x_named_eq`) |
 | `use a.b;` where an item can start | `import a.b;` | Core v1 refuses | EXACT | with the format check, `mindc check` reports a format drift (`fmt::drift`) at 1:1 for `use std.vec;` and `use std::vec;`, and `mindc fmt` writes `import std.vec;`, which passes the check (`e5_use_dot`, `e5_use_colon`, `e5_import`); with `--no-fmt --no-lint` the check accepts the `use` line, and the image exits with 0 (`e4_h_use`) |
 | A macro call `name!(...)`: `println!("x")`, `vec![1, 2]` | the function call `println("x")`, the array literal `[1, 2]` ([Macros](./language.md#macros-are-not-part-of-the-language-informative)) | Core v1 refuses | EXACT | refused with `E1001`, "macro invocation `vec!` is not supported; MIND has no macros" (`e4_h_macro_vec`, `e4_h_macro_println`) |
-| `assert!(c)`: `assert` directly followed by `!`, with nothing between the two | `assert c;` or `assert (!(c));`, in this order; with a message, `assert c, "m";` or `assert (!(c)), "m";` ([Statement separators](./language.md#statement-separators)) | Core v1 refuses | CHOICE | not measured on 0.10.4 (no probe); release 0.10.6 accepts it and asserts that `c` is false; release 0.10.7 refuses it with `E1105` |
+| `assert!(c)`: `assert` directly followed by `!`, with nothing between the two | `assert c;` or `assert (!(c));`, in this order; with a message, `assert c, "m";` or `assert (!(c)), "m";` ([Statement separators](./language.md#statement-separators)) | Core v1 refuses | CHOICE | refused with `E1105`; release 0.10.6 accepted it and asserted that `c` is false |
 | A reference type `&T` or `&mut T` where `T` is not a slice type: `fn f(x: &i64)` | the type `T`: Core v1 has no reference types; a struct or a container is passed as its record ([Record identity](./types.md#record-identity-and-fixed-array-values)), and every other value as a copy; the slice types `&[T]` and `&mut [T]` are an extension ([Slice call implementation boundary](./types.md#slice-call-implementation-boundary)) | Core v1 refuses | NONE | accepted; the native build refuses `&i64` and `&mut i64` with `lane.type.reference` (`e4_h_ref_type`, `e4_h_ref_mut`) |
 | A closure bar `\|x: i64\| x + 1` | a function item `fn`, or the one closure form of [Bindings and assignment](./language.md#bindings-and-assignment); Core v1 has no function values | Core v1 refuses | NONE | refused with `E1001`, "expected ';', found Some(':')" (`e4_h_closure`) |
 | `if let P = e { B }` | `match e { P => { B }, _ => { }, }` | Core v1 refuses | EXACT | refused with `E1001`, "expected '{', found Some('S')" (`e4_h_if_let`) |
 | The postfix question mark: `?` directly after an operand (`g()?`) | `match e { Ok(v) => v, Err(x) => return Err(x), }`, and the same with `Some` and `None` for an `Option` | Core v1 refuses | NONE | accepted for `g()?` on a `Result<i64, i64>`; the native build refuses it with `lane.type.generic` (`e4_h_question`) |
-| A way out of the body of a [`defer`](./language.md#defer): `defer { return 5; }` | the `return`, `break` or `continue` outside the `defer` | Core v1 refuses, also where the implementation documents `defer` as an extension | NONE | not measured |
-| A function of a `trait` with no parameter: `trait T { fn get() -> i64; }` | the receiver as the first parameter, `fn get(p: S) -> i64`, or a function at module level ([Traits and generics](./types.md#traits-and-generics)) | Core v1 refuses | NONE | not measured |
+| A way out of the body of a [`defer`](./language.md#defer): `defer { return 5; }` | the `return`, `break` or `continue` outside the `defer` | Core v1 refuses, also where the implementation documents `defer` as an extension | NONE | refused with `E2002`, "unknown identifier `defer`" |
+| A function of a `trait` with no parameter: `trait T { fn get() -> i64; }` | the receiver as the first parameter, `fn get(p: S) -> i64`, or a function at module level ([Traits and generics](./types.md#traits-and-generics)) | Core v1 refuses | NONE | refused with `E1105`, "`get` of trait `T` has no parameter" |
 | An inherent impl block `impl S { fn get(s: S) -> i64 { } }` | functions at module level, `fn get(s: S) -> i64` | Extension ([Core v1 Forms](./core-v1-forms.md)); not `E1105` | NONE | refused with `E1001`, "expected `for` in `impl Trait for Type`" (`e4_h_impl`) |
 
 ### E1106: Operators that need parentheses
@@ -1453,16 +1453,18 @@ Error codes in this catalog are **stable across Core v1 versions**:
 ## Reference implementation (`star-ga/mind`) (informative)
 
 The headings of this catalog define the codes; this section defines nothing. It lists the codes where the
-reference compiler v0.10.4 differs from the catalog, each as a reference gap, measured on 2026-11-25 with the
+reference compiler v0.10.7 differs from the catalog, each as a reference gap, measured on 2026-12-25 with the
 release binary (`mindc check --no-fmt --no-lint` on a probe source, or the command that the row names).
 
 | Code | Catalog | Measured in the reference | Probe |
 |------|---------|---------------------------|-------|
 | `E1001` | Invalid UTF-8 sequence | The code of a parse error: ``unexpected `;`, expected an expression`` | `return 1 +;` |
 | `E1001` | Invalid UTF-8 sequence | A source with an ill-formed UTF-8 sequence is refused with no code: `stream did not contain valid UTF-8` | the bytes `0xFF 0xFE` in a name |
-| `E2015` | No entry; an integer literal where a floating-point type is expected, and the reverse, is `E2001` | The code of that fault: `no implicit int↔float conversion (RFC 0011)` | `let y: f64 = 1;` and `let z: i64 = 1.5;` |
-| `E2101` | No entry; a plain operator on two shapes is `E3015` | The code of a broadcasting failure: ``cannot broadcast shapes (3,4) and (3,5) for `+` `` | `a + b` with `Tensor<f32, [3, 4]>` and `Tensor<f32, [3, 5]>` |
-| `E2620` | No entry; a pattern that does not fit its value is `E2001` (DN-36) | The code of that fault: `binder count must match the tuple arity` (measured on 2026-11-26) | `let (a, b, c) = (1, 2);` |
+| `E2009` | No entry; an assignment to a `const` is `E2402` | The code of that fault: ``cannot assign to `K`: `K` is a constant, and a constant does not change; bind `let mut` with another name and assign that`` | `K = 6;` with `const K: i64 = 5;` |
+| `E2013` | No entry; an operand of a bit operator that is of no integer type is `E2005` | The code of that fault: ``a bit operator takes integers, and this operand is a float; write `x as i64` `` | `1.5 \| 2.5` |
+| `E2015` | No entry; an integer literal where a floating-point type is expected, and the reverse, is `E2001` | The code of the second fault: `no implicit int↔float conversion (RFC 0011)`; the first is accepted | `let z: i64 = 1.5;` and `let y: f64 = 1;` |
+| `E2101` | No entry; a plain operator on two shapes is `E3015` | The code of a broadcasting failure: ``cannot broadcast shapes [3, 4] and [3, 5]: axis -1 has 4 vs 5 (dimensions must be equal or one of them 1) for `+` `` | `a + b` with `Tensor<f32, [3, 4]>` and `Tensor<f32, [3, 5]>` |
+| `E2620` | No entry; a pattern that does not fit its value is `E2001` (DN-36) | The code of that fault: `the binder count must match the tuple arity` | `let (a, b, c) = (1, 2);` |
 | `E2621` | No entry; an index outside its axis is `E3011` where it is an integer literal that is negative or the type gives the extent, and the [defined stop](./memory.md#the-defined-stop) otherwise | The code of a check-time refusal of `xs[2]` after a call that pushes to a copy of the parameter: `index 2 out of bounds for array of length 2` (the measurement of [Decision Notes, part 2](../../design/rfcs/decision-notes-2.md)) | `let xs: Vec<i64> = [1, 2];`, a call that pushes to `let mut w = p;`, then `xs[2]` |
 | `E3003` | Dimension mismatch | A `matmul` whose contracting dimensions differ is accepted with no code (exit status 0) | `matmul(a, b)` with `a: Tensor<f32, [2, 3]>` and `b: Tensor<f32, [4, 2]>` |
 | `E4001` | SSA violation (use before definition) | The code of an autodiff failure: `function 'f' not found in module (only 'main' is supported)` | `mindc FILE --autodiff --func f --emit-grad-ir` |

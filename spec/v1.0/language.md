@@ -1231,7 +1231,8 @@ documentation MUST NOT present these as complete:
   [Standard Library](./stdlib.md#four-pure-mind-modules) for the precise shipped surface, which is smaller than a
   full container library.
 - **Range `for` loops**: the grammar derives `for v in s..e { ... }` and `for v in s..=e { ... }`
-  ([Loops](#loops)). The reference v0.10.4 refuses `for i in 0..=3` with `E1001` (probe `c_for_range_incl`). The
+  ([Loops](#loops)). Release 0.10.7 accepts `for i in 0..=3`: the MLIR image runs
+  the four turns, and the native build refuses it with `native.inclusive_range` (probe `c_for_range_incl`). The
   reference interpreter evaluates `e` once and binds `v`
   fresh on each iteration. Since v0.10.3, compiled output follows it when the body re-declares
   `v` with `let` or a tuple `let`: the re-declaration shadows `v` from that statement to the end of

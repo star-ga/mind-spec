@@ -593,7 +593,7 @@ expected:
 | Front end, parser | the `trait` item with the `;` form and the two associated items; the `impl` item with both forms, the optional parameter list and the two associated items; `Self` as a keyword and as a type; `Name::Item` in a type and in an expression. The inherent form, the parameter list and the `;` form are new; the other forms exist in the reference. | medium |
 | Front end, checker | the ten rules; method resolution by receiver type; signature comparison with `Self` and the trait arguments; overlap of generic blocks; the module rule of rule 10; the code table | medium |
 | Front end, desugaring | the item names and the call rewrite, one pass, shared with the instance pass of RFC 0023 | small |
-| Native lowering | none after the pass. A struct or enum receiver needs the admission of `struct` and `enum` items in the native lane (`lane.source.top_level` today). | large (prerequisite, shared with RFC 0023) |
+| Native lowering | none after the pass. A struct or enum receiver needs the admission of `struct` and `enum` values in the native lane (`lane.source.struct`, `lane.source.unbound` and `lane.call.unknown` in release 0.10.7). | large (prerequisite, shared with RFC 0023) |
 | Tests | rows above; desugar parity; the four codes that already exist keep their text | small |
 
 ## Questions for the specification owner
