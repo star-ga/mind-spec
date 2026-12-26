@@ -95,7 +95,7 @@ Core v1.0 benchmarks fall into three categories:
 - Compare against PyTorch/JAX equivalents
 
 **3. Model benchmarks** (application-level)
-- Full model inference/training: ResNet-50, GPT-2, BERT
+- Full model inference/training: an image classifier, a text generator, a text encoder
 - Measure samples/second, time-to-accuracy, memory footprint
 - Compare against production frameworks
 
@@ -326,8 +326,8 @@ The official MIND benchmark suite (`benchmarks/` in star-ga/mind repo) includes:
 
 **3. Model inference** (`benchmarks/models/`)
 - Vision: ResNet-50, EfficientNet-B0, MobileNetV2
-- NLP: GPT-2 (117M), BERT-base (110M)
-- Small models: LeNet-5, TinyBERT
+- Text: a generator with 117 million parameters, an encoder with 110 million parameters
+- Small models: LeNet-5, a small text encoder
 
 **4. Training** (`benchmarks/training/`)
 - Forward + backward + optimizer step

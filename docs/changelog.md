@@ -15,6 +15,9 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   language, planned, proposal or not planned. Entries that are in the language link to the chapter that decides them.
   Passed dates and numbers with no source are removed. The chapter stays informative and makes no rule.
 - The hardware table of that chapter gives the state of each target and the target names of `mindc` 0.10.8.
+- [Runtime](../spec/v1.0/runtime.md), [Conformance](../spec/v1.0/conformance.md) and
+  [Performance](../spec/v1.0/performance.md): plain words for a process of a run and for the example models. No rule
+  changes.
 
 ### Changed: site
 

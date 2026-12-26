@@ -128,8 +128,8 @@ Abstract `Backend` trait with concrete implementations:
 
 Both backends implement:
 - `all_reduce(tensor, op)` - Sum, Average, Max, Min, Product operations
-- `broadcast(tensor, root)` - Distribute from root to all workers
-- `all_gather(input, output)` - Gather tensors from all workers
+- `broadcast(tensor, root)` - Distribute from root to all processes
+- `all_gather(input, output)` - Gather tensors from all processes
 - `reduce_scatter(input, output, op)` - Reduce and scatter result
 - `barrier()` - Synchronization barrier
 
@@ -154,17 +154,17 @@ Elastic training with automatic failure detection and recovery:
 
 | Component | Description |
 |-----------|-------------|
-| `FaultToleranceConfig` | min/max workers, elastic mode, checkpoint interval, heartbeat settings |
+| `FaultToleranceConfig` | minimum and maximum number of processes, elastic mode, checkpoint interval, heartbeat settings |
 | `WorkerFailure` | Tracks rank, detection time, failure reason, handled status |
 | `FailureReason` | HeartbeatTimeout, WorkerError, NetworkFailure, ProcessCrash, Unknown |
-| `ClusterHealth` | total/alive/ready workers, pending failures, cluster state, can_train flag |
+| `ClusterHealth` | number of all, live and ready processes, pending failures, cluster state, can_train flag |
 | `RecoveryAction` | Continue, WaitForReplacement, RestartFromCheckpoint, Abort |
 
 Recovery workflow:
 1. Heartbeat monitoring detects missed heartbeats
 2. Worker marked as failed after `max_heartbeat_misses` consecutive misses
 3. Recovery action determined based on cluster state and configuration
-4. Elastic mode allows training to continue with remaining workers
+4. Elastic mode allows training to continue with the remaining processes
 5. Checkpoint-based recovery restores training state on failure
 
 ### Pipeline parallelism

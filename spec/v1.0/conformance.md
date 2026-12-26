@@ -128,7 +128,7 @@ module-level loops, updates made by a loop MUST remain visible to helpers
 called from that loop and after it completes.
 
 Each test evaluation MUST isolate its mutable evaluator state from other
-tests, including when workers are reused after an error. The reference
+tests, including when a test process is used again after an error. The reference
 controls are `mindc_test_imports` and `mindc_test_nested_modules`. Their
 standard-library digest test compares all expected digest bytes through a
 project dependency; a passing digest calculation does not establish signing,
