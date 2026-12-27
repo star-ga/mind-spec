@@ -4,7 +4,12 @@ This document specifies the package management system for MIND, including depend
 
 ## Overview
 
-The MIND package manager provides:
+> **State.** The open reference compiler `mindc` 0.10.8 resolves the dependencies that
+> [this section](#dependencies-as-mindc-resolves-them-0108) names, and it has the commands `mindc lock` and `mindc fetch`. It has no command
+> that installs, adds, publishes or audits a package. The state of the other parts is under
+> [Reference Implementation Status](#reference-implementation-status-mind-runtime).
+
+This specification of the MIND package manager covers:
 
 - **PubGrub CDCL Resolver**: Modern satisfiability-based dependency resolution
 - **Content-Addressed Storage**: SHA-256 based deduplication and integrity verification

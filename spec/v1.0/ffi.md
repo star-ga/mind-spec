@@ -74,7 +74,10 @@ The element `i` of an array starts at `i` times the size of `T` from the start o
 
 ### Header generation
 
-MIND implementations MUST provide a mechanism to generate C headers (feature-gated behind `ffi-c`):
+MIND implementations MUST provide a mechanism to generate C headers (feature-gated behind `ffi-c`).
+
+> **Not available in the reference compiler.** `mindc` 0.10.8 has no option `--emit-ffi-c` and writes no C header. A C program declares
+> each exported function itself. The command below shows the intended form. It gives no release date.
 
 ```bash
 mind --emit-ffi-c model.h model.mind

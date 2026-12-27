@@ -280,6 +280,9 @@ a cycle-count optimization.
 
 ### Profiling and analysis
 
+> **Planned, not available.** `mindc` 0.10.8 has none of the options `--profile-passes`, `--mlir-print-ir-after-all` and
+> `--llvm-remarks`, and the release holds no program `mind`. This section describes the intended design only. It gives no release date.
+
 **Compiler flags**:
 ```bash
 # Profile IR passes
@@ -309,7 +312,12 @@ valgrind --tool=massif mind run input.mind
 
 ### Standard benchmark suite
 
-The official MIND benchmark suite (`benchmarks/` in star-ga/mind repo) includes:
+> **Planned, not available.** The repository of the reference compiler 0.10.8 has none of the folders `benchmarks/ops/`,
+> `benchmarks/kernels/`, `benchmarks/models/` and `benchmarks/training/`. It has other benchmarks today: the programs in `benches/`, for
+> example `cargo bench --no-default-features --bench compiler`, and comparison scripts in `benchmarks/`. This section and the next
+> two describe the intended design only. They give no release date.
+
+The intended benchmark suite (`benchmarks/` in the star-ga/mind repository) includes:
 
 **1. Core operations** (`benchmarks/ops/`)
 - Arithmetic: add, mul, div (element-wise and broadcasting)
@@ -333,7 +341,7 @@ The official MIND benchmark suite (`benchmarks/` in star-ga/mind repo) includes:
 - Forward + backward + optimizer step
 - Measure time-to-accuracy on standard datasets (MNIST, CIFAR-10)
 
-### Running benchmarks
+### Running benchmarks (planned, not available)
 
 ```bash
 # Run full suite (CPU)
@@ -351,29 +359,30 @@ cargo bench -- --save-baseline main
 cargo bench -- --baseline main
 ```
 
-### Benchmark output format
+### Benchmark output format (planned, not available)
 
 ```yaml
 benchmark: ops/matmul_f32_1024x1024
 hardware:
-  cpu: Intel Xeon Gold 6248R @ 3.0GHz
-  cores: 24 (48 threads)
-  memory: 192GB DDR4-2933
-  os: Linux 5.15.0
+  cpu: <name and clock>
+  cores: <number>
+  memory: <size and type>
+  os: <name and version>
 results:
-  throughput: 487.3 GFLOP/s
-  latency_median: 4.52 ms
-  latency_p95: 4.89 ms
-  memory_peak: 16.8 MB
+  throughput: <number> GFLOP/s
+  latency_median: <number> ms
+  latency_p95: <number> ms
+  memory_peak: <number> MB
 comparison:
-  numpy_1.24: 0.92x  (531 GFLOP/s)
-  pytorch_2.0: 1.05x  (464 GFLOP/s)
-  mkl_2023: 0.81x   (602 GFLOP/s)
+  <library>_<version>: <ratio>x  (<number> GFLOP/s)
 ```
 
 ## Performance regression testing
 
 ### CI integration
+
+> **Planned, not available.** No nightly run of a full suite and no public dashboard exist. This list describes the intended design
+> only. It gives no release date.
 
 - Benchmark subset runs on every PR (fast microbenchmarks only)
 - Full suite runs nightly on dedicated hardware
@@ -389,6 +398,8 @@ comparison:
 ## Memory footprint
 
 ### Runtime memory overhead
+
+These sizes are design targets. They are not measurements.
 
 | Component | Size (Release Build) |
 |-----------|----------------------|

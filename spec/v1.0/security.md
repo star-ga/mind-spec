@@ -135,7 +135,7 @@ Separately, **scalar** IEEE-754 `f64`/`f32` arithmetic (+ − × ÷ √) is lowe
 ### Build determinism
 
 **Compiler determinism**:
-- Given identical source and compiler version, `mind compile` MUST emit identical IR text
+- Given identical source and compiler version, the compiler MUST emit identical IR text
 - MLIR lowering MUST produce deterministic output (instruction order, register allocation)
 - Binary builds MAY vary due to timestamps or debug info but MUST have identical runtime semantics
 
