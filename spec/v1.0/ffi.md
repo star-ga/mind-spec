@@ -389,7 +389,10 @@ impl Drop for Tensor {
 
 ### WASM target support
 
-MIND supports WebAssembly via `wasm32-unknown-unknown` target:
+> **Planned, not available.** The reference compiler `mindc` 0.10.8 writes no WebAssembly file: `mindc build` refuses the targets
+> `wasm` and `wasm32-unknown-unknown`. This section describes the intended design only. It gives no release date.
+
+The intended design builds a WebAssembly file with the `wasm32-unknown-unknown` target:
 
 ```bash
 mind build --target=wasm32-unknown-unknown --features=ffi model.mind -o model.wasm
@@ -400,7 +403,7 @@ mind build --target=wasm32-unknown-unknown --features=ffi model.mind -o model.wa
 - Smaller runtime footprint (~200 KB)
 - Suitable for browser-based inference
 
-### JavaScript API
+### JavaScript API (planned, not available)
 
 ```javascript
 import init, { Runtime } from './model.js';
