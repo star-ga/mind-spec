@@ -121,28 +121,31 @@ Core v1.0 benchmarks fall into three categories:
 
 ### Microbenchmark targets (f32, CPU)
 
-| Operation | Input Size | Target Throughput | Comparison |
-|-----------|------------|-------------------|------------|
-| Dense matmul | [1024, 1024] @ [1024, 1024] | >500 GFLOP/s | ~80% of MKL/OpenBLAS |
-| Batched matmul | [32, 512, 512] @ [32, 512, 512] | >300 GFLOP/s | ~70% of MKL |
-| Conv2d (NHWC) | [16, 224, 224, 3] * [64, 7, 7, 3] | >200 GFLOP/s | ~60% of oneDNN |
-| Elementwise add | [1M] + [1M] | >10 GB/s bandwidth | ~80% of memcpy |
-| Reduction sum | sum([1M], axis=0) | >5 GB/s | ~50% of bandwidth limit |
+These are design targets, not measurements.
+
+| Operation | Input Size | Target Throughput |
+|-----------|------------|-------------------|
+| Dense matmul | [1024, 1024] @ [1024, 1024] | >500 GFLOP/s |
+| Batched matmul | [32, 512, 512] @ [32, 512, 512] | >300 GFLOP/s |
+| Conv2d (NHWC) | [16, 224, 224, 3] * [64, 7, 7, 3] | >200 GFLOP/s |
+| Elementwise add | [1M] + [1M] | >10 GB/s bandwidth |
+| Reduction sum | sum([1M], axis=0) | >5 GB/s |
 
 ### Microbenchmark targets (f32, GPU A100)
 
-| Operation | Input Size | Target Throughput | Comparison |
-|-----------|------------|-------------------|------------|
-| Dense matmul | [4096, 4096] @ [4096, 4096] | >15 TFLOP/s | ~75% of cuBLAS |
-| Batched matmul | [128, 1024, 1024] @ [128, 1024, 1024] | >12 TFLOP/s | ~70% of cuBLAS |
-| Conv2d (NHWC) | [64, 224, 224, 3] * [64, 7, 7, 3] | >8 TFLOP/s | ~50% of cuDNN |
-| Elementwise add | [10M] + [10M] | >1 TB/s bandwidth | ~80% of peak bandwidth |
-| Reduction sum | sum([10M], axis=0) | >500 GB/s | ~40% of bandwidth |
+These are design targets, not measurements.
+
+| Operation | Input Size | Target Throughput |
+|-----------|------------|-------------------|
+| Dense matmul | [4096, 4096] @ [4096, 4096] | >15 TFLOP/s |
+| Batched matmul | [128, 1024, 1024] @ [128, 1024, 1024] | >12 TFLOP/s |
+| Conv2d (NHWC) | [64, 224, 224, 3] * [64, 7, 7, 3] | >8 TFLOP/s |
+| Elementwise add | [10M] + [10M] | >1 TB/s bandwidth |
+| Reduction sum | sum([10M], axis=0) | >500 GB/s |
 
 **Notes**:
 - Targets are for **unoptimized baseline** implementations
-- Optimized MLIR pipelines (fusion, tiling) SHOULD achieve 90-95% of framework performance
-- GPU targets assume Tensor Cores disabled (f32 mode); f16 with Tensor Cores approaches cuBLAS parity
+- GPU targets assume Tensor Cores disabled (f32 mode)
 
 ### Measured deterministic-BLAS results (informative)
 
