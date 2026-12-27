@@ -429,9 +429,9 @@ Optimizer state: 2× weights (Adam), 0× (SGD)
 - Adam state: 204 MB
 - **Total**: ~608 MB
 
-## Verified benchmark results
+## Benchmark results of February 2026
 
-This section contains empirically validated benchmark results for the reference MIND implementation across multiple machine configurations.
+This section holds the benchmark results of the reference MIND implementation from February 2026.
 
 > **Benchmark-snapshot version (important).** The figures, tables, and ratios in
 > this section were measured on the **v0.2.x reference-compiler benchmark run**
@@ -481,11 +481,13 @@ This section contains empirically validated benchmark results for the reference 
 | v0.2.0 | 1.77 µs | 2.84 µs | 347,000/sec | Hand-written recursive descent (15× faster) |
 | **v0.2.1** | **1.77 µs** | **2.96 µs** | **338,000/sec** | **Audit-hardened pipeline (C1-C7, -2.6%)** |
 
-**Result**: MIND frontend is **35,000-176,000× faster** than PyTorch 2.10 GPU torch.compile (full pipeline), **21,200-95,100× faster** than JAX 0.9 cold-start XLA compilation, and **135,000-458,000× faster** than Mojo 0.26.1 full compilation.
+**Result, February 2026, MIND v0.2.1**: the **front end** of MIND (parse, type check and IR, with no machine code) was **21,200-95,100× faster** than a **whole** cold-start XLA compilation of JAX 0.9, **35,000-176,000× faster** than the **whole** `torch.compile` pipeline of PyTorch 2.10 on a GPU, and **135,000-458,000× faster** than a **whole** compilation of Mojo 0.26.1 to a native binary. The two sides did not do the same work.
 
-**Compilation Speed vs PyTorch 2.10 GPU** (February 2026, verified):
+**Records**: the raw times of the JAX side are [public](https://github.com/star-ga/mind/blob/v0.10.8/benchmarks/jax_comparison/jax_coldstart_results.json). The raw times behind the PyTorch GPU table and the Mojo table are not public, so a reader cannot check these two. A new measurement in one scope, from the source to a running program, is planned.
 
-| Benchmark | MIND v0.2.1 | PyTorch 2.10 GPU | Ratio |
+**Front end of MIND v0.2.1 against the whole compile of PyTorch 2.10 on a GPU, February 2026** (raw times not public):
+
+| Benchmark | MIND v0.2.1, front end | PyTorch 2.10 GPU, whole pipeline | Ratio |
 |-----------|-------------|------------------|-------|
 | scalar_math | 1.77 µs | 99 ms | ~56,000× |
 | small_matmul | 2.95 µs | 162 ms | ~55,000× |
@@ -496,9 +498,9 @@ This section contains empirically validated benchmark results for the reference 
 
 *Environment: Ubuntu 24.04, Ampere-class GPU, CUDA 12.8, PyTorch 2.10.0+cu128, full cold-start (caches cleared)*
 
-**Compilation Speed vs Mojo 0.26.1** (February 2026, verified):
+**Front end of MIND v0.2.1 against the whole compile of Mojo 0.26.1, February 2026** (raw times not public):
 
-| Benchmark | MIND v0.2.1 | Mojo 0.26.1 | Ratio |
+| Benchmark | MIND v0.2.1, front end | Mojo 0.26.1, whole compile | Ratio |
 |-----------|-------------|-------------|-------|
 | scalar_math | 1.77 µs | 810 ms | ~458,000× |
 | matmul | 2.95 µs | 827 ms | ~280,000× |
@@ -506,9 +508,9 @@ This section contains empirically validated benchmark results for the reference 
 
 *Environment: Ubuntu 24.04, Mojo 0.26.1.0, pixi, `mojo build` (full LLVM compilation)*
 
-**Compilation Speed vs JAX 0.9** (February 2026, verified):
+**Front end of MIND v0.2.1 against a whole cold-start compile of JAX 0.9, February 2026**:
 
-| Benchmark | MIND v0.2.1 | JAX 0.9 Cold-Start | Ratio |
+| Benchmark | MIND v0.2.1, front end | JAX 0.9 cold start, whole compile | Ratio |
 |-----------|-------------|-------------------|-------|
 | scalar_math | 1.77 µs | 37.5 ms | ~21,200× |
 | small_matmul | 2.95 µs | 127.2 ms | ~43,100× |
@@ -561,7 +563,7 @@ This section contains empirically validated benchmark results for the reference 
 | small_mlp | 45.2 | 345.9 | 391.1 |
 | matmul_chain | 67.5 | 428.8 | 496.3 |
 
-**Amortized efficiency** (MIND: one-time compile cost; PyTorch: 1,000 runtime training iterations, forward + backward):
+**One compile of MIND v0.2.1 against 1,000 training steps of PyTorch, February 2026** (not the same work):
 
 | Program | MIND Total (compile, once) | PyTorch Total (1,000 iters) | Structural Ratio |
 |---------|----------------------------|-----------------------------|------------------|
@@ -576,7 +578,7 @@ This section contains empirically validated benchmark results for the reference 
 > pays its autodiff cost once at compile time. The crossover and the absolute
 > advantage both scale with iteration count.
 
-**Result**: by moving autodiff from runtime to compile time, MIND amortizes to a **~31,700–82,700× structural advantage** over 1,000 runtime-autodiff iterations (basis: v0.2.1 measurements; see the methodology caveat above).
+**Result, February 2026, MIND v0.2.1**: 1,000 training steps with the runtime autodiff of PyTorch took **~31,700–82,700×** the time of one MIND compile. MIND makes the gradient at compile time, one time. The time of 1,000 MIND training steps is not in this number. The backward times of PyTorch are [public](https://github.com/star-ga/mind/blob/v0.10.8/benchmarks/autograd_comparison/real_autograd_results.json); the raw forward times are not.
 
 ## Prior art comparison
 
@@ -594,7 +596,7 @@ This section contains empirically validated benchmark results for the reference 
 | Compilation Strategy | JIT tracing/scripting | AOT static compilation | MIND compiles before execution |
 | Autodiff Method | Runtime tape-based | Compile-time symbolic | MIND generates gradient IR at compile-time |
 | Type System | Dynamic typing | Static strong typing | MIND type-checks at compile-time |
-| Compilation Time | 99-878 ms (GPU cold-start) | 1.8-15.5 µs (frontend) | MIND frontend 35,000-176,000× faster |
+| Compilation Time | 99-878 ms (GPU cold-start) | 1.8-15.5 µs (frontend) | MIND v0.2.1 front end 35,000-176,000× faster than the whole pipeline, February 2026 |
 | Determinism | Not guaranteed | 100% bit-level | MIND guarantees reproducibility |
 
 ### JAX (Google)
@@ -602,7 +604,7 @@ This section contains empirically validated benchmark results for the reference 
 | Feature | JAX 0.9 | MIND v0.2.1 | Difference |
 |---------|---------|-------------|------------|
 | Compilation Backend | XLA (C++) | Custom Rust | Specialized for tensor DSL |
-| Compilation Speed | 37.5-360.5 ms (cold-start) | 1.8-15.5 µs (frontend) | MIND 21,200-95,100× faster |
+| Compilation Speed | 37.5-360.5 ms (cold-start) | 1.8-15.5 µs (frontend) | MIND v0.2.1 front end 21,200-95,100× faster than the whole compile, February 2026 |
 | Autodiff | jax.grad() transforms | Compile-time IR | Zero runtime cost |
 | Determinism | Mostly deterministic | Strict mode, checked by `mindc verify` | SHA-256 of the canonical IR |
 
@@ -612,14 +614,13 @@ This section contains empirically validated benchmark results for the reference 
 |---------|--------|------|------------|
 | Abstraction | GPU kernel language | High-level tensor language | MIND more accessible |
 | Autodiff | Manual gradient kernels | Automatic | MIND handles gradients |
-| Compilation | JIT (LLVM) | AOT (custom) | MIND faster compilation |
+| Compilation | JIT (LLVM) | AOT (custom) | MIND compiles before execution |
 
 ### Apache TVM
 
 | Feature | TVM | MIND v0.2.1 | Difference |
 |---------|-----|-------------|------------|
 | Focus | Deploy-time optimization | Compile-time correctness | Different priorities |
-| Compilation Speed | ~10-100 ms | 1.8-15.5 µs | MIND ~2,100-55,600× faster |
 | Autodiff | External (relay.gradient) | Built-in | Integrated solution |
 
 ### XLA (TensorFlow/JAX Backend)
@@ -627,7 +628,6 @@ This section contains empirically validated benchmark results for the reference 
 | Feature | XLA | MIND v0.2.1 | Difference |
 |---------|-----|-------------|------------|
 | Implementation | C++ (50k+ LOC) | Rust (compact) | Simpler architecture |
-| Compilation Speed | ~10-100 ms | 1.8-15.5 µs | MIND ~2,100-55,600× faster |
 | Determinism | Not guaranteed | 100% guaranteed | Production-ready |
 
 **Key differentiation**: No prior art achieves all three of:
