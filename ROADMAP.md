@@ -295,3 +295,11 @@ P1 review proposal · BACKLOG / NOT_RUN. Existing priorities and approval gates 
 Non-normative question for future RFC review, conditional on a demonstrated gap. Can existing contracts express the input size and encoding, cost unit, resource owner, initial knowledge, allowed preprocessing, error tolerance and worst-case or expected quantifier? Compare bounds only when these agree or a checked conversion is supplied.
 
 Review two exact fixed-length one-way decoding examples with four possible symbols. One bit cannot distinguish all four without side information. It suffices if the receiver already has the high bit. A conformance proposal must distinguish those contracts and reject equality as evidence of a strict contradiction. No syntax or normative change proposed.
+
+## Borrowed fields and layout equivalence (2026-12-27)
+
+Proposed research (P1). No measurements yet. Existing gates apply.
+
+Extend compact layout research through the RFC process. Specify presence, ownership, mutability and lifetime independently. An empty selection may yield no view. A present view borrows storage and cannot extend its lifetime. Preserve logical indexing, evaluation and destruction order, and fixed C layout.
+
+Pair an accepted bounded read with rejected uses after growth, owner release or suspension without a lifetime guarantee. Test disjoint writes and reject overlapping mutable access. Define what a MIC/MAP checker can establish from offsets, bounds and provenance. Keep Core v1 frozen. No new syntax is assumed.
