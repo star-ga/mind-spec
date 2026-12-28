@@ -44,7 +44,7 @@ mindc build examples/linear_algebra/fixed_point_dot.mind --backend mlir --out do
 ./dot; echo $?       # 0
 ```
 
-[Install mindc](https://mindlang.dev/docs/install) gives the compiler and the versions of the LLVM tools.
+[Install mindc](https://mindlang.dev/docs/installation) gives the compiler and the versions of the LLVM tools.
 
 ## Tensor examples
 
