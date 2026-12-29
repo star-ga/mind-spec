@@ -299,19 +299,21 @@ Review two exact fixed-length one-way decoding examples with four possible symbo
 
 ## Separate statement identity from proof replay outcomes (2026-12-29)
 
-P1 · NOT_RUN. Roadmap review only. Existing priorities, holds and approval requirements remain in force.
+Status: Proposed; implementation and validation pending.
 
-Non-normative review under existing certificate semantics. Determine whether a consumer can distinguish a source statement, its elaborated type, its allowed assumptions and the dependency closure actually checked. Specify which normalizations preserve identity before comparing results.
+Priority P1. Existing priorities, holds and approval requirements remain in force.
 
-Use a harmless binder rename, a changed domain and an extra premise. Distinguish unsupported comparisons, exhausted budgets and invalid derivations. An incomplete check must never yield acceptance. Route only demonstrated gaps to the existing RFC process.
+Owned work: Non-normative review under existing certificate semantics. Determine whether a consumer can distinguish a source statement, its elaborated type, its allowed assumptions and the dependency closure actually checked. Specify which normalizations preserve identity before comparing results.
+
+Acceptance: Use a harmless binder rename, a changed domain and an extra premise. Distinguish unsupported comparisons, exhausted budgets and invalid derivations. An incomplete check must never yield acceptance. Route only demonstrated gaps to the existing RFC process.
 
 
 ## Specify replay scope for stochastic training records (2026-12-29)
 
-P1 · NOT_RUN. Roadmap review only. Existing priorities, holds and approval requirements remain in force.
+Status: Proposed; implementation and validation pending. Based on recent research.
 
-Non-normative review. Assess whether existing contracts distinguish logical draw identity, policy version, sample group, mask, truncation, reduction order, verifier error and update boundary. Keep a wrong answer distinct from a missing verdict.
+Priority P1. Existing priorities, holds and approval requirements remain in force. This proposed extension requires independent evaluation.
 
-Check that reordering independent workers preserves logical draws under a keyed profile. Change one draw key or checkpoint and require a distinguishable record. Define separately the conditions for matching outcomes, numerical tolerance and byte-identical replay. Route demonstrated gaps through the existing RFC process.
+Owned work: Non-normative review. Assess whether existing contracts distinguish logical draw identity, policy version, sample group, mask, truncation, reduction order, verifier error and update boundary. Keep a wrong answer distinct from a missing verdict.
 
-Research reference: [Chen et al., AceReason-Nemotron, v3](https://arxiv.org/abs/2505.16400v3). This proposed extension requires independent evaluation.
+Acceptance: Check that reordering independent workers preserves logical draws under a keyed profile. Change one draw key or checkpoint and require a distinguishable record. Define separately the conditions for matching outcomes, numerical tolerance and byte-identical replay. Route demonstrated gaps through the existing RFC process.
