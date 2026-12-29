@@ -295,3 +295,12 @@ P1 review proposal · BACKLOG / NOT_RUN. Existing priorities and approval gates 
 Non-normative question for future RFC review, conditional on a demonstrated gap. Can existing contracts express the input size and encoding, cost unit, resource owner, initial knowledge, allowed preprocessing, error tolerance and worst-case or expected quantifier? Compare bounds only when these agree or a checked conversion is supplied.
 
 Review two exact fixed-length one-way decoding examples with four possible symbols. One bit cannot distinguish all four without side information. It suffices if the receiver already has the high bit. A conformance proposal must distinguish those contracts and reject equality as evidence of a strict contradiction. No syntax or normative change proposed.
+
+
+## Separate statement identity from proof replay outcomes (2026-12-29)
+
+P1 · NOT_RUN. Roadmap review only. Existing priorities, holds and approval requirements remain in force.
+
+Non-normative review under existing certificate semantics. Determine whether a consumer can distinguish a source statement, its elaborated type, its allowed assumptions and the dependency closure actually checked. Specify which normalizations preserve identity before comparing results.
+
+Use a harmless binder rename, a changed domain and an extra premise. Distinguish unsupported comparisons, exhausted budgets and invalid derivations. An incomplete check must never yield acceptance. Route only demonstrated gaps to the existing RFC process.
