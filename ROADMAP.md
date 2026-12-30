@@ -317,3 +317,13 @@ Priority P1. Existing priorities, holds and approval requirements remain in forc
 Owned work: Non-normative review. Assess whether existing contracts distinguish logical draw identity, policy version, sample group, mask, truncation, reduction order, verifier error and update boundary. Keep a wrong answer distinct from a missing verdict.
 
 Acceptance: Check that reordering independent workers preserves logical draws under a keyed profile. Change one draw key or checkpoint and require a distinguishable record. Define separately the conditions for matching outcomes, numerical tolerance and byte-identical replay. Route demonstrated gaps through the existing RFC process.
+
+## Define the scope of proof transformation records (2026-12-29)
+
+Status: Proposed; implementation and validation pending.
+
+Priority P1. Existing priorities, holds and approval requirements remain in force.
+
+Owned work: Extend the statement identity study with separate fields for the original target, source derivation, transformation, reconstructed derivation, checker and allowed assumptions. Distinguish byte compression, dependency pruning and a new proof of an equivalent statement.
+
+Acceptance: Specify examples where compression round-trips exactly, an altered premise breaks target identity and a new axiom exceeds policy. Require explicit equivalence evidence for changed formulations. A smaller encoding alone grants no proof status. Follow the existing RFC process for normative changes.
