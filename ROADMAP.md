@@ -327,3 +327,7 @@ Priority P1. Existing priorities, holds and approval requirements remain in forc
 Owned work: Extend the statement identity study with separate fields for the original target, source derivation, transformation, reconstructed derivation, checker and allowed assumptions. Distinguish byte compression, dependency pruning and a new proof of an equivalent statement.
 
 Acceptance: Specify examples where compression round-trips exactly, an altered premise breaks target identity and a new axiom exceeds policy. Require explicit equivalence evidence for changed formulations. A smaller encoding alone grants no proof status. Follow the existing RFC process for normative changes.
+
+## Specify partial replay coverage and resumption (2026-12-30)
+
+Status: Proposed. Implementation and validation pending.\n\nPriority P1. Existing priorities, holds and approval requirements remain in force.\n\nOwned work: Extend proof transformation records with a frozen target set, coverage and per-target outcomes. Define when interrupted records may be combined. Bind resumption to input identity, checker semantics and trust policy. Record operational changes separately.\n\nAcceptance: For two targets, specify partial completion, duplicate coverage, conflicting verdicts and retry under a higher memory limit. A duplicate cannot fill a missing target. Preserve disagreement for review and treat exhausted resources as inconclusive. Route normative proposals through the existing RFC process.
