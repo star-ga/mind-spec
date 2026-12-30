@@ -22,8 +22,9 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added: integer tests on other chips
 
 - [`conformance/chips`](../conformance/chips/README.md) holds two integer tests with their programs, a reference in
-  Python and a table of results: x86-64, an AMD and an Intel GPU (real), s390x, RISC-V 64 and POWER (emulated),
-  Tenstorrent Wormhole and Blackhole and a Verilog module (simulated). Each result has two runs and a red control.
+  Python and a table of results: x86-64, an AMD, an NVIDIA and an Intel GPU and five Qualcomm NPUs (real), s390x,
+  RISC-V 64 and POWER (emulated), Tenstorrent Wormhole and Blackhole and a Verilog module (simulated). Each result has
+  two runs and a red control.
 
 ### Changed: site
 
