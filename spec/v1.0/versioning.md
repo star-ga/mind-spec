@@ -246,9 +246,9 @@ lists the features compiled into the binary, and there is no line for the specif
 
 ```console
 $ mindc --version
-mind 0.10.9 (93747ed72e5b06c180e362e6ac932ea7de5fcca1)
+mind 0.10.9 (39b2c6b33fc84a9eef36438581b75d2df744bb09)
 config: profile=release features=autodiff,cross-module-imports,default,evidence-mldsa,evidence-slhdsa,fips204,mlir-build,mlir-lowering,mlir-subprocess,sha2,std-surface,which target=x86_64-unknown-linux-gnu
-digest: sha256:093fa23fe831f9c7d335227970de9931c8f1e879dcac45b2ece38e43e91887c7
+digest: sha256:a57e07ea7d04c120b3ea82f519223b64f22d49dc234e230726e10d502fd70fcf
 ```
 
 (A GPU-profile implementation would additionally list the GPU profile and its backend
