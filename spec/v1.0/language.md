@@ -273,10 +273,10 @@ adds no operator.
   parameters of one function (`fn k(x: f64, y: f64)`); the NaN program compares a local variable with the literal
   `0.0`. The backend's first admission check refuses `f32`, `f16` and `bf16` scalars (`a1b0b5f5`), so `f32`
   comparisons are not available there.
-- The reference `mindc test` evaluator has an open defect for `f64` comparisons used as `if` or
-  `while` conditions or as `match` guards: it treats only an integer 0 as false (compiler
-  independence audit, finding 15, `docs/independence-audit-plan-20260925.md` in `star-ga/mind`). Its
-  verdicts are therefore not evidence for this rule.
+- The reference `mindc test` evaluator had a defect for `f64` comparisons used as `if` or
+  `while` conditions or as `match` guards: it treated only an integer 0 as false (compiler
+  independence audit, finding 15, `docs/independence-audit-plan-20260925.md` in `star-ga/mind`). With
+  release 0.10.9 the comparisons of a NaN and of two ordered values in these three places give the values of this rule.
 
 ### Integer arithmetic
 

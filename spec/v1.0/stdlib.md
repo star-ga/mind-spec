@@ -950,6 +950,11 @@ correctly-rounded implementation is on the roadmap. **Scalar** IEEE-754 arithmet
 correctly-rounded and **bit-exact** (zero tolerance) on the strict no-FMA path —
 run-to-run bit-identical and verified byte-identical across x86_64 + ARM64 on real hardware (CPU measured). GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026).
 
+> **Reference compiler 0.10.9.** On x86-64 Linux, `sin`, `cos`, `exp`, `log` and `pow` of `std.detmath` give the `f64`
+> nearest to the true value, for every argument that has a result, as the
+> [change log](https://github.com/star-ga/mind/blob/v0.10.9/CHANGELOG.md#0109---2026-12-31) states. The other functions
+> and the other systems have the tolerances below.
+
 - **Scalar + − × ÷ √ (`f32`/`f64`)**: bit-exact (0 tolerance) on the strict path
 - **`sum`, `mean`, `prod`, `dot`, `matmul`, `conv2d` (`f32`/`f64`)**: bit-exact (0 tolerance), `matmul` and
   `conv2d` in the order that their entries in [Core IR](./ir.md#linear-and-tensor-algebra) give, the others in the

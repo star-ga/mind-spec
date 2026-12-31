@@ -96,7 +96,7 @@ substrates today (CPU measured: x86-64 and ARM64 give the same bytes in the cros
 | `pow(0.0, 0.0)` | `1.0` — IEEE `pow`: `pow(x, 0.0)` is `1.0` for **all** `x` (including `0` and `NaN`) | 📋 (transcendental) |
 | `powr(0.0, 0.0)` | `NaN` — IEEE `powr` (= exp(0·log 0)), the strict real-power form | 📋 (transcendental) |
 | 0⁰ as a limit form | indeterminate — symbolic/calculus context, not a number | 📋 |
-| Float comparisons (NaN operand, signed zero) | `<`, `<=`, `>`, `>=`, `==` are `false` and `!=` is `true`; `-0.0 == +0.0` is `true` | 📋 compiled MLIR path since `2597ee9c` (v0.10.3) (the v0.10.2 release lowered `!=` as ordered, so `NaN != NaN` was `false` there); native x86-64 `f64` since `ccbb00b8` (v0.10.3; the native backend refuses `f32`); the `mindc test` evaluator has an open `f64` comparison defect |
+| Float comparisons (NaN operand, signed zero) | `<`, `<=`, `>`, `>=`, `==` are `false` and `!=` is `true`; `-0.0 == +0.0` is `true` | 📋 compiled MLIR path since `2597ee9c` (v0.10.3) (the v0.10.2 release lowered `!=` as ordered, so `NaN != NaN` was `false` there); native x86-64 `f64` since `ccbb00b8` (v0.10.3; the native backend refuses `f32`); the `mindc test` evaluator gives these values in v0.10.9 |
 | `min` / `max` / `sort` with NaN | use a defined total order (NaN sorts last) so results are deterministic | 📋 |
 | Rounding | round-to-nearest-even (IEEE default), fixed | 🔄 |
 | Q16.16 fixed-point | fully deterministic; CPU measured: x86-64 and ARM64 give the same bytes in the cross-substrate gate; GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026) | ✅ |
@@ -186,7 +186,8 @@ What remains on the roadmap — deliberately **not** yet deterministic — is th
 frontier of §4/§5: broader `f32`/`f64` **vector reductions** (tensor `sum`,
 `f64` — still a documented relative tolerance, pending canonical reduction trees
 / superaccumulators), **correctly-rounded transcendentals** (`sin`/`exp`/…
-pending a vendored correctly-rounded libm rather than the host libm), and **GPU
+pending a vendored correctly-rounded libm rather than the host libm; since v0.10.9 `sin`, `cos`, `exp`, `log` and `pow`
+of `std.detmath` give the nearest `f64` on x86-64 Linux), and **GPU
 float** (pending fixed-tree / Ozaki-scheme reductions; Metal/WebGPU have no
 hardware `f64`).
 

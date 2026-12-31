@@ -26,6 +26,8 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Corrected.** Rows of the forms table said "not in the reference yet" for forms that release 0.10.8 has already: the
   number of an enum variant in a cast, written numbers of variants, and `==` on an `Option` and a `Result`. The
   reference takes one, two and three type parameters of a function, and a false `assert` prints its message.
+- **Functions of `std.detmath`.** [Numeric precision](../spec/v1.0/stdlib.md#numeric-precision) and
+  [Determinism](../determinism.md) name the five functions that give the nearest `f64` on x86-64 Linux since 0.10.9.
 - **Dependencies.** [Package management](../spec/v1.0/package.md) names the field `requested` of `Mind.lock`.
 
 ### Clarified: future extensions
