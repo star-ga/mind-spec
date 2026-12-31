@@ -283,7 +283,7 @@ a cycle-count optimization.
 
 ### Profiling and analysis
 
-> **Planned, not available.** `mindc` 0.10.8 has none of the options `--profile-passes`, `--mlir-print-ir-after-all` and
+> **Planned, not available.** `mindc` 0.10.9 has none of the options `--profile-passes`, `--mlir-print-ir-after-all` and
 > `--llvm-remarks`, and the release holds no program `mind`. This section describes the intended design only. It gives no release date.
 
 **Compiler flags**:
@@ -315,7 +315,7 @@ valgrind --tool=massif mind run input.mind
 
 ### Standard benchmark suite
 
-> **Planned, not available.** The repository of the reference compiler 0.10.8 has none of the folders `benchmarks/ops/`,
+> **Planned, not available.** The repository of the reference compiler 0.10.9 has none of the folders `benchmarks/ops/`,
 > `benchmarks/kernels/`, `benchmarks/models/` and `benchmarks/training/`. It has other benchmarks today: the programs in `benches/`, for
 > example `cargo bench --no-default-features --bench compiler`, and comparison scripts in `benchmarks/`. This section and the next
 > two describe the intended design only. They give no release date.
@@ -437,9 +437,9 @@ This section holds the benchmark results of the reference MIND implementation fr
 > this section were measured on the **v0.2.x reference-compiler benchmark run**
 > (February 2026) — that is the version actually exercised by these measurements,
 > and the `v0.2.0` / `v0.2.1` labels below denote that historical snapshot, not
-> the current toolchain. The **tracked reference compiler is `v0.10.8`** (see
+> the current toolchain. The **tracked reference compiler is `v0.10.9`** (see
 > [`STATUS.md`](../../STATUS.md)). These numbers have not been re-measured against
-> `v0.10.8`; they are retained as the last published benchmark snapshot. Treat all
+> `v0.10.9`; they are retained as the last published benchmark snapshot. Treat all
 > absolute timings and multipliers as historical and version-pinned to v0.2.x.
 
 ### Reference Platform (February 2026)
@@ -483,7 +483,7 @@ This section holds the benchmark results of the reference MIND implementation fr
 
 **Result, February 2026, MIND v0.2.1**: the **front end** of MIND (parse, type check and IR, with no machine code) was **21,200-95,100× faster** than a **whole** cold-start XLA compilation of JAX 0.9, **35,000-176,000× faster** than the **whole** `torch.compile` pipeline of PyTorch 2.10 on a GPU, and **135,000-458,000× faster** than a **whole** compilation of Mojo 0.26.1 to a native binary. The two sides did not do the same work.
 
-**Records**: the raw times of the JAX side are [public](https://github.com/star-ga/mind/blob/v0.10.8/benchmarks/jax_comparison/jax_coldstart_results.json). The raw times behind the PyTorch GPU table and the Mojo table are not public, so a reader cannot check these two. A new measurement in one scope, from the source to a running program, is planned.
+**Records**: the raw times of the JAX side are [public](https://github.com/star-ga/mind/blob/v0.10.9/benchmarks/jax_comparison/jax_coldstart_results.json). The raw times behind the PyTorch GPU table and the Mojo table are not public, so a reader cannot check these two. A new measurement in one scope, from the source to a running program, is planned.
 
 **Front end of MIND v0.2.1 against the whole compile of PyTorch 2.10 on a GPU, February 2026** (raw times not public):
 
@@ -578,7 +578,7 @@ This section holds the benchmark results of the reference MIND implementation fr
 > pays its autodiff cost once at compile time. The crossover and the absolute
 > advantage both scale with iteration count.
 
-**Result, February 2026, MIND v0.2.1**: 1,000 training steps with the runtime autodiff of PyTorch took **~31,700–82,700×** the time of one MIND compile. MIND makes the gradient at compile time, one time. The time of 1,000 MIND training steps is not in this number. The backward times of PyTorch are [public](https://github.com/star-ga/mind/blob/v0.10.8/benchmarks/autograd_comparison/real_autograd_results.json); the raw forward times are not.
+**Result, February 2026, MIND v0.2.1**: 1,000 training steps with the runtime autodiff of PyTorch took **~31,700–82,700×** the time of one MIND compile. MIND makes the gradient at compile time, one time. The time of 1,000 MIND training steps is not in this number. The backward times of PyTorch are [public](https://github.com/star-ga/mind/blob/v0.10.9/benchmarks/autograd_comparison/real_autograd_results.json); the raw forward times are not.
 
 ## Prior art comparison
 

@@ -76,7 +76,7 @@ The element `i` of an array starts at `i` times the size of `T` from the start o
 
 MIND implementations MUST provide a mechanism to generate C headers (feature-gated behind `ffi-c`).
 
-> **Not available in the reference compiler.** `mindc` 0.10.8 has no option `--emit-ffi-c` and writes no C header. A C program declares
+> **Not available in the reference compiler.** `mindc` 0.10.9 has no option `--emit-ffi-c` and writes no C header. A C program declares
 > each exported function itself. The command below shows the intended form. It gives no release date.
 
 ```bash
@@ -392,7 +392,7 @@ impl Drop for Tensor {
 
 ### WASM target support
 
-> **Planned, not available.** The reference compiler `mindc` 0.10.8 writes no WebAssembly file: `mindc build` refuses the targets
+> **Planned, not available.** The reference compiler `mindc` 0.10.9 writes no WebAssembly file: `mindc build` refuses the targets
 > `wasm` and `wasm32-unknown-unknown`. This section describes the intended design only. It gives no release date.
 
 The intended design builds a WebAssembly file with the `wasm32-unknown-unknown` target:

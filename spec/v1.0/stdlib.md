@@ -558,8 +558,8 @@ Implementations MUST expose them with the signatures below. All addresses are
 opaque `i64` handles — there is no built-in pointer type, and MIND code MUST NOT
 make assumptions about address representation beyond opacity:
 
-The reference implementation (mindc v0.10.0, `runtime-support/mind_intrinsics.c`)
-exposes these seven core primitives with the **exact** signatures below.
+The reference implementation (mindc v0.10.9, `runtime-support/mind_intrinsics.c` and
+`runtime-support/mind_alloc_guard.h`) exposes these seven core primitives with the **exact** signatures below.
 Address arithmetic is performed by the **caller** in MIND source (e.g.
 `__mind_load_i64(addr + i * 8)`) — load/store take a single absolute address,
 not an `(addr, offset)` pair:
@@ -581,7 +581,7 @@ not an `(addr, offset)` pair:
 > `__mind_load_i16` / `__mind_store_i16` / `__mind_load_i32` / `__mind_store_i32`
 > — each with the same single-absolute-address shape as the `i64` pair. These
 > are additive to the seven-primitive minimum; a conforming implementation MAY
-> expose a narrower set, but the pure-MIND `std` modules as shipped in v0.10.0
+> expose a narrower set, but the pure-MIND `std` modules as shipped in v0.10.9
 > use `__mind_load_i8` (e.g. `std/map.mind`'s string-key byte comparison).
 
 ### Address validity and raw memory functions
@@ -607,7 +607,7 @@ so this resolution is the default behaviour of a shipped `mindc`; building with
   struct ABI).
 
   > **Planned (not yet shipped).** A tail-removing `vec_pop` is on the roadmap
-  > but is **not** present in the reference implementation as of v0.10.0.
+  > but is **not** present in the reference implementation as of v0.10.9.
 
 - **`std.string`** — UTF-8 `String` shaped as `Vec<u8>`. The type is named `String`; like every entity of the standard
   library it is available without an import, and a string literal has this type
@@ -627,7 +627,7 @@ so this resolution is the default behaviour of a shipped `mindc`; building with
 
   > **Planned (not yet shipped).** A by-index `string_set` and an explicit
   > `string_free` are on the roadmap but are **not** present in the reference
-  > implementation as of v0.10.0.
+  > implementation as of v0.10.9.
 
 - **`std.map`** — Insertion-ordered map on parallel `i64`/`i64` arrays.
   The map type is `Map<i64, i64>`, a four-field heap record: `keys_addr`, `vals_addr`,
@@ -642,7 +642,7 @@ so this resolution is the default behaviour of a shipped `mindc`; building with
 
   > **Planned (not yet shipped).** Key removal and an explicit free function —
   > e.g. `map_remove`, `map_free` — are on the RFC 0005 roadmap but are **not**
-  > present in the reference implementation as of v0.10.0. The bucket-hash index (today the
+  > present in the reference implementation as of v0.10.9. The bucket-hash index (today the
   > lookup is a deterministic linear scan over insertion order) lands once
   > `loop` codegen matures. A conforming implementation MAY ship these, but
   > MUST NOT present them as part of the current shipped surface.

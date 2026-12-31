@@ -58,7 +58,7 @@ names `array<T>`, `string` and `str` where the program declares no such type, MU
 `Map<K, V>`, `String`). Until the reference implementation follows, it reads `array<T>` as `Vec<T>`. In Core v1 the type
 arguments belong to the predeclared generic types `Option<T>`, `Result<T, E>`, `Vec<T>`, `Map<K, V>` and `Tensor<D, S>`.
 
-> **Reference compiler 0.10.8.** The reference reads `string` as the name of the type of texts, as in
+> **Reference compiler 0.10.9.** The reference reads `string` as the name of the type of texts, as in
 > `let v: string = "abc";`, and refuses a struct or an enum of the program with that name.
 
 **Type aliases.** `type A = B;` makes `A` another name of the type `B`: the two names are one type at every place
@@ -377,11 +377,12 @@ with no expected type is an `i64` with the value 512, and in `let m: u8 = 1 << c
    [cast table](./language.md#casts) gives the value: `4294967297 as i32` is 1, `2.9 as i64` is 2, and
    `1.0e30 as i32` is 2147483647. Rules 3 and 4 apply to that default type, not to the target type of the cast.
 
-> **Reference compiler 0.10.8.** The reference does not yet refuse a literal outside the range of a written integer
-> type: the place keeps the low bits of the width (`300` in a `u8` is 44, `-1` is 255), and a number above the largest
-> of the type has a warning. A constant is judged by its value: `const BIG: i64 = 300;` in a `u8` is `E2001`. A
-> decimal literal above the largest `i64` is refused with `E2408` where the program computes with it and no type is
-> written for it.
+> **Reference compiler 0.10.9.** The reference does not yet refuse a literal outside the range of a written integer
+> type, or a calculation of literals whose value is outside it: the place keeps the low bits of the width (`300` and
+> `200 + 100` in a `u8` are 44, `-1` is 255), with a warning, and release 0.11 refuses it. A constant with a written type
+> is judged by its value: `const BIG: i64 = 300;` in a `u8` is `E2001`; without a written type, `const BIG = 300;`, the
+> place keeps the low bits, with a warning, until release 0.11. A decimal literal above the largest `i64` is refused
+> with `E2408` where the program computes with it and no type is written for it.
 
 ### Implicit change of a number type
 
@@ -425,7 +426,7 @@ give, or among the elements of an array literal, also at one place inside them, 
 `let y = if c { a } else { b };`, `if c { Some(a) } else { Some(b) }`, `[a, b]` and `[[a], [b]]`. In
 `if c { a } else { 1 }` the 1 is an `i32` ([Type of a literal](#type-of-a-literal)).
 
-> **Reference compiler 0.10.8.** The reference refuses with `E2001` an integer that goes into a place with a written
+> **Reference compiler 0.10.9.** The reference refuses with `E2001` an integer that goes into a place with a written
 > type when the type of the place does not hold each value of the type of the integer and has another width. It does
 > not yet refuse these; each one is a warning, and release 0.11 refuses the first two:
 >
@@ -435,7 +436,8 @@ give, or among the elements of an array literal, also at one place inside them, 
 > - a length into a smaller place (`narrowing`).
 >
 > A length (`v.len()`, `vec_len(v)`) goes into a `u64` or `usize` place without a cast. A list, a map or a set at a
-> place that takes an `i64` is read as the address of its memory, with no message.
+> place that takes an `i64` is read as the address of its memory, with the warning `value_change`, and release 0.11
+> refuses it; where a `print` writes that number, it is refused with `E2001`.
 
 ### Struct literal bindings
 
@@ -613,8 +615,8 @@ yet shipped conformance artifacts.
 
 > **Implementation status (v0.10.x, honest boundary).** The rules in this section specify the
 > *full* v1.0 type system; they are **only partly implemented** in the reference implementation's
-> executable subset. Shipped today: generics limited to a **single type parameter over scalar
-> types** (a bounded slice — no multi-parameter generics, no generic containers, no trait
+> executable subset. Shipped today: generics limited to **functions with type parameters over scalar
+> types** (a bounded slice — release 0.10.9 takes one, two and three type parameters; no generic containers, no trait
 > bounds). The checker reads `trait` declarations and `impl Trait for Type` blocks, the MLIR path lowers
 > a call of their methods to a direct call, and the native backend refuses them. **Not shipped:**
 > closures beyond [one form](./language.md#bindings-and-assignment) and first-class function values. See

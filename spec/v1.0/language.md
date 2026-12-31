@@ -242,10 +242,12 @@ literal makes one negative value, so `let a: u8 = -1;` is `E2408`. `~e` is the b
 and has its type; `!` takes a `bool` only. The unary operators are `-`, `!` and `~`: there is no unary `+`, and Core
 v1 has no references, so `+x` and `&x` have no derivation and MUST be refused with `E1101`.
 
-> **Reference compiler 0.10.8.** The reference differs from the table above in these places: two fixed arrays of numbers (`[T; N]`)
-> keep their arithmetic and bit operators, element by element; two written units, `() == ()`, are equal in a build
-> (`mindc test` stops at a written `()` in a comparison with a message); and an operator on two values of the type
-> `bytes` calculates with their addresses, without a message.
+> **Reference compiler 0.10.9.** The reference differs from the table above in these places: two fixed arrays of numbers (`[T; N]`)
+> keep their arithmetic and bit operators, element by element, and `==` and `!=` on them are refused with `E2005`; two
+> written units, `() == ()`, are equal in a build (`mindc test` stops at a written `()` in a comparison with a message).
+> These build with the warning `value_change`, and release 0.11 refuses them: a `bool` or a value of an `enum` with no
+> payload as a number in an operator, an integer as a condition or as an operand of `&&`, `||` or `!`, and `-x` on a
+> value of an unsigned type.
 
 ### Floating-point comparisons
 
@@ -308,17 +310,21 @@ of its type does not wrap: `let x: u8 = 200 + 100;` is refused at check time
 An operator on tensors of an integer dtype gives these values for each element, and the integer reductions wrap at the
 width of the dtype ([Reductions](./ir.md#reductions)).
 
-> **Reference compiler 0.10.8.** An integer of 8, 16 or 32 bits has the width of its type in a calculation, also
+> **Reference compiler 0.10.9.** An integer of 8, 16 or 32 bits has the width of its type in a calculation, also
 > behind a `let`, a field, an element, a payload or a call result, and `mindc check` names each such calculation that
 > goes into 64 bits with the warning `value_change`. The reference does not yet follow this section in these places:
 >
 > - Two integer types in one operator are not refused, and the wider operand keeps its value: an `i64` field of 1000
 >   plus a `u8` of 1 is 1001.
-> - A number that `vec_get` or `map_get` gives calculates in 64 bits, whatever the collection holds.
-> - A closure that captures a name without a written type calculates in 64 bits where the value of the name comes from
->   a method or a tuple.
+> - `&`, `|` and `^` of two integers of 8 or 16 bits give a value with no width: with a `u8` of 250 and a `u8` of 201,
+>   `(a & b) + 127` is 327, not 71. The warning `value_change` says that release 0.11 gives the result the type of the
+>   operands.
+> - A number that `vec_get` or `map_get` gives calculates in 64 bits, whatever the collection holds. The warning
+>   `value_change` says that release 0.11 gives it the type of the element or of the value.
 >
-> The native back end refuses `i32` and `u32` by name in a `let`, a constant, a parameter, a result and a field.
+> The native back end takes an `i32` parameter, and a cast to `i32` or `u32` with the name that holds its value. It
+> refuses by name `i32` and `u32` in a constant, a result, a field, a calculation and a `let` with a written number, and
+> a `u32` parameter.
 
 ### Integer division and remainder
 
@@ -724,10 +730,11 @@ is expected. A block that ends in a tail expression of another type, an `if` wit
 fault at that expression. When that expression is an `if` with `else`, a `match` or a block, the fault stands in each
 branch, arm or inner block that ends with a value of another type, by the same rule.
 
-> **Reference compiler 0.10.8.** A function with a result type that can come to its end without a value is built, with
-> the warning `no_value` at its closing brace, and such an end gives 0. A call whose value is read is refused with
-> `E2001` where no way of the function gives a value. A `return;` without a value in a function that names a result
-> gives 0, or an empty value, with no message.
+> **Reference compiler 0.10.9.** A function with a result type that can come to its end without a value is built, with
+> the warning `no_value` at its closing brace, and such an end gives 0, or an empty value. A `return;` without a value in
+> a function that names a result has the same warning and gives the same value. Where the result type has no empty value,
+> such as a `Result`, the program stops at such an end with the exit status 77. Release 0.11 refuses these functions. A
+> call whose value is read is refused with `E2001` where no way of the function gives a value.
 
 ## Loops
 
@@ -754,7 +761,7 @@ names the slice form `a[1:3]`. Without `..` or `..=`, the expression after `in` 
 there that is no fixed array, no container and no slice, such as a number, a struct, a tuple or an `Option`, MUST be
 refused at check time with `E2001`: `for x in 5 { }`.
 
-> **Reference compiler 0.10.8.** The reference does not yet give `p` the type of the bounds: the counter of
+> **Reference compiler 0.10.9.** The reference does not yet give `p` the type of the bounds: the counter of
 > `for i in 0..n` is an `i64`, also with an `i32` or a `u8` bound, so `i * i` is not cut. A range that starts at a
 > `u64` value has a `u64` counter.
 
@@ -921,7 +928,7 @@ followed by `{` starts the block, and a record literal there is written in paren
 valid, and `if P { x: 1 }.x == 1 { }` has no derivation and MUST be refused with `E1101`, with the form in parentheses
 in the message. So `if b { }` reads the same as every other head.
 
-> **Reference compiler 0.10.8.** A record literal that leaves out a field or names one twice is refused with `E2001`.
+> **Reference compiler 0.10.9.** A record literal that leaves out a field or names one twice is refused with `E2001`.
 > The reference also refuses a name that is not a field of the struct with `E2001`, not with `E2002`.
 
 ## Patterns and match
@@ -999,7 +1006,7 @@ by a fixed order: the variants in declaration order, `false` before `true`, and 
 the arms before a dead arm, because its guard can be false: `match x { n if n >= 0 => 1, n if n < 0 => 2, }` is
 refused with `E2311`, and `5 if c => 1, 5 => 2, _ => 3,` has no dead arm.
 
-> **Reference compiler 0.10.8.** In a `match` arm, the reference does not yet ask a struct pattern for every field: a
+> **Reference compiler 0.10.9.** In a `match` arm, the reference does not yet ask a struct pattern for every field: a
 > field that the pattern does not name is not read (`..` may say so). It refuses an unknown field and a field that is
 > named twice with `match::struct_pattern` at the arm.
 
@@ -1032,7 +1039,7 @@ place where a space counts between two tokens. In release 0.10 `assert !(c);`, w
 `c` is false. Planned for release 0.11: `assert` followed by `!` is refused in the same way with a space too.
 `assert (!(c));` is valid in both.
 
-> **Reference compiler 0.10.8.** It refuses `assert!(c)` and `assert! (c)` with `E1105`. It does not yet refuse
+> **Reference compiler 0.10.9.** It refuses `assert!(c)` and `assert! (c)` with `E1105`. It does not yet refuse
 > `assert!c`, without brackets.
 
 A source formatter MAY read a source in which one of these separators is missing and write it with the
@@ -1226,8 +1233,8 @@ documentation MUST NOT present these as complete:
 - **Enums + `match`**: the core works end-to-end (unit variants, payload variants including `f64`
   and multi-field payloads, discriminant/`Option`/payload matching). Exhaustiveness checking and
   nested patterns beyond the shipped forms are still maturing.
-- **Generics**: a **bounded slice only** — a single type parameter over scalar types. There is no
-  general parametric-polymorphism surface (no multi-parameter generics, no user-defined generic
+- **Generics**: a **bounded slice only** — functions with type parameters over scalar types; release 0.10.9 takes one,
+  two and three of them. There is no general parametric-polymorphism surface (no user-defined generic
   containers such as a user-defined `Table<K, V>`); trait bounds in a type-parameter list are specified in
   [Types](./types.md) but not implemented.
 - **Closures / first-class functions**: **one form only**, the [closure binding](#bindings-and-assignment).
@@ -1248,7 +1255,7 @@ documentation MUST NOT present these as complete:
   [Standard Library](./stdlib.md#four-pure-mind-modules) for the precise shipped surface, which is smaller than a
   full container library.
 - **Range `for` loops**: the grammar derives `for v in s..e { ... }` and `for v in s..=e { ... }`
-  ([Loops](#loops)). Release 0.10.8 accepts `for i in 0..=3`: the MLIR image runs
+  ([Loops](#loops)). Release 0.10.9 accepts `for i in 0..=3`: the MLIR image runs
   the four turns, and the native build refuses it with `native.inclusive_range` (probe `c_for_range_incl`). The
   reference interpreter evaluates `e` once and binds `v`
   fresh on each iteration. Since v0.10.3, compiled output follows it when the body re-declares
@@ -1261,9 +1268,9 @@ documentation MUST NOT present these as complete:
 - **Assertions**: the forms of the language are in [Statement separators](#statement-separators). The reference also
   accepts `assert cond` with no `;`. That form and the parenthesised `assert(cond, "message")` each assert `cond`
   (parenthesised form: `487dd5c7`, v0.10.3);
-  the message is kept as written between the quotes. A false condition aborts an executable built
-  with the MLIR backend (`--backend mlir`; SIGABRT; the message text is not printed) and fails the test under
-  `mindc test`; the native backend is not covered here. Any other parenthesised tuple condition,
+  the message is kept as written between the quotes. With release 0.10.9 a false condition ends an executable of both
+  backends with the message on the standard error stream and the exit status 77, and it fails the test under
+  `mindc test`. Any other parenthesised tuple condition,
   such as `assert(cond, 9)` or a three-element tuple, is a parse error; the reference reports it
   with code `E1001`, which it uses for every parse error that has no dedicated code (there is no
   dedicated code for this case). The messages are

@@ -24,7 +24,7 @@ This page is informative. The normative tensor functions and their signatures ar
 ## Status
 
 **Shipped in v0.10.0:**
-- Dense tensor literals and elementwise operations on them inside a function (`a + b`, `a * b`). With release 0.10.8 a
+- Dense tensor literals and elementwise operations on them inside a function (`a + b`, `a * b`). With release 0.10.9 a
   function with a tensor in its result type passes the type check, and a build refuses it by name.
 - Determinism tier: int/Q16 are byte-identical across the proven CPU substrates
   (x86 == ARM); scalar `f32`/`f64` elementwise ops run on the strict no-FMA path
@@ -35,7 +35,7 @@ This page is informative. The normative tensor functions and their signatures ar
 its [order of a sum](../spec/v1.0/ir.md#order-of-a-sum) or the order that its entry gives. The change log of release
 0.10.8 records that every float sum of the compiler adds in one order on every target.
 
-**Release 0.10.8:** `mindc check` accepts calls of `ones`, `matmul`, `relu`, `sigmoid`, `exp`, `sum`, `mean` and
+**Release 0.10.9:** `mindc check` accepts calls of `ones`, `matmul`, `relu`, `sigmoid`, `exp`, `sum`, `mean` and
 `reshape`.
 
 **Planned in the reference compiler:** the other functions of the specification, among them `zeros`, `softmax`,

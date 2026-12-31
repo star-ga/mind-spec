@@ -117,7 +117,7 @@ that ships with the public compiler. The rules cover only the stable, publicly i
 
 ## Native backend refusals (informative)
 
-This section records the reference implementation `mindc` v0.10.8. It is informative: it is not part of
+This section records the reference implementation `mindc` v0.10.9. It is informative: it is not part of
 Core v1, and another implementation MAY use other keys.
 
 ### Compiler mark
@@ -125,7 +125,7 @@ Core v1, and another implementation MAY use other keys.
 The host runs a native compiler only when that compiler carries the lane mark
 `nblane02`. A compiler with another mark, or with none (for example `nblane01`), is refused with one
 message that names `nblane02` (`native.compiler_mark`). No image is written. The host does not judge the
-program of such a compiler with a historical profile. The compiler that is embedded in `mindc` v0.10.8
+program of such a compiler with a historical profile. The compiler that is embedded in `mindc` v0.10.9
 carries `nblane02`.
 
 ### Refusal line
@@ -171,15 +171,18 @@ The extern table of the native compiler has the rows 89 to 98: `readlink`, `bind
 
 The host does not refuse a `__mind_free` in a loop: the rule `lane.alloc.free_in_loop`
 is removed. A bare `break` or `continue` in a seed body that a loop calls is refused with
-`lane.source.loop_exit_scope`.
+`lane.source.loop_exit_scope`. Since v0.10.9 a `break` or a `continue` outside the body of a loop in a function of the
+program is refused before that with [`E2401`](./errors.md#e2401-loop-exit-outside-a-loop), also where a loop calls the
+function.
 
 ### Strings
 
 The host types `String`, a string literal and a field read as the i64 word. The keys
 `lane.source.string` and (for a field read) `lane.source.struct` are no longer raised by the host. A
-field write and every other type name (`u8`, `i16`, `usize` and the rest) are still refused. A `let` of any
+write to a field of a `String` and every other type name (`u8`, `i16`, `usize` and the rest) are still refused; `i32`
+and `u32` have a part of the lane ([Integer arithmetic](./language.md#integer-arithmetic)). A `let` of any
 type, or a loop binder, with the name of a `String` parameter makes that name a non-`String` in its scope: a
-field read of it is refused with `lane.source.struct`. The `.addr` and `.len` of a `String` parameter are
+field read of it is refused. The `.addr` and `.len` of a `String` parameter are
 accepted in a pointer cast (`p.addr as *const u8`); `.cap`, another receiver and a shadowing `let` are not. A string
 literal with a raw line feed or an escape that the lexer does not know is refused with
 `lane.string.raw_newline` or `lane.string.escape` at its own position. The string family is judged
@@ -195,10 +198,20 @@ bytes) and the 24 handle bytes of every literal site. The compiler refuses a pro
 ### Type declarations
 
 Since v0.10.8, a plain `struct` and an `enum` that is not `pub` are admitted as declarations when
-each field or payload type is a type of the lane. Their values are refused: a struct literal with
-`lane.source.struct`, a variant with `lane.source.unbound` or `lane.call.unknown`, a type position with
-`lane.type.named`, and a `match` with `lane.source.match`. A `type` alias and a `pub enum` are refused with
+each field or payload type is a type of the lane.
+
+Since v0.10.9, the values of a `struct` are admitted, also of a `pub struct`: a struct literal, a read and a write of a
+field, a struct as a field of another one, as a parameter, as a result and as an element of an `array`. A struct pattern
+is refused with `lane.source.block`. The values of an `enum` are refused: a variant with `lane.source.unbound` or
+`lane.call.unknown`, and a type position with `lane.type.named`. A `type` alias and a `pub enum` are refused with
 `lane.source.top_level`. A function with the result `unit` is admitted, except `main`.
+
+Since v0.10.9, an `Option` and a `Result` with an `i64` or a `String` in each part are admitted, with a `match` on their
+variants and with the postfix `?`; `==` on them is refused with `lane.binop.non_scalar`. A `match` on an `i64` is
+admitted with numbers from 0 up and `_` as patterns. A name, a guard, a negative number, a `bool` or a text as a pattern
+is refused with `lane.source.match`. An `array<i64>` is admitted, also as a parameter and as a result, and an index
+outside it makes the [defined stop](./memory.md#the-defined-stop); the spelling `Vec<i64>` is refused with
+`lane.type.array`. An `assert` is admitted, with and without a message.
 
 ### Memory profiles
 
@@ -208,8 +221,9 @@ unmapped guard and a 384 MiB stack, and its images load under `RLIMIT_AS` = 2 Gi
 memory on demand when its arena is full. An allocation that it cannot satisfy ends with
 `error: native arena exhausted` and exit status 70. Since v0.10.4 a
 default-profile image whose source frees at a loop position takes a free-list runtime on the 1 GiB arena
-(freed blocks are reused, a full arena ends the same way); every other `default`-profile image keeps the bump allocator and its
-bytes, and a full arena stops it with a trap (SIGILL, which a shell shows as exit status 132).
+(freed blocks are reused, a full arena ends the same way); every other `default`-profile image keeps the bump
+allocator. Since v0.10.9 a full arena ends such an image too with `error: native arena exhausted` and exit status 70;
+before, it stopped with a trap (SIGILL, which a shell shows as exit status 132).
 The line `// mind: native_alloc = bump` in the leading comment block keeps the bump allocator.
 
 ### Group intrinsic rows

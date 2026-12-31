@@ -61,7 +61,7 @@ order. A diagnostic of `E3015` whose operator or function has no dotted form tha
 entry](#e3015-plain-operator-on-two-shapes)). A conformance row whose class is EXACT or TYPED (the class of its code,
 or for `E1105` the class of its table row), or whose code is `E1101`, `E2001`, `E2007` or `E3013`, and whose
 diagnostic carries an edit has the text after the fix (`fix`), and the gate applies the edit and checks the result
-against it. The check command with the fix mode is the entry for tools and agents: release 0.10.8 has it as
+against it. The check command with the fix mode is the entry for tools and agents: release 0.10.9 has it as
 `mindc check --fix`, and on a `let` with no `;` it inserts the `;` (probe `e4_b_fix_semi`).
 
 | Code | Name | Status | Fix class |
@@ -319,7 +319,7 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 - **Trigger**: a form of the fixed table below whose status starts with "Core v1 refuses", at the start of the form. The
   table is part of this specification, so every implementation gives the same message. It is the table of habit
   forms (DN-64): forms that writers produce, each with its MIND form, its status, its fix class
-  ([Code table](#code-table)) and the measured verdict of release 0.10.8 (`mindc check --no-fmt --no-lint`, then the
+  ([Code table](#code-table)) and the measured verdict of release 0.10.9 (`mindc check --no-fmt --no-lint`, then the
   native build when the check passes; each verdict names its probe). A row with another status names the code or the
   chapter that decides it.
 - **Required context**: the form, the MIND form of the table, the location
@@ -327,7 +327,7 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 - No word of the table is at the Damerau-Levenshtein distance 1 from a keyword, so no source gets both `E1104` and
   `E1105`: `fun` gets `E1104`, which names `fn`.
 
-| Form | MIND form | Status | Fix class | Release 0.10.8 (measured) |
+| Form | MIND form | Status | Fix class | Release 0.10.9 (measured) |
 |------|-----------|--------|-----------|---------------------------|
 | `elif`, `elsif`, `elseif` | `else if` | Core v1 refuses | EXACT | refused with `E1103`, "two statements stand on one line and the second does nothing" (`e4_x_elif`, `e4_x_elsif`, `e4_x_elseif`) |
 | `def`, `func`, `function` where an item can start | `fn` | Core v1 refuses | EXACT | refused with `E1001`, "unexpected `>`, expected an expression" (`e4_x_def`, `e4_x_func`, `e4_x_function`) |
@@ -351,7 +351,7 @@ E11xx code fits the fault; `E1103` only when no other E11xx code but `E1101` fit
 | A reference type `&T` or `&mut T` where `T` is not a slice type: `fn f(x: &i64)` | the type `T`: Core v1 has no reference types; a struct or a container is passed as its record ([Record identity](./types.md#record-identity-and-fixed-array-values)), and every other value as a copy; the slice types `&[T]` and `&mut [T]` are an extension ([Slice call implementation boundary](./types.md#slice-call-implementation-boundary)) | Core v1 refuses | NONE | accepted; the native build refuses `&i64` and `&mut i64` with `lane.type.reference` (`e4_h_ref_type`, `e4_h_ref_mut`) |
 | A closure bar `\|x: i64\| x + 1` | a function item `fn`, or the one closure form of [Bindings and assignment](./language.md#bindings-and-assignment); Core v1 has no function values | Core v1 refuses | NONE | refused with `E1001`, "expected ';', found Some(':')" (`e4_h_closure`) |
 | `if let P = e { B }` | `match e { P => { B }, _ => { }, }` | Core v1 refuses | EXACT | refused with `E1001`, "expected '{', found Some('S')" (`e4_h_if_let`) |
-| The postfix question mark: `?` directly after an operand (`g()?`) | `match e { Ok(v) => v, Err(x) => return Err(x), }`, and the same with `Some` and `None` for an `Option` | Core v1 refuses | NONE | accepted for `g()?` on a `Result<i64, i64>`; the native build refuses it with `lane.type.generic` (`e4_h_question`) |
+| The postfix question mark: `?` directly after an operand (`g()?`) | `match e { Ok(v) => v, Err(x) => return Err(x), }`, and the same with `Some` and `None` for an `Option` | Core v1 refuses | NONE | accepted for `g()?` on a `Result<i64, i64>`, and both backends build it (`e4_h_question`) |
 | A way out of the body of a [`defer`](./language.md#defer): `defer { return 5; }` | the `return`, `break` or `continue` outside the `defer` | Core v1 refuses, also where the implementation documents `defer` as an extension | NONE | refused with `E2002`, "unknown identifier `defer`" |
 | A function of a `trait` with no parameter: `trait T { fn get() -> i64; }` | the receiver as the first parameter, `fn get(p: S) -> i64`, or a function at module level ([Traits and generics](./types.md#traits-and-generics)) | Core v1 refuses | NONE | refused with `E1105`, "`get` of trait `T` has no parameter" |
 | An inherent impl block `impl S { fn get(s: S) -> i64 { } }` | functions at module level, `fn get(s: S) -> i64` | Extension ([Core v1 Forms](./core-v1-forms.md)); not `E1105` | NONE | refused with `E1001`, "expected `for` in `impl Trait for Type`" (`e4_h_impl`) |
@@ -1451,7 +1451,7 @@ Error codes in this catalog are **stable across Core v1 versions**:
 ## Reference implementation (`star-ga/mind`) (informative)
 
 The headings of this catalog define the codes; this section defines nothing. It lists the codes where the
-reference compiler v0.10.8 differs from the catalog, each as a reference gap, measured on 2026-12-25 with the
+reference compiler v0.10.9 differs from the catalog, each as a reference gap, measured on 2026-12-31 with the
 release binary (`mindc check --no-fmt --no-lint` on a probe source, or the command that the row names).
 
 | Code | Catalog | Measured in the reference | Probe |

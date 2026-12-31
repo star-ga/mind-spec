@@ -73,7 +73,7 @@ the `mic@1` textual form or the `mic@2.x` binary form is non-conformant.
 
 ## What `trace_hash` covers and what a reader checks
 
-This section states what `mindc` 0.10.8 writes and what its `verify` command checks.
+This section states what `mindc` 0.10.9 writes and what its `verify` command checks.
 
 ### Bytes
 

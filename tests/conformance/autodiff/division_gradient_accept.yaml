@@ -3,7 +3,7 @@
 # Specification reference: spec/v1.0/autodiff.md#source-form-the-gradient-attribute
 # Category: autodiff
 # Profile: cpu
-# Reference compiler v0.10.8: pending, a call of the derived function is refused with E2003
+# Reference compiler v0.10.9: pending, a call of the derived function is refused with E2003
 
 description: "the gradient of x / y at 3.0 and 2.0 is 0.5 and -0.75; the program returns 0"
 category: autodiff

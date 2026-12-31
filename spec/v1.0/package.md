@@ -4,8 +4,8 @@ This document specifies the package management system for MIND, including depend
 
 ## Overview
 
-> **State.** The open reference compiler `mindc` 0.10.8 resolves the dependencies that
-> [this section](#dependencies-as-mindc-resolves-them-0108) names, and it has the commands `mindc lock` and `mindc fetch`. It has no command
+> **State.** The open reference compiler `mindc` 0.10.9 resolves the dependencies that
+> [this section](#dependencies-as-mindc-resolves-them-0109) names, and it has the commands `mindc lock` and `mindc fetch`. It has no command
 > that installs, adds, publishes or audits a package. The state of the other parts is under
 > [Reference Implementation Status](#reference-implementation-status-mind-runtime).
 
@@ -105,7 +105,7 @@ features = ["gpu"]
 dependencies = ["core 1.0"]
 ```
 
-## Dependencies as `mindc` resolves them (0.10.8)
+## Dependencies as `mindc` resolves them (0.10.9)
 
 `mindc` resolves `path` and `git` dependencies. It has no registry client. The registry
 source, the index protocol and the `[[package]]` form above are the design of a later
@@ -119,6 +119,7 @@ for each dependency:
 | `name` | Key of the dependency in `Mind.toml` |
 | `source` | `path:<path>` or `git+<url>` |
 | `rev` | Full 40-character commit of a git dependency; empty for a path dependency |
+| `requested` | The `tag` or the `branch` that `Mind.toml` names, as `tag:v1` or `branch:main`; written since v0.10.9, and only for a git dependency that names one of the two |
 | `tree_sha256` | Hash of the file tree |
 | `source_resolved` | Path on this machine |
 

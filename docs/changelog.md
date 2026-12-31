@@ -9,12 +9,31 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed: the reference compiler is release 0.10.9 (2026-12-31)
+
+- **Verdicts of the reference compiler.** The tables of [Core v1 Forms](../spec/v1.0/core-v1-forms.md) and of
+  [Error Catalog](../spec/v1.0/errors.md) and the notes at the rules give the measured verdict of release 0.10.9;
+  before, that of 0.10.8. No rule of the language changes.
+- **Forms that the reference follows now.** A `break` and a `continue` outside a loop (`E2401`), `true` and `false` as a
+  name (`E1007`), `~true` and an index that is a float (`E2005`), and two functions or two parameters of one name
+  (`E2720`) are refused with the code of the catalog. An operator on two values of the type `bytes` is refused with
+  `E2005`. `assert` and a `loop` that no `break` ends build on both back ends.
+- **Forms with a warning until release 0.11.** An assignment to a name without `mut`, a condition that is no `bool`, a
+  literal outside the range of its type, two bit operators without parentheses and a function that ends without its value
+  build with a warning. The marks name it.
+- **Native back end.** [MLIR Lowering](../spec/v1.0/mlir-lowering.md#type-declarations) names what the native back end
+  takes since 0.10.9: the values of a struct, `Option` and `Result`, a `match` on an integer, `array<i64>` and `assert`.
+- **Corrected.** Rows of the forms table said "not in the reference yet" for forms that release 0.10.8 has already: the
+  number of an enum variant in a cast, written numbers of variants, and `==` on an `Option` and a `Result`. The
+  reference takes one, two and three type parameters of a function, and a false `assert` prints its message.
+- **Dependencies.** [Package management](../spec/v1.0/package.md) names the field `requested` of `Mind.lock`.
+
 ### Clarified: future extensions
 
 - [Future extensions](../spec/v1.0/future-extensions.md) gives each entry a state: in the language, partly in the
   language, planned, proposal or not planned. Entries that are in the language link to the chapter that decides them.
   Passed dates and numbers with no source are removed. The chapter stays informative and makes no rule.
-- The hardware table of that chapter gives the state of each target and the target names of `mindc` 0.10.8.
+- The hardware table of that chapter gives the state of each target and the target names of `mindc` 0.10.9.
 - [Runtime](../spec/v1.0/runtime.md), [Conformance](../spec/v1.0/conformance.md) and
   [Performance](../spec/v1.0/performance.md): plain words for a process of a run and for the example models. No rule
   changes.

@@ -241,14 +241,14 @@ Implementations MUST provide version information:
 - **Implementation version**: Compiler/runtime own version number
 - **Supported features**: List of optional features (GPU profile, etc.)
 
-Example (the output of the reference compiler `mindc` v0.10.8, the release binary for x86-64 Linux; the second line
+Example (the output of the reference compiler `mindc` v0.10.9, the release binary for x86-64 Linux; the second line
 lists the features compiled into the binary, and there is no line for the specification version):
 
 ```console
 $ mindc --version
-mind 0.10.8 (ff76af6e38fa734fe0ec1737d1cfda2be17dc557)
+mind 0.10.9 (93747ed72e5b06c180e362e6ac932ea7de5fcca1)
 config: profile=release features=autodiff,cross-module-imports,default,evidence-mldsa,evidence-slhdsa,fips204,mlir-build,mlir-lowering,mlir-subprocess,sha2,std-surface,which target=x86_64-unknown-linux-gnu
-digest: sha256:96af368e53b89aadeb808ea3a87afe504cb4942fbdcf364fb95c7325364eceeb
+digest: sha256:093fa23fe831f9c7d335227970de9931c8f1e879dcac45b2ece38e43e91887c7
 ```
 
 (A GPU-profile implementation would additionally list the GPU profile and its backend
@@ -352,7 +352,7 @@ this edition; the newest is 1.7.1. The editions v1.1 and v2.0 are [planned](#ver
 
 | Implementation | Core v1.0 | State |
 |----------------|-----------|-------|
-| Reference compiler `mindc` v0.10.8 (2026-12-25) | tracks this edition | [Core v1 Forms](./core-v1-forms.md) gives the measured verdict for each form and marks each form that the compiler does not follow yet |
+| Reference compiler `mindc` v0.10.9 (2026-12-31) | tracks this edition | [Core v1 Forms](./core-v1-forms.md) gives the measured verdict for each form and marks each form that the compiler does not follow yet |
 
 ## Questions and answers
 

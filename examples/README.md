@@ -20,12 +20,12 @@ Small programs for the [Core v1 specification](../spec/v1.0/overview.md). Each f
 that it shows and the result that it gives.
 
 There are two groups. The programs of the first group build and run with the released compiler. The
-examples of the second group show tensor forms of Core v1; the table says how far mindc 0.10.8 takes
+examples of the second group show tensor forms of Core v1; the table says how far mindc 0.10.9 takes
 each of them.
 
 ## Programs that run
 
-Measured with the release binary of mindc 0.10.8 on x86-64 Linux:
+Measured with the release binary of mindc 0.10.9 on x86-64 Linux:
 
 | Program | Shows | Back end | Exit status |
 |---------|-------|----------|-------------|
@@ -49,9 +49,9 @@ mindc build examples/linear_algebra/fixed_point_dot.mind --backend mlir --out do
 ## Tensor examples
 
 `mindc FILE` runs the type check. A build of a function with a tensor in its result type is not in
-mindc 0.10.8: it stops with `lower::non_i64_return`.
+mindc 0.10.9: it stops with `lower::non_i64_return`.
 
-| Example | Shows | Type check of mindc 0.10.8 |
+| Example | Shows | Type check of mindc 0.10.9 |
 |---------|-------|----------------------------|
 | [`basics/hello_tensor.mind`](./basics/hello_tensor.mind) | tensor literals, elementwise operators, precedence | passes |
 | [`basics/reductions.mind`](./basics/reductions.mind) | `sum` and `mean` over all axes, over named axes, with `keepdims` | passes |

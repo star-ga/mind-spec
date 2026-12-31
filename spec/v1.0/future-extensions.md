@@ -17,7 +17,7 @@ limitations under the License.
 # Future Extensions (Informative)
 
 This chapter is **informative**. It makes no rule. It gives the state of each extension and keeps the design text of
-the ones that are not in the language. The statements about the compiler are about `mindc` 0.10.8.
+the ones that are not in the language. The statements about the compiler are about `mindc` 0.10.9.
 
 ## State of each entry
 
@@ -84,7 +84,7 @@ a closure is no value, and the compiler refuses it with
 
 ### Generics
 
-**State: Partly in the language.** In the compiler: a function with type parameters over scalar types. Release 0.10.8
+**State: Partly in the language.** In the compiler: a function with type parameters over scalar types. Release 0.10.9
 takes one, two and three type parameters. Core v1 does not require this form
 ([Types](./types.md#traits-and-generics)). Not in: generic structs (the compiler refuses them) and trait bounds. The
 designs are drafts that are not accepted:
@@ -101,12 +101,13 @@ of `i64`. Not in: a general byte-slice type with lifetime and alias rules. It is
 ### Dynamic collections
 
 **State: Partly in the language.** In: the growable sequence `Vec<T>`, the map `Map<K, V>` and `String`
-([Types](./types.md#type-formation), [Memory model](./memory.md#records-and-containers)). In release 0.10.8, which
+([Types](./types.md#type-formation), [Memory model](./memory.md#records-and-containers)). In release 0.10.9, which
 also reads the spellings `array<T>` and `map<K, V>`:
 
 - A sequence grows and shrinks. It holds `i64`, `String`, structs, enums, `Option` or other sequences.
 - A map has `i64` or `String` keys. An insert replaces the value of a key. `for k in m` walks the keys.
-- A program with one of these containers in a function body needs `--backend mlir`.
+- The native back end builds `array<i64>` and an `array` of structs. A sequence of other elements, the spelling `Vec<T>`
+  and a map need `--backend mlir`.
 
 Not in: a release point for a container, and a hash index in `std.map`
 ([Standard library](./stdlib.md#four-pure-mind-modules)).
@@ -381,7 +382,7 @@ fn inference_service(config: ServiceConfig) -> Service {
 
 ## Language Profiles
 
-**State: Planned.** Release 0.10.8 accepts `mindc --profile=default|systems|embedded`, and the profile is part of the
+**State: Planned.** Release 0.10.9 accepts `mindc --profile=default|systems|embedded`, and the profile is part of the
 compile cache key. It does not yet remove any part of the standard library.
 
 ### Decision: One language, three profiles. No split.
