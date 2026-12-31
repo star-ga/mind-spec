@@ -71,6 +71,9 @@ fn main() -> i64 {
 
 `dsq` has the signature `fn dsq(x: f64) -> f64`, and `dsq(3.0)` is `6.0`, so the program returns 0.
 
+> Reference pending ([DN-82](./core-v1-forms.md)): as of mindc 0.10.9 the reference compiler refuses the call of `dsq`
+> with E2003.
+
 ```mind
 #[grad(dloss, w)]
 fn loss(w: Tensor<f32, [3]>, x: Tensor<f32, [3]>) -> f32 {

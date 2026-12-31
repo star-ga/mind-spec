@@ -9,6 +9,19 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed: a tolerance only for a closed list of functions (2026-12-31)
+
+- **GPU profile.** [Runtime](../spec/v1.0/runtime.md): a kernel gives the same bytes as the CPU profile, or the runtime
+  refuses it. The words on limits that a runtime documents are gone. The GPU conformance tests compare bytes and show the
+  refusal.
+- **Closed list.** [Numeric precision](../spec/v1.0/stdlib.md#numeric-precision) names the 17 transcendental functions
+  that have a tolerance. No other value has one. [Conformance](../spec/v1.0/conformance.md) makes a test file invalid
+  that states an error for another value.
+- **Test files.** The rows for `sum` with its gradient, `relu`, a broadcast `+` and `matmul` stated a tolerance of 1e-6
+  for exact values. It is gone. `tools/check_tolerances.py` holds the rule.
+- **Gradient attribute.** [Autodiff](../spec/v1.0/autodiff.md) says under its example that the reference compiler refuses
+  the call of the gradient function as of mindc 0.10.9 (DN-82).
+
 ### Changed: the reference compiler is release 0.10.9 (2026-12-31)
 
 - **Verdicts of the reference compiler.** The tables of [Core v1 Forms](../spec/v1.0/core-v1-forms.md) and of

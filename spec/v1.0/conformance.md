@@ -279,7 +279,8 @@ The golden test corpus is organized into categories corresponding to specificati
 
 6. **Runtime execution tests** (`tests/runtime/`)
    - Forward execution for all Core v1 operations
-   - Numeric correctness (within floating-point tolerances)
+   - Numeric correctness: bit-equal, or within the stated error for a function of the closed list in
+     [Numeric precision](./stdlib.md#numeric-precision)
    - Edge cases: rank-0 scalars, large tensors, boundary conditions
    - Expected: runtime produces correct output values
 
@@ -331,7 +332,7 @@ expected:
       dtype: "f32"
       shape: [2, 3]
       values: [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]
-      tolerance: 1e-6  # Optional, for transcendental functions (MUST NOT exceed global maximum tolerance)
+      tolerance: 1e-6  # Only when the program calls a function of the closed list; at most the global maximum
 
   # For error cases:
   error:
@@ -386,7 +387,8 @@ For **GPU profile** conformance, implementations additionally MUST pass:
 
 - All CPU baseline tests executed on GPU backend
 - Backend selection tests demonstrating E6002 error when GPU unavailable
-- GPU-specific numeric precision tests for transcendental functions (if GPU numerics differ from CPU)
+- Tests that compare the bytes of each GPU kernel with those of the CPU profile, and that show the refusal of a kernel
+  that does not give them
 
 ### Test execution
 
@@ -395,7 +397,10 @@ Conformance test runners MUST:
 1. **Parse test files**: load test description, input, and expected output
 2. **Execute pipeline**: run the implementation on the test input
 3. **Compare results**:
-   - For success cases: verify output matches expected (IR text match, numeric values within tolerance)
+   - For success cases: verify output matches expected (IR text match, numeric values bit-equal, or within the error
+     that the test file states for a function of the host math library that the closed list in
+     [Numeric precision](./stdlib.md#numeric-precision) names). A test file that states an error for any other value is
+     invalid, and the runner MUST refuse it
    - For error cases: verify error code matches and message contains expected substring
 4. **Report**: produce pass/fail per test with diff for failures
 

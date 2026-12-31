@@ -1,8 +1,8 @@
 name: Specification checks
 
 # The checks of tools/tests: the grammar lint and its lookahead budget (DN-86), the reserved word list against the
-# Keyword rule, the error code table against the error catalog (DN-87), the grammar tokens, the core IR tools and
-# the site links.
+# Keyword rule, the error code table against the error catalog (DN-87), the grammar tokens, the closed list of
+# the functions with a tolerance, the core IR tools and the site links.
 
 on:
   pull_request:

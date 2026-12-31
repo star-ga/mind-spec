@@ -23,4 +23,3 @@ expected:
       shape: [2, 3, 5]
       # All zeros since a is zeros
       values_pattern: "all_zeros"
-      tolerance: 1e-6

@@ -222,7 +222,7 @@ Separately, **scalar** IEEE-754 `f64`/`f32` arithmetic (+ − × ÷ √) is lowe
 
 For gradient-based training:
 - **Identical initialization** + **identical data order** + **identical hyperparameters** → identical trained weights
-- Implementations MUST document sources of non-determinism (such as GPU atomics); none of them changes the [order of a sum](./ir.md#order-of-a-sum)
+- Implementations MUST document sources of non-determinism; none of them changes the [order of a sum](./ir.md#order-of-a-sum)
 - Deterministic mode SHOULD be available even if it sacrifices performance
 
 ## Supply chain security

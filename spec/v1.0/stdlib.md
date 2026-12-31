@@ -945,8 +945,10 @@ Implementations MAY:
 
 ## Numeric precision
 
-The tolerances below bound the **transcendental functions** (`sin`, `exp`, `log`, …), where a
-correctly-rounded implementation is on the roadmap. **Scalar** IEEE-754 arithmetic (+ − × ÷ √) is
+The tolerances below bound the **transcendental functions**, where a correctly-rounded implementation is on the
+roadmap. This list is closed: `exp`, `log`, `log2`, `log10`, `pow`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`,
+`sinh`, `cosh`, `tanh`, `sigmoid` and `softmax`, with the Core IR operations of the same names. No other value has a
+tolerance. **Scalar** IEEE-754 arithmetic (+ − × ÷ √) is
 correctly-rounded and **bit-exact** (zero tolerance) on the strict no-FMA path —
 run-to-run bit-identical and verified byte-identical across x86_64 + ARM64 on real hardware (CPU measured). GPU, TPU and NPU: one MIND program gives the same SHA-256 on CPU, GPU, TPU and NPU (published result, https://star.ga/research/naes-t1, as read on 1 December 2026).
 

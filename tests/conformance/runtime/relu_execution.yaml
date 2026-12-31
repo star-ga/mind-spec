@@ -22,4 +22,3 @@ expected:
       dtype: f32
       shape: [2, 3]
       values: [[0.0, 0.0, 1.0], [0.0, 3.0, 0.0]]
-      tolerance: 1e-6
