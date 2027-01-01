@@ -331,3 +331,9 @@ Acceptance: Specify examples where compression round-trips exactly, an altered p
 ## Specify partial replay coverage and resumption (2026-12-30)
 
 Status: Proposed. Implementation and validation pending.\n\nPriority P1. Existing priorities, holds and approval requirements remain in force.\n\nOwned work: Extend proof transformation records with a frozen target set, coverage and per-target outcomes. Define when interrupted records may be combined. Bind resumption to input identity, checker semantics and trust policy. Record operational changes separately.\n\nAcceptance: For two targets, specify partial completion, duplicate coverage, conflicting verdicts and retry under a higher memory limit. A duplicate cannot fill a missing target. Preserve disagreement for review and treat exhausted resources as inconclusive. Route normative proposals through the existing RFC process.
+
+## Allocation replay and failure contracts (2027-01-01)
+
+P0 proposal · BACKLOG / NOT_RUN. Document current arena and reusable allocator behavior separately before proposing changes through the RFC process. Cover alignment, zero and negative sizes, arithmetic overflow, exhaustion, reset, and resize. Record when a refusal preserves the original allocation and when the specified behavior terminates the process.
+
+For identical policies, layouts and ordered requests compare logical IDs, offsets and outcomes. Across different layouts compare only specified observable behavior. Exclude raw addresses and timing from semantic equality. Require examples for failed growth, incomplete traces and divergent worker schedules. New executable examples use pure MIND. No ABI change.
