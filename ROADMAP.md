@@ -343,3 +343,11 @@ For identical policies, layouts and ordered requests compare logical IDs, offset
 Proposed review only. NOT_RUN. Existing priorities, holds and approval requirements remain in force.
 
 Review an optional MIC/MAP coverage contract. Specify a frozen domain, endpoint conventions, partition mapping, multiplicities, checked arithmetic, witness semantics and a distinct inconclusive outcome for interruption. Require exact disjoint union or a checked symmetry argument. Include a gap hidden by a duplicate, a wrong orbit weight, a surviving cell and a complete but redundant cover. Distinguish inclusion-minimal from minimum over a stated candidate family. Keep normative changes behind the existing RFC process.
+
+## Specify overflow and partial results for bounded enumeration (2027-01-02)
+
+Proposed review only. NOT_RUN. Existing priorities, holds and approval requirements remain in force.
+
+Extend the existing finite-domain contract with declared capacity, required width, actual cardinality, traversal mode and explicit completion reason. Define behavior when more classes survive than fit a batch. Allow checked continuation or an incomplete outcome.
+
+Acceptance: Exercise 63, 64 and 65 classes, a partial final batch and a duplicated continuation. A full buffer alone cannot signal exhaustion. No silent narrowing, wraparound or conversion of sampled exploration into exhaustive coverage. Keep proposed changes subject to existing RFC review.
