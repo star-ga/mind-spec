@@ -351,3 +351,11 @@ Proposed review only. NOT_RUN. Existing priorities, holds and approval requireme
 Extend the existing finite-domain contract with declared capacity, required width, actual cardinality, traversal mode and explicit completion reason. Define behavior when more classes survive than fit a batch. Allow checked continuation or an incomplete outcome.
 
 Acceptance: Exercise 63, 64 and 65 classes, a partial final batch and a duplicated continuation. A full buffer alone cannot signal exhaustion. No silent narrowing, wraparound or conversion of sampled exploration into exhaustive coverage. Keep proposed changes subject to existing RFC review.
+
+## Define the scope of kernel substitution evidence (2027-01-02)
+
+Proposed · P1 · [AsmEvo](https://arxiv.org/abs/2608.20711) motivates this experiment. Its differential tests establish agreement on tested launches only.
+
+Draft an RFC defining legal substitution over an explicit domain of targets, launch geometries, layouts, alias rules and numeric modes. Specify observable outputs, permitted writes, state transitions, barriers and required floating-point behavior including signed zero, NaNs and contraction. Keep timing outside semantic identity.
+
+Distinguish sampled agreement, exhaustive finite checks and a checked proof with named assumptions. A tolerance cannot satisfy a bitwise contract. Include counterexamples with identical final values but changed writes or state. Unknown preconditions require original dispatch. This proposal changes no normative semantics.
