@@ -337,3 +337,9 @@ Status: Proposed. Implementation and validation pending.\n\nPriority P1. Existin
 P0 proposal · BACKLOG / NOT_RUN. Document current arena and reusable allocator behavior separately before proposing changes through the RFC process. Cover alignment, zero and negative sizes, arithmetic overflow, exhaustion, reset, and resize. Record when a refusal preserves the original allocation and when the specified behavior terminates the process.
 
 For identical policies, layouts and ordered requests compare logical IDs, offsets and outcomes. Across different layouts compare only specified observable behavior. Exclude raw addresses and timing from semantic equality. Require examples for failed growth, incomplete traces and divergent worker schedules. New executable examples use pure MIND. No ABI change.
+
+## Define when finite domain coverage is complete (2027-01-01)
+
+Proposed review only. NOT_RUN. Existing priorities, holds and approval requirements remain in force.
+
+Review an optional MIC/MAP coverage contract. Specify a frozen domain, endpoint conventions, partition mapping, multiplicities, checked arithmetic, witness semantics and a distinct inconclusive outcome for interruption. Require exact disjoint union or a checked symmetry argument. Include a gap hidden by a duplicate, a wrong orbit weight, a surviving cell and a complete but redundant cover. Distinguish inclusion-minimal from minimum over a stated candidate family. Keep normative changes behind the existing RFC process.
